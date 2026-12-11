@@ -54,3 +54,9 @@ Honest record of who did what. "Main session" = Claude Code working directly, no
 - Accepted deviation: handles stay draggable during processing (no separate Wren review, to save runs).
 - Result: `node tests/smoke.mjs` 49 PASS, 0 FAIL, 1 SKIP. SYNTHETIC sample A corner error worst 0.32 % of diagonal; detect 43 · warp 36 · clean 47 · round trip 103 ms (headless Chromium, this container). matsAlive 0.
 - Not done: live Netlify check, real phone, real photos (tuned on 2 synthetic images; M6 test set needed).
+
+## 2026-12-11 · M3 OCR + selectable text + TXT/MD: done (local)
+- Lean: 4 subagent runs. Batch 1 (parallel, to a contract set by the main session): ocr-expert (self-hosted Tesseract.js 7.0.0, `js/ocr/ocr-client.js`) · export-expert (`js/export/text.js`). Then Sable (Read text, selectable text layer, editable text, TXT/MD). Then qa-tester (10 smoke checks + review).
+- Main session itself: `netlify.toml` no-cache rules for `js/cv/`, `js/ocr/`, `js/export/` (pipeline.js had no cache rule since M2); fixed the OCR worker leak qa-tester found in `js/ocr/ocr-client.js`.
+- Result: `node tests/smoke.mjs` 58 PASS, 0 FAIL, 1 SKIP. SYNTHETIC sample A: 27 words, mean confidence 87 %, OCR ~630 ms after a ~1 s first load; all Tesseract files same-host; 1 OCR worker; matsAlive 0.
+- Not done: live Netlify check, real phone, real handwriting (Tesseract is weak on handwriting; the UI says so). Long-task check during OCR reads 0 but the observer is not proven to fire there.

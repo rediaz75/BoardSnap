@@ -743,6 +743,117 @@ function requestChecks() {
     badResponses.length ? badResponses.join(' | ') : 'none');
 }
 
+// ---- M3: Read text (Tesseract.js, self-hosted, off the main thread), text layer, editable text, TXT and MD ----
+// Expected words come from samples/synthetic-labels.json ("Lecture 7 - Sorting ..."), SYNTHETIC sample A.
+const M3_EDIT = 'edited line one 42\nsecond line: qa synthetic';
+const M3_INIT = () => {
+  window.__lt = [];   // main-thread long task durations (PerformanceObserver, buffered from page load)
+  new PerformanceObserver(l => { for (const e of l.getEntries()) window.__lt.push(e.duration); }).observe({ type: 'longtask', buffered: true });
+};
+async function m3Checks(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, acceptDownloads: true });
+  await ctx.addInitScript(INIT); await ctx.addInitScript(M3_INIT); attachContext(ctx);
+  const page = await ctx.newPage(); attachPage(page, 'app m3');
+  const tess = [], tessBad = [], workers = [];
+  let ltMark = 0;
+  ctx.on('request', r => { if (/tesseract/i.test(r.url())) tess.push(r.url()); });
+  ctx.on('response', r => { if (/tesseract/i.test(r.url()) && r.status() >= 400) tessBad.push(`${r.status()} ${r.url()}`); });
+  page.on('worker', w => { if (/tesseract/i.test(w.url())) workers.push(w.url()); });
+  try {
+    await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+    if (!(await waitReady(page))) { check('m3-ready', 'M3: engine ready before Read text', false, `#engine-status="${((await txt(page, '#engine-status')) || '').trim()}"`); return; }
+
+    await step('m3-read', 'M3: Read text → #ocr-text non-empty within 60 s and contains "Sorting" (SYNTHETIC sample A)', async () => {
+      await page.click('#btn-sample-a');
+      await waitFor(page, SIZE_1600, 20000);
+      await page.waitForFunction(() => !document.getElementById('btn-ocr').disabled, null, { timeout: 60000 });
+      ltMark = await page.evaluate(() => window.__lt.length);
+      const t0 = Date.now();
+      await page.click('#btn-ocr');
+      const got = await page.waitForFunction(() => document.getElementById('ocr-text').value.trim().length > 0, null, { timeout: 60000 }).then(() => true, () => false);
+      const text = await page.inputValue('#ocr-text').catch(() => '');
+      check('m3-read', 'M3: Read text → #ocr-text non-empty within 60 s and contains "Sorting" (SYNTHETIC sample A)', got && /sorting/i.test(text),
+        `${got ? Date.now() - t0 + ' ms' : 'no text after 60 s'}; text: "${text.slice(0, 90).replace(/\n/g, ' | ')}"`);
+      await page.screenshot({ path: path.join(SHOTS, 'm3-after-read.png') });
+    });
+
+    await step('m3-layer', 'M3: #text-layer has ≥ 10 spans, a selection over it returns text, spans sit inside #result', async () => {
+      await page.waitForTimeout(300);
+      const info = await page.evaluate(() => {
+        const L = document.getElementById('text-layer'), R = document.getElementById('result');
+        const spans = [...L.querySelectorAll('span')], rr = R.getBoundingClientRect();
+        const inside = spans.filter(s => { const b = s.getBoundingClientRect(), cx = (b.left + b.right) / 2, cy = (b.top + b.bottom) / 2;
+          return cx >= rr.left && cx <= rr.right && cy >= rr.top && cy <= rr.bottom; }).length;
+        const rg = document.createRange(); rg.selectNodeContents(L); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(rg);
+        const selected = sel.toString().trim();
+        return { n: spans.length, inside, selLen: selected.length, sel: selected.slice(0, 50), hidden: L.hidden,
+          result: [rr.left, rr.top, rr.width, rr.height].map(Math.round).join(',') };
+      });
+      check('m3-layer', 'M3: #text-layer has ≥ 10 spans, a selection over it returns text, spans sit inside #result',
+        !info.hidden && info.n >= 10 && info.selLen > 0 && info.inside === info.n,
+        `spans ${info.n}; centres inside #result (${info.result}): ${info.inside}/${info.n}; selection ${info.selLen} chars "${info.sel}"`);
+    });
+
+    await step('m3-txt', 'M3: TXT download equals the edited text + "\\n"', async () => {
+      await page.fill('#ocr-text', M3_EDIT);
+      const dlP = page.waitForEvent('download', { timeout: 30000 });
+      await page.click('#btn-dl-txt');
+      const dl = await dlP; const file = path.join(SHOTS, `m3-${dl.suggestedFilename()}`); await dl.saveAs(file);
+      const got = fs.readFileSync(file, 'utf8');
+      check('m3-txt', 'M3: TXT download equals the edited text + "\\n"', got === M3_EDIT + '\n',
+        `name "${dl.suggestedFilename()}"; got ${JSON.stringify(got)} want ${JSON.stringify(M3_EDIT + '\n')}`);
+    });
+
+    await step('m3-md', 'M3: Markdown download starts with "# " and contains the edited text', async () => {
+      const dlP = page.waitForEvent('download', { timeout: 30000 });
+      await page.click('#btn-dl-md');
+      const dl = await dlP; const file = path.join(SHOTS, `m3-${dl.suggestedFilename()}`); await dl.saveAs(file);
+      const md = fs.readFileSync(file, 'utf8');
+      const hasEdit = M3_EDIT.split('\n').every(l => md.includes(l));
+      check('m3-md', 'M3: Markdown download starts with "# " and contains the edited text', md.startsWith('# ') && hasEdit,
+        `name "${dl.suggestedFilename()}"; first line "${md.split('\n')[0]}"; edited lines present: ${hasEdit}`);
+    });
+
+    await step('m3-timings', 'M3: #timings contains "OCR"', async () => {
+      const t = ((await txt(page, '#timings')) || '').trim();
+      check('m3-timings', '#timings contains "OCR"', /OCR/.test(t), `"${t}"`);
+    });
+
+    await step('m3-longtask', 'M3: main-thread long tasks during OCR: none > 200 ms', async () => {
+      await page.waitForTimeout(500);
+      const lts = await page.evaluate(m => window.__lt.slice(m), ltMark);
+      const max = lts.length ? Math.max(...lts) : 0;
+      check('m3-longtask', 'M3: main-thread long tasks during OCR: none > 200 ms', max <= 200,
+        `count ${lts.length}; max ${max.toFixed(0)} ms (PerformanceObserver 'longtask', buffered; limit 200 ms)`);
+    });
+
+    await step('m3-self-host', 'M3: every Tesseract request is same-host under /js/vendor/tesseract-7.0.0/ and none ≥ 400', async () => {
+      const off = tess.filter(u => { const x = new URL(u); return x.origin !== ORIGIN || !x.pathname.startsWith('/js/vendor/tesseract-7.0.0/'); });
+      const names = [...new Set(tess.map(u => new URL(u).pathname))];
+      check('m3-self-host', 'M3: every Tesseract request is same-host under /js/vendor/tesseract-7.0.0/ and none ≥ 400',
+        tess.length > 0 && off.length === 0 && tessBad.length === 0,
+        `${tess.length} requests; off-host/off-folder: ${off.length}; ≥400: ${tessBad.length ? tessBad.join(', ') : 'none'}; paths: ${names.join(' ')}`);
+    });
+
+    await step('m3-one-worker', 'M3: a second Read text reuses the worker (one Tesseract worker, no new downloads)', async () => {
+      const before = tess.length;
+      await page.click('#btn-ocr');
+      await page.waitForTimeout(300);
+      await page.waitForFunction(() => !document.getElementById('status').dataset.busy, null, { timeout: 60000 });
+      const again = await page.waitForFunction(() => document.getElementById('ocr-text').value.trim().length > 0, null, { timeout: 60000 }).then(() => true, () => false);
+      check('m3-one-worker', 'M3: a second Read text reuses the worker (one Tesseract worker, no new downloads)',
+        again && workers.length === 1 && tess.length === before,
+        `Tesseract workers created: ${workers.length}; new Tesseract requests on 2nd read: ${tess.length - before}`);
+    });
+
+    const m = await matsOf(page);
+    check('m3-mats', '#mats-alive reads 0 after the M3 run', m.n === 0, `"${m.t}"`);
+    await page.screenshot({ path: path.join(SHOTS, 'm3-after.png') });
+  } finally {
+    await page.close();
+  }
+}
+
 async function main() {
   fs.mkdirSync(SHOTS, { recursive: true });
   const browser = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
@@ -763,6 +874,7 @@ async function main() {
     await reflowCheck(browser);
     await resourcesTargetsCheck(browser);
     await m2Checks(browser);
+    await m3Checks(browser);
     thenableCheck();
     wasmCheck();
     consoleChecks();

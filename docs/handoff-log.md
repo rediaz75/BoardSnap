@@ -82,3 +82,19 @@ Deviation (orchestrator ACCEPTED, no separate Wren review to save time): handles
 
 ## HANDOFF qa-tester (Tom) -> orchestrator, M2 combined review
 Added 10 M2 smoke checks (49 PASS / 0 FAIL / 1 SKIP). pipeline.js: every Mat tracked. Finding 1 (MEDIUM): full work-canvas getImageData on every drag frame → fixed by the main session (read once per photo, send a typed-array copy).
+
+## 2026-12-11 · M3
+## HANDOFF export-expert (Felix) -> orchestrator, M3
+Done: js/export/text.js (toTxt, toMarkdown, fileName). Checked: 8/8 Node tests (line endings, empty, title+date, lists, escaping, prose breaks, fileName). Risk: Markdown not checked in a renderer.
+
+## HANDOFF ocr-expert (Lexi) -> orchestrator, M3
+Done: js/ocr/ocr-client.js (createOcr; one reused worker, PSM 6, workerBlobURL:false) + js/vendor/tesseract-7.0.0/ (tesseract.min.js, worker.min.js, 3 LSTM cores, eng best_int 2.95 MB, licences; README rows with SHA-256). No CSP change needed.
+Checked (headless Chromium, netlify CSP): 0 CSP violations, 0 console errors, 0 other hosts; first load 426 ms; recognize 345–794 ms at 1600×1200; SYNTHETIC lenient word accuracy raw 0.635 / test-only flatten 0.718 (n=2, not an eval).
+Needs: SW precache of vendor/tesseract (M5); UI should say handwriting is weak.
+
+## HANDOFF Sable -> orchestrator, M3
+Done: index.html, css/style.css, js/app.js, how-it-works.html: Read text (#btn-ocr) on the scanned canvas with progress, selectable text layer (#text-layer, one span per word, scaleX, ResizeObserver), editable #ocr-text, TXT/MD downloads of the edited text, OCR timing + mean confidence, handwriting note. Deviation (ACCEPTED): low-confidence words underlined on the layer + listed under the textarea.
+Checked (SYNTHETIC sample A): 27 words, mean confidence 87 %, OCR 609 ms; selection over layer returns text; edited text in .txt and .md; matsAlive 0; console clean; 0 other hosts; smoke 49/0/1.
+
+## HANDOFF qa-tester (Tom) -> orchestrator, M3 combined review
+Added 10 M3 smoke checks (58 PASS / 0 FAIL / 1 SKIP). Findings: (1) MED leaked Tesseract worker if setParameters fails → fixed by the main session; (2) LOW Markdown escaping differs from textarea → accepted (intended: renders back to the same text). Caveat: m3-longtask observer not proven to fire.

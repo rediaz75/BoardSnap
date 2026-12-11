@@ -39,13 +39,16 @@ export function createOcr({ onProgress = () => {}, psm = '6' } = {}) {
       const t0 = performance.now();
       onProgress({ status: 'loading OCR engine', progress: 0 });
       await loadScript(BASE + '/tesseract.min.js');
-      worker = await globalThis.Tesseract.createWorker('eng', 1, {
+      const w = await globalThis.Tesseract.createWorker('eng', 1, {
         ...PATHS,
         workerBlobURL: false,                    // no blob: worker, so worker-src 'self' is enough
         logger: m => onProgress({ status: m.status, progress: m.progress ?? 0 }),
         errorHandler: e => console.error('[ocr]', e),
       });
-      await worker.setParameters({ tessedit_pageseg_mode: psm, preserve_interword_spaces: '1', user_defined_dpi: '300' });
+      // Publish the worker only once it is fully set up, so a failed setup can't leave an orphaned worker behind.
+      try { await w.setParameters({ tessedit_pageseg_mode: psm, preserve_interword_spaces: '1', user_defined_dpi: '300' }); }
+      catch (e) { await w.terminate(); throw e; }
+      worker = w;
       createMs = Math.round(performance.now() - t0);
       onProgress({ status: 'OCR ready', progress: 1 });
     })().catch(e => { starting = null; throw e; });
