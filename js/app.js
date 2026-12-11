@@ -6,7 +6,7 @@ import { createCvClient } from './cv-client.js';
 const $ = (id) => document.getElementById(id);
 const el = {
   main: $('main'), engineStatus: $('engine-status'), engineText: $('engine-text'), engineNote: $('engine-note'),
-  errorBox: $('error-box'), errorText: $('error-text'), errorDetail: $('error-detail'), errorHint: $('error-hint'), btnRetry: $('btn-retry'),
+  errorBox: $('error-box'), errorText: $('error-text'), errorHint: $('error-hint'), btnRetry: $('btn-retry'),
   viewInput: $('view-input'), viewWebcam: $('view-webcam'), viewImage: $('view-image'),
   inputError: $('input-error'), inputErrorText: $('input-error-text'), inputErrorActions: $('input-error-actions'),
   btnCamera: $('btn-camera'), btnUpload: $('btn-upload'), btnWebcam: $('btn-webcam'),
@@ -14,7 +14,7 @@ const el = {
   fileCamera: $('file-camera'), fileInput: $('file-input'), why: $('why-disabled'),
   video: $('webcam-video'), btnCapture: $('btn-capture'), btnStop: $('btn-stop'),
   canvas: $('preview'), heading: $('image-heading'), size: $('image-size'), source: $('image-source'), btnAnother: $('btn-choose-another'),
-  status: $('status'), timings: $('timings'), fps: $('fps'), mats: $('mats-alive'),
+  dropHint: document.querySelector('.drop-hint'), status: $('status'), timings: $('timings'), fps: $('fps'), mats: $('mats-alive'),
 };
 
 const SAMPLES = {
@@ -31,7 +31,7 @@ const SOURCE_LABEL = { photo: 'From: your photo', webcam: 'From: webcam', sample
 const PREVIEW_MAX = 1600;
 const INPUT_BUTTONS = [el.btnCamera, el.btnUpload, el.btnWebcam, el.btnSampleA, el.btnSampleB];
 
-const state = { ready: false, failures: 0, bitmap: null, stream: null, loadToken: 0, lastAction: null };
+const state = { ready: false, failures: 0, bitmap: null, stream: null, loadToken: 0, lastAction: null, starting: false };
 
 /* ---------- small helpers ---------- */
 function setStatus(text) { el.status.textContent = text; }
@@ -40,6 +40,7 @@ function setInputsEnabled(on) {
   state.ready = on;
   for (const b of INPUT_BUTTONS) b.disabled = !on;
   el.why.hidden = on;
+  el.dropHint.hidden = !on; // the hint only makes sense once dropping works
 }
 
 function showView(name) {
@@ -83,11 +84,10 @@ function startCounter() {
 
 function hideEngineError() {
   el.errorBox.hidden = true;
-  el.errorDetail.hidden = true;
   el.errorHint.hidden = true;
 }
 
-const cv = createCvClient({
+const engine = createCvClient({
   onReady({ loadMs, version, matsAlive }) {
     clearInterval(counterTimer);
     state.failures = 0;
@@ -110,9 +110,9 @@ const cv = createCvClient({
     el.errorText.textContent = stage === 'timeout'
       ? "OpenCV didn't finish loading. Your connection may be slow."
       : "OpenCV couldn't start.";
-    // `message` and `detail` come from the client; keep detail visible as plain text, and in the console as info only.
-    el.errorDetail.textContent = `Details: ${detail || message}`;
-    el.errorDetail.hidden = stage === 'timeout';
+    // Plain words only on screen; the technical detail goes to the console.
+    el.engineNote.hidden = true;
+    setStatus(''); // the alert above carries the message; don't leave "Loading…" behind
     el.errorHint.hidden = state.failures < 2;
     el.errorBox.hidden = false;
     console.info('[BoardSnap] engine problem:', stage, message, detail || '');
@@ -123,10 +123,11 @@ el.btnRetry.addEventListener('click', () => {
   hideEngineError();
   el.why.textContent = 'Available when OpenCV is ready.';
   el.engineNote.hidden = false;
+  el.mats.textContent = 'Mats alive: –';
   startCounter();
   setStatus('Loading the image engine. This can take a few seconds the first time.');
   el.engineStatus.focus(); // Retry just disappeared; keep keyboard focus on the page
-  cv.retry();
+  engine.retry();
 });
 
 startCounter();
@@ -158,8 +159,8 @@ const tryAgain = () => ({ label: 'Try again', run: () => { clearInputError(); if
 const trySample = () => ({ label: 'Try a sample', run: () => { clearInputError(); loadSample('a'); } });
 
 /* ---------- decoding and display ---------- */
-async function loadBlob(blob, source, alt) {
-  const token = ++state.loadToken;
+async function loadBlob(blob, source, alt, tokenIn) {
+  const token = tokenIn ?? ++state.loadToken;
   stopWebcam();
   clearInputError();
   if (blob.type && !blob.type.startsWith('image/')) {
@@ -210,18 +211,21 @@ function showImage(bitmap, source, alt, statusText) {
 async function loadSample(which) {
   const sample = SAMPLES[which];
   state.lastAction = () => loadSample(which);
+  const token = ++state.loadToken; // taken before the fetch: the last click wins
   clearInputError();
-  setStatus('Opening your photo…');
+  setStatus('Loading the sample…');
   let blob;
   try {
     const res = await fetch(sample.url);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     blob = await res.blob();
+    if (token !== state.loadToken) return;
   } catch (err) {
+    if (token !== state.loadToken) return;
     showInputError("Couldn't load the sample. Check your connection and try again.", [tryAgain()]);
     return;
   }
-  await loadBlob(blob, 'sample', sample.alt);
+  await loadBlob(blob, 'sample', sample.alt, token);
 }
 
 function openFile(file) {
@@ -282,6 +286,7 @@ function stopWebcam() {
     state.stream = null;
   }
   el.video.srcObject = null;
+  el.btnCapture.disabled = true;
   if (!el.viewWebcam.hidden) showView('input');
 }
 
@@ -297,16 +302,19 @@ function cameraError(err) {
 }
 
 async function startWebcam() {
-  if (!state.ready) return;
+  if (!state.ready || state.starting) return;
   clearInputError();
   stopWebcam();
   state.lastAction = startWebcam;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     const [text, actions] = cameraError({ name: 'NotAllowedError' }); // insecure context or no support
     showInputError(text, actions);
+    el.btnWebcam.focus();
     return;
   }
-  el.btnWebcam.disabled = true;
+  // The button stays enabled (a disabled button drops keyboard focus); `starting` stops double starts.
+  state.starting = true;
+  const token = ++state.loadToken; // a sample, photo or "Choose another" meanwhile makes this stale
   setStatus('Waiting for camera permission…');
   try {
     let stream;
@@ -316,24 +324,39 @@ async function startWebcam() {
       if (err && err.name === 'OverconstrainedError') stream = await gum({ video: true, audio: false }); // silent retry, no `exact`
       else throw err;
     }
+    if (token !== state.loadToken) { stream.getTracks().forEach((t) => t.stop()); return; }
     state.stream = stream;
+    el.btnCapture.disabled = true; // until the first frame exists
     el.video.srcObject = stream;
     showView('webcam');
-    setStatus('Camera on. Press Capture to take the photo.');
-    focusSoon(el.btnCapture);
+    setStatus('Camera starting…');
     el.video.play().catch(() => {}); // autoplay is also set; this just makes sure
+    if (el.video.videoWidth > 0) onFirstFrame();
+    else focusSoon(el.btnStop);
   } catch (err) {
+    if (token !== state.loadToken) return;
     const [text, actions] = cameraError(err);
     showInputError(text, actions);
+    el.btnWebcam.focus();
   } finally {
-    el.btnWebcam.disabled = !state.ready;
+    state.starting = false;
   }
 }
+
+function onFirstFrame() {
+  if (!state.stream || !el.video.videoWidth) return;
+  el.btnCapture.disabled = false;
+  setStatus('Camera on. Press Capture to take the photo.');
+  const a = document.activeElement;
+  if (!a || a === document.body || a === el.btnStop) el.btnCapture.focus();
+}
+el.video.addEventListener('loadeddata', onFirstFrame);
+el.video.addEventListener('playing', onFirstFrame);
 
 el.btnWebcam.addEventListener('click', startWebcam);
 
 el.btnCapture.addEventListener('click', async () => {
-  if (!state.stream || !el.video.videoWidth) return;
+  if (!state.stream || !el.video.videoWidth || el.btnCapture.disabled) return;
   const token = ++state.loadToken;
   let bitmap;
   try {
@@ -367,6 +390,6 @@ window.addEventListener('pagehide', stopWebcam);
 
 /* QA hook: read-only debug state (no OpenCV objects). */
 window.__boardsnap = {
-  get ready() { return cv.ready; },
-  ping: () => cv.ping().then((r) => { el.mats.textContent = `Mats alive: ${r.matsAlive}`; return r; }),
+  get ready() { return engine.ready; },
+  ping: () => engine.ping().then((r) => { el.mats.textContent = `Mats alive: ${r.matsAlive}`; return r; }),
 };

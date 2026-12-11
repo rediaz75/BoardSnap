@@ -59,6 +59,7 @@ body {
   flex-direction: column;
   font-size: 1.0625rem;   /* 17 px */
   line-height: 1.45;
+  overflow-wrap: anywhere; /* long words wrap instead of forcing sideways scroll at 200% zoom */
   color: var(--text);
   background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
   padding-left: env(safe-area-inset-left);
@@ -158,11 +159,11 @@ h1, h2, p { overflow-wrap: anywhere; }
   transition: background-color .2s ease-out, transform .2s ease-out;
 }
 .btn:active { transform: scale(.98); }
-.btn-primary, #btn-upload { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn-primary:not(:disabled), #btn-upload:not(:disabled) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 /* Primary action: Take photo on touch devices, Upload photo elsewhere (Wren's spec 4.1). */
 @media (pointer: coarse) {
-  #btn-upload { background: var(--ctl-bg); border-color: var(--ctl-border); color: var(--text); }
-  #btn-camera { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  #btn-upload:not(:disabled) { background: var(--ctl-bg); border-color: var(--ctl-border); color: var(--text); }
+  #btn-camera:not(:disabled) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 }
 .btn-secondary { background: var(--ctl-bg); color: var(--text); border-color: var(--ctl-border); }
 .btn:disabled, .btn:disabled:active {
@@ -206,11 +207,11 @@ h1, h2, p { overflow-wrap: anywhere; }
 .prose ol, .prose ul { padding-left: 1.4rem; margin: 0 0 10px; }
 .prose li { padding-left: 4px; }
 .back-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
-.link-list { list-style: none; padding: 0; }
-.link-list li { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--ctl-border); }
-.link-list a { font-weight: 600; display: inline-block; min-height: 24px; }
+.prose .link-list { list-style: none; padding: 0; }
+.prose .link-list li { margin: 0; padding: 0 0 10px; border-bottom: 1px solid var(--ctl-border); }
+.link-list a { font-weight: 600; display: block; min-height: 44px; padding-block: 10px 2px; }
 .link-list .desc { display: block; color: var(--muted); font-size: .9375rem; }
-.ext { color: var(--muted); font-size: .8125rem; font-weight: 400; white-space: nowrap; }
+.ext { color: var(--muted); font-size: .8125rem; font-weight: 400; }
 .note { padding: 12px 16px; background: var(--surface); border: 1px solid var(--ctl-border); border-radius: var(--radius-ctl); }
 
 @media (prefers-reduced-motion: reduce) {
