@@ -25,6 +25,8 @@ const el = {
   ocrText: $('ocr-text'), ocrDoubt: $('ocr-doubt'), btnTxt: $('btn-dl-txt'), btnMd: $('btn-dl-md'), btnPng: $('btn-dl-png'), btnJpg: $('btn-dl-jpg'),
   btnDocx: $('btn-dl-docx'), btnPdf: $('btn-dl-pdf'), btnSvg: $('btn-dl-svg'), exportReason: $('export-reason'),
   adjust: $('adjust'), slWhiten: $('sl-whiten'), slInk: $('sl-ink'), slSat: $('sl-sat'), rowSat: $('row-sat'), btnResetAdjust: $('btn-reset-adjust'),
+  viewHistory: $('view-history'), btnHistory: $('btn-history'), btnSave: $('btn-save'), saveError: $('save-error'), saveErrorText: $('save-error-text'), saveErrorActions: $('save-error-actions'),
+  updateBar: $('update-bar'), btnUpdate: $('btn-update'), offlineBadge: $('offline-badge'),
   handles: Array.from(document.querySelectorAll('.handle')), status: $('status'), timings: $('timings'), fps: $('fps'), mats: $('mats-alive'),
 };
 
@@ -42,7 +44,7 @@ const SOURCE_LABEL = { photo: 'From: your photo', webcam: 'From: webcam', sample
 const PREVIEW_MAX = 1600;
 const INPUT_BUTTONS = [el.btnCamera, el.btnUpload, el.btnWebcam, el.btnSampleA, el.btnSampleB];
 
-const state = { vectorize: true, ready: false, failures: 0, bitmap: null, stream: null, loadToken: 0, lastAction: null, starting: false };
+const state = { origBlob: null, view: 'input', vectorize: true, ready: false, failures: 0, bitmap: null, stream: null, loadToken: 0, lastAction: null, starting: false };
 
 /* ---------- small helpers ---------- */
 function setStatus(text) { el.status.textContent = text; }
@@ -58,6 +60,9 @@ function showView(name) {
   el.viewInput.hidden = name !== 'input';
   el.viewWebcam.hidden = name !== 'webcam';
   el.viewImage.hidden = name !== 'image';
+  el.viewHistory.hidden = name !== 'history';
+  el.main.classList.toggle('history-open', name === 'history');
+  if (name !== 'history') state.view = name;
 }
 
 function focusSoon(node) { requestAnimationFrame(() => { if (node && !node.disabled) node.focus(); }); }
@@ -181,6 +186,7 @@ async function loadBlob(blob, source, alt, tokenIn) {
     return;
   }
   setStatus('Opening your photo…');
+  state.pendingBlob = blob;
   let bitmap;
   try {
     bitmap = await createImageBitmap(blob, { imageOrientation: 'from-image' });
@@ -196,11 +202,12 @@ async function loadBlob(blob, source, alt, tokenIn) {
     return;
   }
   if (token !== state.loadToken) { bitmap.close(); return; }
-  showImage(bitmap, source, alt);
+  showImage(bitmap, source, alt, state.restoring ? 'Opened from History.' : undefined);
 }
 
 function showImage(bitmap, source, alt, statusText) {
   if (state.bitmap) state.bitmap.close();
+  state.origBlob = state.pendingBlob || null; state.pendingBlob = null; // null for a webcam frame (made on save)
   state.bitmap = bitmap; // full-size bitmap is kept for later milestones (warp, OCR, export)
   const { width, height } = bitmap;
   const scale = Math.min(1, PREVIEW_MAX / Math.max(width, height));
@@ -225,6 +232,7 @@ function showImage(bitmap, source, alt, statusText) {
 async function loadSample(which) {
   const sample = SAMPLES[which];
   state.lastAction = () => loadSample(which);
+  scan.restore = null;
   const token = ++state.loadToken; // taken before the fetch: the last click wins
   clearInputError();
   setStatus('Loading the sample…');
@@ -244,6 +252,7 @@ async function loadSample(which) {
 
 function openFile(file) {
   if (!file) return;
+  scan.restore = null;
   state.lastAction = null;
   loadBlob(file, 'photo');
 }
@@ -262,6 +271,7 @@ el.btnSampleA.addEventListener('click', () => loadSample('a'));
 el.btnSampleB.addEventListener('click', () => loadSample('b'));
 
 el.btnAnother.addEventListener('click', () => {
+  scan.restore = null;
   state.loadToken++;
   scan.session++; // any reply still on its way is ignored
   resetScanUi();
@@ -385,8 +395,10 @@ el.btnCapture.addEventListener('click', async () => {
     showInputError("This camera couldn't start. Choose a photo instead.", [chooseAPhoto()]);
     return;
   }
+  scan.restore = null;
   stopWebcam(); // tracks end right after the frame is taken
   if (token !== state.loadToken) { bitmap.close(); return; }
+  state.pendingBlob = null;
   showImage(bitmap, 'webcam', null, `Photo captured: ${bitmap.width} × ${bitmap.height} px.`);
 });
 
@@ -452,6 +464,7 @@ async function call(op, payload, session, stageText) {
 }
 
 function updateScanButtons() {
+  updateSaveButton();
   const idle = scan.inflight === 0;
   const has = scan.hasResult;
   el.btnScanned.disabled = !has;
@@ -472,6 +485,7 @@ function updateScanButtons() {
 }
 
 function resetScanUi() {
+  clearSaveError();
   scan.corners = null; scan.found = null; scan.hasResult = false; scan.times = {}; scan.svg = null; scan.proc = null;
   resetAdjust(false);
   cancelAnimationFrame(scan.raf); scan.raf = 0;
@@ -498,6 +512,7 @@ function setView(v) {
 
 async function beginScan(pw, ph) {
   const session = ++scan.session;
+  state.restoring = false;
   resetScanUi();
   scan.pw = pw; scan.ph = ph;
   // Working copy for flattening, capped so a 12-megapixel phone photo cannot exhaust memory.
@@ -526,9 +541,10 @@ async function beginScan(pw, ph) {
     el.detectNote.textContent = `Found the board from its ${r.method === 'hough' ? 'straight edges' : 'outline'}. Adjust the corners if they are off.`;
   }
   el.detectNote.hidden = false;
+  if (scan.restore) applyRestoreSettings(scan.restore);
   placeHandles();
   setView('original');
-  setStatus('Board found. Drag a corner to adjust.');
+  setStatus(scan.restore ? 'Opened from History.' : 'Board found. Drag a corner to adjust.');
   updateScanButtons();
   queueProcess(true);
 }
@@ -578,8 +594,9 @@ async function runProcess() {
     scan.ocrWords = null; scan.ocrResult = null; el.layer.replaceChildren(); el.layer.hidden = true;
     el.ocrMeta.textContent = 'The scan changed after reading. Press Read text again to match the text to the picture.';
   }
+  if (scan.restore) finishRestore();
   updateScanButtons();
-  if (scan.inflight === 0) setStatus(scan.view === 'original'
+  if (scan.inflight === 0 && !scan.restoredNow) setStatus(scan.view === 'original'
     ? 'Cleaned up. Press Scanned to compare with the original.' : 'Cleaned up. Compare with the original.');
 }
 
@@ -848,6 +865,288 @@ function saveText(kind) {
 }
 el.btnTxt.addEventListener('click', () => saveText('txt'));
 el.btnMd.addEventListener('click', () => saveText('md'));
+
+/* ---------- M5: History (IndexedDB), Reset app data, offline, update prompt ----------
+   Every use of BoardDB / BoardSW is guarded: a missing file or a failed open never touches the engine-ready path. */
+const DB = () => globalThis.BoardDB || null;
+const SW = () => globalThis.BoardSW || null;
+const hist = { state: 'closed', open: false }; // state: closed | ok | blocked | failed | missing
+
+const BLOCKED_TEXT = 'BoardSnap is open in another tab. Close other BoardSnap tabs, then try again.';
+const QUOTA_TEXT = 'Not enough space to save this scan. Delete older scans to make room. Your current scan is still here.';
+
+function fmtBytes(n) { return n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`; }
+function fmtDate(t) { return new Date(t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }); }
+
+function updateSaveButton() {
+  const idle = scan.inflight === 0 && !scan.ocrBusy;
+  el.btnSave.disabled = !(hist.state === 'ok' && scan.hasResult && idle && !hist.saving);
+  el.btnSave.title = hist.state === 'ok' ? '' : hist.state === 'blocked' ? BLOCKED_TEXT : 'History is not available right now.';
+}
+function clearSaveError() { el.saveError.hidden = true; el.saveErrorText.textContent = ''; el.saveErrorActions.replaceChildren(); }
+function actionButton(label, run, cls = 'btn btn-secondary') {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = cls; b.textContent = label; b.addEventListener('click', run);
+  return b;
+}
+
+async function openHistoryDb() {
+  const db = DB();
+  if (!db || typeof db.open !== 'function') { hist.state = 'missing'; el.btnHistory.title = 'History is not available in this build.'; return; }
+  try {
+    await db.open({
+      onBlocked(msg) { hist.state = 'blocked'; hist.msg = msg; el.btnHistory.disabled = false; updateSaveButton(); if (hist.open) renderHistory(); },
+      onVersionChange(msg) { hist.state = 'blocked'; hist.msg = msg; updateSaveButton(); if (hist.open) renderHistory(); },
+    });
+    hist.state = 'ok';
+    el.btnHistory.disabled = false;
+    if (typeof db.persist === 'function') db.persist().catch(() => {});
+  } catch (err) {
+    console.info('[BoardSnap] history problem:', err && err.name);
+    hist.state = err && err.name === 'BlockedError' ? 'blocked' : err && err.name === 'VersionError' ? 'version' : 'failed';
+    hist.msg = err && err.message;
+    el.btnHistory.disabled = false; // opens the panel so it can explain
+  }
+  updateSaveButton();
+}
+openHistoryDb();
+
+/* confirm dialog (alert dialog: destructive button + Cancel, Cancel has focus) */
+function confirmDialog(title, body, okLabel) {
+  const dlg = $('dlg');
+  $('dlg-title').textContent = title; $('dlg-body').textContent = body; $('dlg-ok').textContent = okLabel;
+  return new Promise((resolve) => {
+    const done = (v) => { dlg.removeEventListener('close', onClose); dlg.close(); resolve(v); };
+    const onClose = () => resolve(false); // Esc
+    $('dlg-ok').onclick = () => done(true);
+    $('dlg-cancel').onclick = () => done(false);
+    dlg.addEventListener('close', onClose, { once: true });
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+    $('dlg-cancel').focus();
+  });
+}
+
+/* panel */
+function showHistoryError(text, actions) {
+  $('history-error-text').textContent = text;
+  $('history-error-actions').replaceChildren(...actions);
+  $('history-error').hidden = false;
+}
+async function renderHistory() {
+  const list = $('history-list');
+  const empty = $('history-empty');
+  $('history-error').hidden = true;
+  const down = hist.state !== 'ok';
+  $('btn-history-export').disabled = down; $('btn-reset-data').disabled = false;
+  if (down) {
+    list.replaceChildren(); empty.hidden = true;
+    showHistoryError(hist.state === 'blocked' ? `${BLOCKED_TEXT}${hist.msg ? ' ' + hist.msg : ''}`
+      : hist.state === 'version' && hist.msg ? hist.msg
+      : "History couldn't open. Reload the page. If it keeps happening, you can reset app data.",
+      [actionButton(hist.state === 'blocked' ? 'Try again' : 'Reload', hist.state === 'blocked' ? async () => { await openHistoryDb(); renderHistory(); } : () => location.reload())]);
+    return;
+  }
+  let items;
+  try { items = await DB().list(); } catch (err) {
+    hist.state = 'failed'; return renderHistory();
+  }
+  list.replaceChildren(...items.map(historyItem));
+  empty.hidden = items.length > 0;
+  empty.querySelector('button').disabled = !state.ready;
+  $('btn-history-export').disabled = items.length === 0;
+  let line = '';
+  try { const e = await DB().estimate(); if (e && e.quota) line = `Storage used: ${fmtBytes(e.usage)} of ${fmtBytes(e.quota)}`; } catch (_) { /* estimate is optional */ }
+  $('history-storage').textContent = line;
+}
+function historyItem(rec) {
+  const li = document.createElement('li');
+  li.className = 'history-item';
+  const img = document.createElement('img');
+  img.alt = `Scan from ${fmtDate(rec.createdAt)}`; img.width = 96; img.height = 72; img.decoding = 'async';
+  const give = (blob) => { const u = URL.createObjectURL(blob); img.addEventListener('load', () => URL.revokeObjectURL(u), { once: true }); img.src = u; };
+  if (rec.thumb instanceof Blob) give(rec.thumb);
+  else DB().get(rec.id).then((r) => { if (r && r.result) give(r.result); }).catch(() => {}); // no stored thumb: use the result image
+  const info = document.createElement('div');
+  info.className = 'history-info';
+  const name = document.createElement('strong'); name.textContent = rec.name || 'Untitled scan';
+  const date = document.createElement('span'); date.className = 'small muted'; date.textContent = fmtDate(rec.createdAt);
+  info.append(name, date);
+  const acts = document.createElement('div');
+  acts.className = 'history-actions';
+  const label = (v) => `${v} ${rec.name || 'scan'}`;
+  const open = actionButton('Open', () => openSaved(rec.id)); open.setAttribute('aria-label', label('Open'));
+  const ren = actionButton('Rename', () => renameSaved(rec, li)); ren.setAttribute('aria-label', label('Rename'));
+  const del = actionButton('Delete', () => deleteSaved(rec, li)); del.setAttribute('aria-label', label('Delete'));
+  acts.append(open, ren, del);
+  li.append(img, info, acts);
+  return li;
+}
+function showHistory(on) {
+  if (on) {
+    stopWebcam();
+    hist.open = true; hist.back = state.view;
+    showView('history');
+    el.btnHistory.setAttribute('aria-expanded', 'true');
+    renderHistory();
+    $('history-heading').focus();
+  } else {
+    hist.open = false;
+    showView(hist.back || 'input');
+    el.btnHistory.setAttribute('aria-expanded', 'false');
+    el.btnHistory.focus();
+  }
+}
+el.btnHistory.addEventListener('click', () => showHistory(!hist.open));
+$('btn-history-done').addEventListener('click', () => showHistory(false));
+$('btn-history-sample').addEventListener('click', () => { hist.open = false; el.btnHistory.setAttribute('aria-expanded', 'false'); loadSample('a'); });
+
+/* save */
+async function saveScan() {
+  if (el.btnSave.disabled) return;
+  hist.saving = true; updateSaveButton(); clearSaveError();
+  try {
+    const k = state.bitmap.width / scan.pw;
+    let original = state.origBlob;
+    if (!original) { // webcam frame: encode it once
+      const c = document.createElement('canvas'); c.width = state.bitmap.width; c.height = state.bitmap.height;
+      c.getContext('2d').drawImage(state.bitmap, 0, 0);
+      original = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.92));
+    }
+    const result = await canvasBlob('image/png'); // all Blobs are built before the database is touched
+    const ocrR = scan.ocrResult;
+    const rec = {
+      name: `Scan ${fmtDate(Date.now())}`, createdAt: Date.now(), original, result,
+      width: el.result.width, height: el.result.height, mode: scan.mode, params: { ...scan.params },
+      corners: scan.corners.map(([x, y]) => ({ x: x * k, y: y * k })),
+      text: el.ocrText.value || '',
+      ocr: ocrR ? { words: ocrR.words, width: scan.ocrSize.width, height: scan.ocrSize.height, meanConfidence: ocrR.meanConfidence } : null,
+    };
+    await DB().add(rec);
+    announceSaved('Saved to History.');
+  } catch (err) {
+    console.info('[BoardSnap] save problem:', err && err.name);
+    el.saveErrorText.textContent = err && err.name === 'QuotaExceededError' ? QUOTA_TEXT : "Couldn't save this scan. Your current scan is still here. Try again, or export it instead.";
+    el.saveErrorActions.replaceChildren(actionButton('Open History', () => showHistory(true)), actionButton('Export instead', () => el.btnPng.focus()));
+    el.saveError.hidden = false;
+  } finally {
+    hist.saving = false; updateSaveButton();
+  }
+}
+el.btnSave.addEventListener('click', saveScan);
+
+/* open a saved scan: photo, corners, mode and sliders come back, the engine re-runs; text returns, word boxes only if params match */
+async function openSaved(id) {
+  let rec;
+  try { rec = await DB().get(id); } catch (_) { rec = null; }
+  if (!rec || !rec.original) { showHistoryError("Couldn't open that scan. It may have been deleted.", []); return; }
+  if (!state.ready) { setStatus('Opening a scan needs the image engine. Wait until OpenCV is ready.'); return; }
+  hist.open = false; el.btnHistory.setAttribute('aria-expanded', 'false');
+  scan.restore = rec; state.restoring = true; state.lastAction = null;
+  await loadBlob(rec.original, 'photo');
+}
+function applyRestoreSettings(rec) {
+  const k = state.bitmap.width / scan.pw;
+  if (Array.isArray(rec.corners) && rec.corners.length === 4) scan.corners = rec.corners.map((c) => [c.x / k, c.y / k]);
+  const p = rec.params || {};
+  el.slWhiten.value = p.whiten ?? 50; el.slInk.value = p.ink ?? 50; el.slSat.value = p.saturation ?? 100;
+  readParams();
+  scan.mode = rec.mode === 'bw' ? 'bw' : 'color';
+  el.rowSat.hidden = scan.mode === 'bw';
+  el.btnColor.setAttribute('aria-pressed', String(scan.mode === 'color'));
+  el.btnBw.setAttribute('aria-pressed', String(scan.mode === 'bw'));
+}
+function finishRestore() {
+  const rec = scan.restore;
+  scan.restore = null; scan.restoredNow = true;
+  const same = rec.mode === scan.mode && rec.params && ['whiten', 'ink', 'saturation'].every((n) => rec.params[n] === scan.params[n]);
+  if (rec.text || rec.ocr) {
+    el.ocrText.value = rec.text || '';
+    el.ocrBox.hidden = false;
+    if (rec.ocr && same && Array.isArray(rec.ocr.words)) {
+      scan.ocrWords = rec.ocr.words;
+      scan.ocrSize = { width: rec.ocr.width || el.result.width, height: rec.ocr.height || el.result.height };
+      scan.ocrResult = { text: rec.text || '', words: rec.ocr.words, width: scan.ocrSize.width, height: scan.ocrSize.height, meanConfidence: rec.ocr.meanConfidence, ms: 0 };
+      buildTextLayer(rec.ocr.words);
+      el.ocrMeta.textContent = `${rec.ocr.words.length} words · saved text`;
+    } else el.ocrMeta.textContent = 'Saved text. Press Read text again to match it to the picture.';
+  }
+  setView('scanned');
+  setStatus(`Opened ${rec.name || 'scan'} from History.`);
+  setTimeout(() => { scan.restoredNow = false; }, 0);
+}
+
+async function renameSaved(rec, li) {
+  const form = document.createElement('form');
+  form.className = 'history-rename';
+  const input = document.createElement('input');
+  input.type = 'text'; input.value = rec.name || ''; input.setAttribute('aria-label', 'Scan name'); input.maxLength = 80;
+  form.append(input, actionButton('Save name', () => form.requestSubmit(), 'btn btn-primary'), actionButton('Cancel', () => renderHistory()));
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = input.value.trim();
+    if (!name) { input.focus(); return; }
+    try {
+      const full = await DB().get(rec.id);
+      await DB().put({ ...full, name });
+      setStatus('Renamed.');
+    } catch (err) { setStatus("Couldn't rename that scan."); }
+    renderHistory();
+  });
+  li.replaceChildren(form);
+  input.focus(); input.select();
+}
+async function deleteSaved(rec) {
+  if (!(await confirmDialog('Delete this scan?', "This can't be undone.", 'Delete'))) return;
+  try { await DB().remove(rec.id); setStatus('Scan deleted.'); } catch (_) { setStatus("Couldn't delete that scan."); }
+  await renderHistory();
+  $('history-heading').focus();
+}
+
+$('btn-history-export').addEventListener('click', async () => {
+  try {
+    setStatus('Preparing the history file…');
+    const blob = await DB().exportAll();
+    saveBlob(blob, 'boardsnap-history.json');
+  } catch (_) { setStatus("Couldn't export History."); }
+});
+
+$('btn-reset-data').addEventListener('click', async () => {
+  const run = async () => {
+    setStatus('Clearing app data…');
+    try {
+      try { await ocr.terminate(); } catch (_) { /* the reader may never have started */ }
+      if (DB() && DB().resetAll) await DB().resetAll();
+      if (SW() && SW().resetCaches) await SW().resetCaches();
+      setStatus('App data cleared.');
+      location.reload();
+    } catch (err) {
+      console.info('[BoardSnap] reset problem:', err && err.name);
+      setStatus('');
+      showHistoryError("Couldn't clear everything. Close other BoardSnap tabs and try again.", [actionButton('Try again', run)]);
+    }
+  };
+  if (await confirmDialog('Reset app data?', "Delete all saved scans and offline files? This can't be undone. Export first if you need them.", 'Reset')) run();
+});
+
+/* offline badge + update prompt */
+function syncOnline(announce) {
+  const off = navigator.onLine === false;
+  el.offlineBadge.hidden = !off;
+  if (announce) setStatus(off ? "You're offline. Everything still works on this device." : 'Back online.');
+}
+window.addEventListener('offline', () => syncOnline(true));
+window.addEventListener('online', () => syncOnline(true));
+syncOnline(false);
+
+try {
+  if (SW() && typeof SW().register === 'function') {
+    Promise.resolve(SW().register((worker) => {
+      el.updateBar.hidden = false;
+      setStatus('A new version is ready. Reload to use it.');
+      el.btnUpdate.onclick = () => { if (typeof worker === 'function') worker(); else location.reload(); }; // applyFn reloads once by itself
+    })).catch(() => {});
+  }
+} catch (_) { /* offline support is optional for the page itself */ }
 
 /* QA hook: read-only debug state (no OpenCV objects). */
 window.__boardsnap = {
