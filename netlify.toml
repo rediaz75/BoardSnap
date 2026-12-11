@@ -1,0 +1,103 @@
+# BoardSnap netlify.toml (M1). Owner: netlify-deploy.
+# Netlify header docs: https://docs.netlify.com/manage/routing/headers/
+# Caching docs:        https://docs.netlify.com/build/caching/caching-overview/
+#
+# RULE DESIGN: no two [[headers]] rules that can match the same path set the same header to different values.
+# The docs do not say how several matching rules merge (Open, see knowledge/netlify-deploy/docs/01-custom-headers.md),
+# so this file never depends on that. Example: /js/vendor/* matches "/*" too, but "/*" sets NO Cache-Control.
+# Note: "*" is treated as matching across "/" (our assumption, to verify with curl -sI on a nested vendor path).
+
+[build]
+  # Publish the repo root. No build command: plain ES modules and static files, no bundler (scope §7).
+  publish = "."
+
+# --- Content-Type -------------------------------------------------------------------------------------------------
+[[headers]]
+  # Reason: WebAssembly.instantiateStreaming rejects with TypeError on a wrong MIME type (MDN; docs/04 §2).
+  # Only Content-Type is set here, so it never collides with a Cache-Control rule.
+  for = "/*.wasm"
+  [headers.values]
+    Content-Type = "application/wasm"
+
+# --- Long cache: versioned vendor files --------------------------------------------------------------------------
+[[headers]]
+  # Reason: vendor files live in versioned folders (js/vendor/opencv-4.13.0/, tesseract-7.0.0/, ...). A new version
+  # is a new folder, so a new URL, so an old cached copy is never served for it. That makes "immutable" safe.
+  # Rule for the project: never overwrite a file inside an existing versioned folder; bump the folder name instead.
+  for = "/js/vendor/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# --- No-cache: app code, pages, Service Worker -------------------------------------------------------------------
+# Reason: the browser must revalidate these on every load so a new deploy shows up at once and the SW update check
+# is never stale (docs/04 §3, docs/08 §3). "no-cache" means revalidate, not "do not store".
+# Explicit paths, not "/js/*.js": that pattern would also match js/vendor/**/*.js and clash with the immutable rule above.
+# Any NEW app JS file must be added to this list (see HANDOFF).
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/css/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/js/app.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/js/cv-client.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/js/cv-worker.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/js/db.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# --- Security headers for every response -------------------------------------------------------------------------
+[[headers]]
+  # Only this rule sets Content-Security-Policy, Permissions-Policy, Referrer-Policy and X-Content-Type-Options,
+  # so there is no clash. None of these sets Cache-Control or Content-Type.
+  for = "/*"
+  [headers.values]
+    # Reason: stops browsers sniffing a response into another type (e.g. a JSON or image served as script).
+    X-Content-Type-Options = "nosniff"
+    # Reason: the app is self-contained; no URL of a photo or page is leaked to other origins.
+    Referrer-Policy = "no-referrer"
+    # Reason: camera must stay allowed for this origin (getUserMedia, docs/08 §4). Mic and geolocation are not used.
+    Permissions-Policy = "camera=(self), microphone=(), geolocation=()"
+    # Reason: no runtime CDNs and no user image leaves the device (scope §7). Everything comes from 'self'.
+    # script-src 'unsafe-eval' is REQUIRED by the vendored opencv.js 4.13.0 (measured, see HANDOFF): its Emscripten and
+    # embind code calls `new Function`. 'wasm-unsafe-eval' alone FAILS for this build (EvalError). With 'unsafe-eval'
+    # the worker loads and cv.Mat works in headless Chromium. 'wasm-unsafe-eval' is kept as the explicit Wasm grant.
+    # The app's own code must never call eval() or new Function(), and no inline <script> or on* handlers (no 'unsafe-inline').
+    # style-src has no 'unsafe-inline': no <style> blocks and no style="" attributes in HTML (set styles via CSS files
+    # or element.style.* in JS).
+    # img-src/media-src/connect-src allow blob: and data: for image previews and downloads created with URL.createObjectURL.
+    # worker-src 'self' covers the OpenCV worker and sw.js. (If Tesseract needs a blob: worker, add blob: here.)
+    # frame-ancestors 'none' stops other sites from framing BoardSnap (clickjacking).
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' blob:; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
