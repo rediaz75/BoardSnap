@@ -38,3 +38,11 @@ Measured 2026-12-11 on this file:
 | `tesseract-7.0.0/lang/eng.traineddata.gz` | @tesseract.js-data/eng 1.0.0 (`4.0.0_best_int`) | `https://registry.npmjs.org/@tesseract.js-data/eng/-/eng-1.0.0.tgz` | 2952873 | `45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91` | MIT (package.json) |
 
 Which core files ship (ocr-expert): with `createWorker('eng', 1, ...)` (LSTM only) `getCore.js` loads one of `tesseract-core-{relaxedsimd-,simd-,}lstm.wasm.js` (wasm is embedded; the separate `.wasm` and non-LSTM files are never requested). It checks relaxed-SIMD first, so that file must exist even though only one is loaded per browser; the other two are fallbacks for older engines. Dropped: 3 non-LSTM variants + 6 loose `.wasm/.js` files. Only one core is fetched per visit.
+
+## docx 9.16.2 and jsPDF 4.2.1 rows (export-expert, fetched 2026-12-11 from the npm tarballs cached in `knowledge/.cache/`)
+| File | Version | Source (official) | Size (bytes) | SHA-256 | Licence |
+|---|---|---|---|---|---|
+| `docx-9.16.2/index.iife.js` | docx 9.16.2 | `https://registry.npmjs.org/docx/-/docx-9.16.2.tgz` `dist/index.iife.js` (global `docx`) | 1073322 | `1280b200b7384c883a64e524ec9281c09e92d3e0016d459d1f58a2c30b62ec0a` | MIT (`docx-9.16.2/LICENSE`) |
+| `jspdf-4.2.1/jspdf.umd.min.js` | jsPDF 4.2.1 | `https://registry.npmjs.org/jspdf/-/jspdf-4.2.1.tgz` `dist/jspdf.umd.min.js` (global `jspdf`) | 420165 | `e6551fcdc32f09d6853b2c5126d18d01d9447e0da618a41a11ebeee0f6c20d54` | MIT (`jspdf-4.2.1/LICENSE`) |
+
+Loaded lazily by `js/export/docs.js` on the first DOCX/PDF export; one file each, no other parts of the packages are shipped.
