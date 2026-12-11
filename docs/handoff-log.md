@@ -3,3 +3,63 @@
 Every HANDOFF note an agent returns is appended here by the orchestrator (format in `.claude/skills/handoff-protocol/SKILL.md`). Specialists never hand work to each other directly; each "Needs from others" line is routed by the orchestrator.
 
 _No handoffs yet: the team was created in step 3 and has not run a milestone._
+
+## 2026-12-11 · M1 Skeleton + deploy
+## HANDOFF meta-agent (Quinn) -> orchestrator, M1
+Done: resources.html added to Sable's ownership in docs/expert-roster.md §4, .claude/agents/ui-designer-apple-liquid-glass.md, CLAUDE.md. samples/ already eval-analyst's. Checked: audit-team.mjs "14 agents, 32 skills checked / PASS". Open: roster §1 item 9 prose not updated.
+
+## HANDOFF eval-analyst (Vera) -> orchestrator, M1
+Done: samples/synthetic-board-01.jpg (1600x1200, 164227 B), samples/synthetic-board-02.jpg (1600x1200, 158889 B), samples/synthetic-labels.json, samples/README.md, testset/tools/make-synthetic.py. Seed 2840; re-run identical (md5). Alt text:
+01 "Synthetic (computer-drawn) photo of a whiteboard seen at an angle from the left, with lecture notes on sorting in blue, black and red marker and a small green array diagram, soft glare and a shadow gradient."
+02 "Synthetic (computer-drawn) photo of a whiteboard seen from the right and slightly above, with a project plan in blue and red marker and a green three-box flow diagram, soft glare and a shadow gradient."
+Risks: typeset fonts, easier than real handwriting; real photos needed (D7).
+
+## HANDOFF Wren (ux-designer-apple-hig) -> orchestrator, M1
+Done: docs/ux-spec.md (screen map, engine states, M1 input flow, error table, M5 states, phone layout, a11y checklist, privacy line, How-it-works/Resources outlines, state table + M1 id list).
+For Sable: ids site-header, engine-status, error-box (role=alert, Retry), status (role=status polite), btn-camera+file-camera, btn-upload+file-input, btn-webcam, btn-capture, btn-stop, btn-sample-a, btn-sample-b, image-size, image-source, btn-choose-another, timings, fps, mats-alive, offline-badge (hidden until M5), site-footer. Privacy: "Your photos never leave this device. Nothing is uploaded." Engine copy: "Loading OpenCV… {n} s" → "OpenCV ready" → timeout "OpenCV didn't finish loading. Your connection may be slow." / worker error "OpenCV couldn't start." + Retry. Inputs enabled in M1 regardless of engine. After load: "Photo loaded: {w} × {h} px.", focus image heading. Webcam tracks stop on Capture/Stop/Esc/leave.
+Risks: contrast on glass only specified; {size} MB placeholder (use real size); M1 must not claim offline. Needs: qa-tester measure contrast/axe/44px; knowledge note on getUserMedia error names.
+
+## HANDOFF netlify-deploy (Dex) -> orchestrator, M1
+Done: netlify.toml (publish ".", no build; .wasm application/wasm; /js/vendor/* immutable; no-cache list for HTML, css, js/app.js, js/cv-client.js, js/cv-worker.js, js/db.js, sw.js; nosniff, no-referrer, Permissions-Policy camera=(self); CSP default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob: ...).
+Finding (measured): opencv.js 4.13.0 uses `new Function` (embind), so 'wasm-unsafe-eval' alone fails with EvalError; needs 'unsafe-eval'. Checked: tomllib parse OK, 12 rules; 0 header conflicts over 18 paths; CSP probe worker ok. header-rules.mjs example has a stale expectation for /js/app.js. Live check not done (host blocked).
+Needs: Sable no inline script/style/style attrs/on* handlers; new app JS files must be added to no-cache list; QA run real pages under this CSP.
+
+## HANDOFF wasm-expert (Rex) -> orchestrator, M1
+Done: js/vendor/opencv-4.13.0/opencv.js (10,964,323 B, gzip -9 3,543,358 B, SHA-256 6336651…ca8aa0 matches), js/vendor/README.md, js/cv-worker.js (Module.onRuntimeInitialized before importScripts, 14-function check, version via getBuildInformation, scope/track/release + matsAlive, ping/pong, load/init errors), js/cv-client.js (createCvClient({onReady,onError,onStatus,timeoutMs=60000,pingTimeoutMs,workerUrl}) → ready, state, retry(), terminate(), ping()).
+Checked: loadMs 535.5 (also 516.5, 588.6) headless Chromium; retry works; watchdog fires; only 127.0.0.1 requested; 404 → stage 'load'; CSP table: 'wasm-unsafe-eval' alone fails (EvalError, embind new Function), 'unsafe-eval' works; worker uses its own response's CSP. Thenable grep must exclude js/vendor.
+Needs: netlify CSP for /js/cv-worker.js must allow 'unsafe-eval' (already done in netlify.toml by netlify-deploy, found independently); Sable use API, controls disabled until onReady, aria-live onStatus, Retry on onError.
+
+## HANDOFF Sable (ui-designer-apple-liquid-glass) -> orchestrator, M1
+Done: index.html, css/style.css, js/app.js, how-it-works.html, resources.html (57 links, all grep-checked in docs/knowledge). Inputs disabled until onReady with reason line; webcam ideal environment + Overconstrained fallback; createImageBitmap from-image; preview ≤1600 px; glass only on header/action panels; solid fallbacks; QA hook window.__boardsnap.ping().
+Deviations: (1) inputs disabled until ready (orchestrator decision); (2) separate input-error box; (3) sample thumbs alt="" with full alt on canvas aria-label; (4) labels "Try synthetic sample A/B"; (5) real sizes 3.5 MB/10.9 MB; (6) dropped M1 offline note; (7) Camera group on Resources, links open new tab.
+Checked (own scratch harness, CSP from netlify.toml): ALL PASS at 1280×800/390×844 light+dark; 0 console errors, 0 CSP violations; ready ~360–450 ms; 60 fps; samples 1600×1200; upload/HEIC/text errors; fake webcam 1920×1080; Retry recovers; contrast 0/28 below threshold.
+Not done: axe, real phone, 200% zoom, track-ended after Stop. Needs: Wren update spec + review.
+
+## HANDOFF qa-tester (Tom) -> orchestrator, M1 part A (harness)
+Done: tests/serve.mjs (serves repo with netlify.toml headers), tests/smoke.mjs (31 checks). First local run: 30 PASS, 0 FAIL, 1 SKIP (wasm-mime: none requested, opencv.js embeds Wasm). Harness fixes disclosed (waits for image view / first webcam frame).
+Findings: (1) spec conflict on disabled-before-ready — already decided by orchestrator (CLAUDE.md wins; Wren updating spec); (2) Capture before first webcam frame silently does nothing → routed to Wren (copy) + Sable (fix); (3) engine text "OpenCV ready" vs client message — minor.
+Not done: live BASE_URL run; real phones; keyboard/zoom/contrast in smoke.
+
+## HANDOFF wasm-expert (Rex) -> orchestrator, M1 peer review R-X (app.js use of cv-client)
+Met: 1 worker per load; Retry creates new + terminates old (1/0 → 2/1 → 3/2); controls gated; no OpenCV on main thread; ping hook OK; fps meter non-blocking (62 fps); 40/40 bitmaps closed; webcam tracks ended after Capture/Stop/pagehide. Memory: 80 sample loads, JS heap drift ~0.6 KB/load, nodes/listeners flat. Long tasks attributable to OpenCV load: 0 (also at 4x and 6x CPU throttle; one 63–68 ms bootstrap task at 6x before the worker starts).
+Findings → Sable: (1) medium: technical error detail shown on screen (#error-detail) — keep only in console.info; (2) low: sample load race (last fetch wins, not last click); (3) low: webcam stream arriving after user switched input; (4) low: rename client `cv` → `engine` (trips thenable grep); (5) low: reset "Mats alive" on Retry. → wasm-expert (M2): (6) terminate failed worker in fatal().
+
+## HANDOFF Wren (ux-designer-apple-hig) -> orchestrator, M1 peer review R-W (Sable's UI)
+Checked: axe-core 4.14.1 WCAG 2/2.1 A/AA, ~40 runs (ready/image/error/loading states; 390 and 1280; light/dark/reduced-motion): 0 violations. Console clean. Keyboard path OK. Live region: no per-second updates. Reflow at 640 px OK; at 195 px index +5 px, resources +77 px. Hand-computed contrast all pass.
+Deviations 1–7 ACCEPTED; docs/ux-spec.md updated (11 "Changed in M1 build" marks).
+Findings → Sable: (1) MAJOR disabled primary buttons look enabled (id specificity beats .btn:disabled); (2) MAJOR focus lost to body after webcam error; (3) latent :active trap; (4) MAJOR status still says "Loading…" after engine error; (5) Resources link rows 25 px tall; (6) aria-label on p.diag; (7) 195 px overflow (.ext nowrap); (8) duplicate status message; (9) engine-note "first visit only" in error state; (10) drop hint before ready (optional).
+
+## HANDOFF wasm-expert (Rex) -> orchestrator, M1 fix round (finding 6)
+Done: js/cv-client.js fatal() now does generation++; stopWorker() BEFORE onStatus/onError (so a synchronous retry() in a handler isn't killed); timeout path no double terminate. API unchanged.
+Checked: opencv.js 404 → created 1/terminated 1, ping "no worker"; Retry blocked → 2/2; Retry unblocked → 3/2, ready 365 ms, mats 0; sync retry() in onError → new worker survives; timeout path 1/1. Console empty.
+
+## HANDOFF Sable -> orchestrator, M1 fix round
+Done: W1–W10, X1–X5, Q2 all applied in index.html, css/style.css, js/app.js. Checked: smoke 30 PASS / 0 FAIL / 1 SKIP; thenable grep empty; disabled buttons no longer blue; 195 px reflow 195/195 on all pages (was 200/200/195/272); focus returns to webcam button after camera error; no technical detail on screen; A→B shows B; stale webcam stream stopped; Capture disabled until first frame ("Camera starting…").
+
+## HANDOFF netlify-deploy (Dex) -> orchestrator, M1 peer review R-N
+Done: netlify.toml vendor rule → /js/vendor/*/* (README not immutable); /samples/* no-cache (fixed names). knowledge/netlify-deploy: header-rules.mjs expectation fixed (+ more paths), netlify.example.toml synced, check-live.sh rewritten, docs/02 Measured/Open added.
+Checked: header map over real files; header-rules.mjs 10 PASS, 13 rules; headless Chrome under the CSP with sample + fake webcam: 0 CSP events, 0 errors (negative control proves collector works); local curl -sI values. Live check NOT run (host blocked).
+Decision asked: publish = "." exposes docs/, tests/, knowledge/, .claude/ → orchestrator ACCEPTED (scope §7 "Netlify publishes the repo root"; the repo is already public on GitHub; knowledge/.cache and course PDFs are git-ignored so never deployed). Open: Netlify default Cache-Control for no-rule files; whether `/*` matches nested paths (check CSP on /js/app.js live).
+
+## Orchestrator (main session) · M1 close
+Final QA (qa-tester's regression extension) was stopped by the owner's request to save time; the main session ran `node tests/smoke.mjs` itself: 39 PASS, 0 FAIL, 1 SKIP (wasm-mime: no .wasm requested).

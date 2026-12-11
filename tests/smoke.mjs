@@ -185,7 +185,7 @@ async function appChecks(ctx) {
     if (/ready/i.test(engineAtLoad)) { skip('controls-before', 'controls disabled before ready (CLAUDE.md)', `already ready at first sample ("${engineAtLoad.trim()}"); cannot show the before-state`); return; }
     const allDis = before.every(s => s.endsWith('=disabled'));
     check('controls-before', 'controls disabled before ready (CLAUDE.md rule)', allDis,
-      `at first sample, engine="${engineAtLoad.trim()}": ${before.join(', ')}. Conflict to decide: docs/ux-spec.md §4.1 says M1 inputs stay enabled while loading`);
+      `at first sample, engine="${engineAtLoad.trim()}": ${before.join(', ')}. docs/ux-spec.md:67 records the M1 decision: disabled until ready`);
   });
 
   await step('controls', 'input controls enabled after ready', async () => {
@@ -345,6 +345,191 @@ async function webcamCheck(ctx) {
   await page.close();
 }
 
+// ---- M1 review-fix regressions (qa-tester). Each check gets its own context with its own collectors, so the
+// deliberate 404s / blocked files here never leak into the global console and no-4xx checks above. ----
+const REG_CV_WORKER = /\/js\/cv-worker\.js(\?|$)/;
+const REG_OPENCV = /\/js\/vendor\/opencv-4\.13\.0\/opencv\.js(\?|$)/;
+async function regOpen(browser, opts = {}, init = null) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, ...opts });
+  if (init) await ctx.addInitScript(init);
+  const page = await ctx.newPage(); ctx.setDefaultTimeout(20000);
+  const errs = [];
+  page.on('console', m => { if (m.type() === 'error') errs.push(`[error] ${m.text()}`); });
+  page.on('pageerror', e => errs.push(`[pageerror] ${e}`));
+  return { ctx, page, errs };
+}
+const waitReady = page => page.waitForFunction(src => new RegExp(src, 'i').test((document.getElementById('engine-status') || {}).textContent || ''), READY_SRC, { timeout: 60000 }).then(() => true, () => false);
+const boxOf = (page, id) => page.evaluate(i => { const e = document.getElementById(i); return { bg: getComputedStyle(e).backgroundColor, disabled: e.disabled, coarse: matchMedia('(pointer: coarse)').matches }; }, id);
+
+// disabled-look: a disabled primary button must not look like an enabled one (engine failed = inputs stay disabled).
+async function disabledLookChecks(browser) {
+  const cases = [
+    ['disabled-look', '#btn-upload: disabled colour differs from enabled colour (desktop, cv-worker.js blocked)', 'btn-upload', {}],
+    ['disabled-look-touch', '#btn-camera: disabled colour differs from enabled colour (touch emulation, cv-worker.js blocked)', 'btn-camera',
+      { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }],
+  ];
+  for (const [id, name, btn, opts] of cases) {
+    await step(id, name, async () => {
+      const a = await regOpen(browser, opts);
+      let en;
+      // .btn has a 0.2 s background-color transition: read after it settles (measured: transparent at 0 ms, accent at 600 ms).
+      try { await a.page.goto(BASE, { waitUntil: 'domcontentloaded' }); await waitReady(a.page); await a.page.waitForTimeout(600); en = await boxOf(a.page, btn); }
+      finally { await a.ctx.close(); }
+      const b = await regOpen(browser, opts);
+      let dis, shown;
+      try {
+        await b.page.route(REG_CV_WORKER, r => r.abort());
+        await b.page.goto(BASE, { waitUntil: 'domcontentloaded' });
+        shown = await b.page.waitForFunction(() => { const e = document.getElementById('error-box'); return e && !e.hidden; }, null, { timeout: 30000 }).then(() => true, () => false);
+        await b.page.waitForTimeout(600); // same transition settle as the enabled read
+        dis = await boxOf(b.page, btn);
+      } finally { await b.ctx.close(); }
+      check(id, name, shown && dis.disabled && !en.disabled && en.bg !== dis.bg,
+        `enabled: disabled=${en.disabled} bg=${en.bg} (pointer coarse: ${en.coarse}); blocked: error-box shown=${shown} disabled=${dis.disabled} bg=${dis.bg} (pointer coarse: ${dis.coarse})`);
+    });
+  }
+}
+
+// engine-error: opencv.js 404 -> plain-words alert, no URL in it, no stale status, note hidden; then Retry (file back) -> ready.
+async function engineErrorChecks(browser) {
+  let r;
+  try {
+    r = await regOpen(browser);
+    const { page, errs } = r;
+    const engineLog = [];   // the app's own console.info with the technical stage and detail
+    page.on('console', m => { if (/engine problem/.test(m.text())) engineLog.push(m.text()); });
+    await page.route(REG_OPENCV, route => route.fulfill({ status: 404, contentType: 'text/plain', body: 'not found (QA)' }));
+    await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+    const shown = await page.waitForFunction(() => { const e = document.getElementById('error-box'); return e && !e.hidden; }, null, { timeout: 30000 }).then(() => true, () => false);
+    const info = await page.evaluate(() => ({
+      text: document.getElementById('error-box').textContent.replace(/\s+/g, ' ').trim(),
+      status: document.getElementById('status').textContent.trim(),
+      noteHidden: document.getElementById('engine-note').hidden,
+      engine: document.getElementById('engine-text').textContent.trim(),
+    }));
+    const noHttp = !/http/i.test(info.text);
+    check('engine-error', 'opencv.js 404: #error-box visible, no "http" in it, #status empty, #engine-note hidden',
+      shown && noHttp && info.status === '' && info.noteHidden,
+      `error-box shown=${shown}; text="${info.text.slice(0, 140)}"; no "http"=${noHttp}; #status="${info.status}"; #engine-note hidden=${info.noteHidden}; #engine-text="${info.engine}"; app console: "${(engineLog[0] || 'none').slice(0, 160)}"`);
+    await page.unroute(REG_OPENCV);
+    await page.click('#btn-retry');
+    const ok = await waitReady(page);
+    const eng = await page.evaluate(() => document.getElementById('engine-text').textContent.trim());
+    check('engine-retry', 'Retry after opencv.js is served again reaches ready', ok, `#engine-text="${eng}" after Retry`);
+  } catch (e) {
+    check('engine-error', 'opencv.js 404: engine error path', false, `threw: ${String(e.message || e).split('\n')[0]}`);
+  } finally { if (r) await r.ctx.close(); }
+}
+
+// webcam-focus: getUserMedia rejected -> the error goes inline and focus lands on #btn-webcam (not on body).
+async function webcamFocusCheck(browser) {
+  await step('webcam-focus', 'getUserMedia rejected (NotAllowedError): document.activeElement is #btn-webcam', async () => {
+    const DENY = () => {
+      const md = navigator.mediaDevices;
+      if (md) md.getUserMedia = () => Promise.reject(Object.assign(new Error('QA: camera denied'), { name: 'NotAllowedError' }));
+    };
+    const { ctx, page } = await regOpen(browser, {}, DENY);
+    try {
+      await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+      await waitReady(page);
+      // Programmatic click: a real click would focus the button by itself and hide the bug.
+      const before = await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); return document.activeElement.tagName; });
+      await page.evaluate(() => document.getElementById('btn-webcam').click());
+      const shown = await page.waitForFunction(() => { const e = document.getElementById('input-error'); return e && !e.hidden; }, null, { timeout: 15000 }).then(() => true, () => false);
+      const info = await page.evaluate(() => ({ active: document.activeElement && document.activeElement.id, msg: (document.getElementById('input-error-text') || {}).textContent || '' }));
+      check('webcam-focus', 'getUserMedia rejected (NotAllowedError): document.activeElement is #btn-webcam', shown && info.active === 'btn-webcam',
+        `focus before click: ${before}; #input-error shown: ${shown}; activeElement: #${info.active}; message: "${info.msg.trim()}"`);
+    } finally { await ctx.close(); }
+  });
+}
+
+// capture-gate: #btn-capture is disabled at the moment the webcam view appears, and enabled only after a frame.
+async function captureGateCheck(browser) {
+  await step('capture-gate', '#btn-capture disabled when the webcam view appears; enabled after the first frame', async () => {
+    const GATE = () => {
+      window.__gate = null;
+      new MutationObserver(() => {
+        const v = document.getElementById('view-webcam');
+        if (window.__gate === null && v && !v.hidden) window.__gate = {
+          disabledAtReveal: document.getElementById('btn-capture').disabled,
+          videoWidthAtReveal: document.getElementById('webcam-video').videoWidth,
+        };
+      }).observe(document, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    };
+    const { ctx, page } = await regOpen(browser, {}, GATE);
+    try {
+      await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+      await waitReady(page);
+      await page.evaluate(() => document.getElementById('btn-webcam').click());
+      const revealed = await page.waitForFunction(() => !!window.__gate, null, { timeout: 15000 }).then(() => true, () => false);
+      const gate = revealed ? await page.evaluate(() => window.__gate) : null;
+      const enabled = await page.waitForFunction(() => !document.getElementById('btn-capture').disabled, null, { timeout: 15000 }).then(() => true, () => false);
+      const after = await page.evaluate(() => ({ dis: document.getElementById('btn-capture').disabled, vw: document.getElementById('webcam-video').videoWidth }));
+      check('capture-gate', '#btn-capture disabled when the webcam view appears; enabled after the first frame',
+        revealed && gate.disabledAtReveal === true && enabled && after.vw > 0,
+        `at reveal: disabled=${gate && gate.disabledAtReveal} videoWidth=${gate && gate.videoWidthAtReveal}; later: disabled=${after.dis} videoWidth=${after.vw}`);
+    } finally { await ctx.close(); }
+  });
+}
+
+// sample-race: click A then B in the same task; the picture shown must be B (alt text, source and pixels all agree).
+async function sampleRaceCheck(browser) {
+  await step('sample-race', 'click A then B in one task: the shown image is B (label, source and pixels)', async () => {
+    const race = await regOpen(browser); const solo = await regOpen(browser);
+    try {
+      // Hold sample A's response for 600 ms so A arrives AFTER B. Without the delay A usually wins the race
+      // and a missing stale-click guard goes unnoticed (measured: the guard-removed mutant still passed).
+      await race.page.route(/synthetic-board-01\.jpg(\?|$)/, async route => { await new Promise(r => setTimeout(r, 600)); route.continue(); });
+      await race.page.goto(BASE, { waitUntil: 'domcontentloaded' }); await waitReady(race.page);
+      await race.page.evaluate(() => { document.getElementById('btn-sample-a').click(); document.getElementById('btn-sample-b').click(); });
+      const viewed = await viewReady(race.page);
+      await race.page.waitForTimeout(1500); // give a late A response time to overwrite B (it must not)
+      const label = await race.page.evaluate(() => document.getElementById('preview').getAttribute('aria-label') || '');
+      const src = ((await txt(race.page, '#image-source')) || '').trim();
+      const sigRace = (await imageInfo(race.page)).sig;
+      await solo.page.goto(BASE, { waitUntil: 'domcontentloaded' }); await waitReady(solo.page);
+      await solo.page.evaluate(() => document.getElementById('btn-sample-b').click());
+      await viewReady(solo.page);
+      const sigB = (await imageInfo(solo.page)).sig;
+      const isB = /from the right/.test(label) && !/from the left/.test(label);
+      check('sample-race', 'click A then B in one task: the shown image is B (label, source and pixels)',
+        viewed && isB && src === 'From: synthetic sample' && sigRace !== null && sigRace === sigB,
+        `aria-label="${label.slice(0, 70)}…"; #image-source="${src}"; luma sum race=${sigRace} B-alone=${sigB}`);
+    } finally { await race.ctx.close(); await solo.ctx.close(); }
+  });
+}
+
+// reflow-200: a 195 px wide viewport (about 200% zoom on a 390 px phone) has no horizontal overflow on any of the three pages.
+async function reflowCheck(browser) {
+  await step('reflow-200', 'at 195 px wide: scrollWidth ≤ clientWidth on index, how-it-works and resources', async () => {
+    const { ctx, page } = await regOpen(browser, { viewport: { width: 195, height: 800 } });
+    try {
+      const out = [];
+      for (const f of ['', 'how-it-works.html', 'resources.html']) {
+        await page.goto(BASE + f, { waitUntil: 'load' });
+        const d = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
+        out.push(`${f || 'index.html'} ${d.sw}/${d.cw}${d.sw <= d.cw ? ' ok' : ' OVERFLOW'}`);
+      }
+      check('reflow-200', 'at 195 px wide: scrollWidth ≤ clientWidth on index, how-it-works and resources',
+        out.every(o => o.endsWith(' ok')), `scrollWidth/clientWidth: ${out.join('; ')}`);
+    } finally { await ctx.close(); }
+  });
+}
+
+// resources-targets: every link in the Resources list is at least 44 CSS px tall.
+async function resourcesTargetsCheck(browser) {
+  await step('resources-targets', 'every link in the Resources list is ≥ 44 px tall', async () => {
+    const { ctx, page } = await regOpen(browser);
+    try {
+      await page.goto(BASE + 'resources.html', { waitUntil: 'load' });
+      const hs = await page.evaluate(() => [...document.querySelectorAll('.link-list a')].map(a => ({ t: a.textContent.trim().slice(0, 30), h: a.getBoundingClientRect().height })));
+      const small = hs.filter(x => x.h < 44);
+      check('resources-targets', 'every link in the Resources list is ≥ 44 px tall', hs.length > 0 && small.length === 0,
+        `${hs.length} links in .link-list; shortest ${hs.length ? Math.min(...hs.map(x => x.h)).toFixed(1) : 'n/a'} px; under 44 px: ${small.map(x => `"${x.t}" ${x.h.toFixed(1)}`).join('; ') || 'none'}`);
+    } finally { await ctx.close(); }
+  });
+}
+
 // ---- static checks: no network needed ----
 function walk(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -402,6 +587,13 @@ async function main() {
     await phoneChecks(phone);
     await pageChecks(desk);
     await webcamCheck(desk);
+    await disabledLookChecks(browser);
+    await engineErrorChecks(browser);
+    await webcamFocusCheck(browser);
+    await captureGateCheck(browser);
+    await sampleRaceCheck(browser);
+    await reflowCheck(browser);
+    await resourcesTargetsCheck(browser);
     thenableCheck();
     wasmCheck();
     consoleChecks();
