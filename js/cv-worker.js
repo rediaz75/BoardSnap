@@ -7,17 +7,21 @@
 // thenable-trap.mjs). So nothing in this file ever hands the Module to Promise machinery.
 //
 // Protocol (page <-> worker):
-//   worker -> page  {type:'ready', loadMs, version, matsAlive:0}
+//   worker -> page  {type:'ready', loadMs, version, matsAlive:0, features:{vectorize:boolean}}
 //                   {type:'error', stage:'load'|'init'|'job', message, id?}
 //                   {type:'pong', id, matsAlive}
 //   page -> worker  {type:'ping', id}
 //   page -> worker  {type:'detect',  id, imageData}                   (imageData.data.buffer transferred)
-//                   {type:'process', id, imageData, corners, mode}    mode 'color'|'bw'
+//                   {type:'process', id, imageData, corners, mode, params?}  mode 'color'|'bw';
+//                        params {whiten 0..100, ink 0..100, saturation 0..200}, each optional (pipeline default)
+//                   {type:'vectorize', id, imageData, opts?}           opts {minArea, epsilon}, each optional
 //   worker -> page  {type:'result', id, op:'detect', corners, method, confidence, timings:{detect}, matsAlive}
 //                   {type:'result', id, op:'process', imageData, timings:{warp, clean}, matsAlive}  (buffer transferred)
+//                   {type:'result', id, op:'vectorize', svg, width, height, paths, colors, timings:{vectorize}, matsAlive}
 //                   {type:'error', stage:'job', id, op, message, matsAlive}
 // The vision code itself lives in js/cv/pipeline.js (owner: opencv-expert), loaded with importScripts AFTER
-// OpenCV is ready; it defines self.BoardCV = { detect, warp, clean }, each called as (cv, scope, ...).
+// OpenCV is ready; it defines self.BoardCV = { detect, warp, clean, vectorize? }, each called as (cv, scope, ...).
+// detect/warp/clean are required at start-up; vectorize is optional: if missing, only 'vectorize' jobs fail.
 // Every job ALWAYS gets exactly one reply (result or error), and every reply carries matsAlive.
 'use strict';
 
@@ -96,7 +100,8 @@ function onReady() {
     return;
   }
   ready = true;
-  postMessage({ type: 'ready', loadMs: Math.round((performance.now() - t0) * 10) / 10, version, matsAlive });
+  postMessage({ type: 'ready', loadMs: Math.round((performance.now() - t0) * 10) / 10, version, matsAlive,
+    features: { vectorize: typeof B.vectorize === 'function' } });
 }
 
 // Errors during Wasm compile / Embind start-up happen asynchronously (inside Emscripten's own promise
@@ -157,6 +162,20 @@ function checkCorners(c) {
   return c.map((p) => [Number(p[0]), Number(p[1])]);
 }
 
+// Copy only known, finite numeric knobs (clamped) out of a page object; anything else is left to the
+// pipeline's defaults. Plain numbers only: nothing from the page is passed through by reference.
+function numericOpts(src, ranges) {
+  const out = {};
+  if (!src || typeof src !== 'object') return out;
+  for (const k of Object.keys(ranges)) {
+    const v = Number(src[k]);
+    if (src[k] !== undefined && src[k] !== null && Number.isFinite(v)) out[k] = Math.min(ranges[k][1], Math.max(ranges[k][0], v));
+  }
+  return out;
+}
+const CLEAN_PARAMS = { whiten: [0, 100], ink: [0, 100], saturation: [0, 200] };
+const VECTOR_OPTS = { minArea: [0, 1e9], epsilon: [0, 1e3] };
+
 function runDetect(msg) {
   const cv = self.cv;
   const img = checkImage(msg.imageData, 'imageData');
@@ -182,6 +201,7 @@ function runProcess(msg) {
   const img = checkImage(msg.imageData, 'imageData');
   const corners = checkCorners(msg.corners);
   const mode = msg.mode === 'bw' ? 'bw' : 'color';
+  const cleanOpts = { ...numericOpts(msg.params, CLEAN_PARAMS), mode };
   const timings = {};
   // One scope per stage: warp's Mats are freed before clean allocates, so peak heap = the bigger stage,
   // not the sum. Both are released in finally even if a stage throws.
@@ -195,7 +215,7 @@ function runProcess(msg) {
     sw.release();
     timings.warp = ms(t);
     t = performance.now();
-    const clean = checkImage(self.BoardCV.clean(cv, sc, flatCopy, { mode }), 'clean() result');
+    const clean = checkImage(self.BoardCV.clean(cv, sc, flatCopy, cleanOpts), 'clean() result');
     out = ownedImage(clean);
     sc.release();
     timings.clean = ms(t);
@@ -207,7 +227,31 @@ function runProcess(msg) {
     [out.data.buffer]);
 }
 
-const JOBS = { detect: runDetect, process: runProcess };
+function runVectorize(msg) {
+  const cv = self.cv;
+  if (typeof self.BoardCV.vectorize !== 'function') {
+    throw new Error('Vector export is not available: the scan pipeline has no BoardCV.vectorize (' + PIPELINE_URL + ')');
+  }
+  const img = checkImage(msg.imageData, 'imageData');
+  const opts = numericOpts(msg.opts, VECTOR_OPTS);
+  const timings = {};
+  const s = scope();
+  let r;
+  try {
+    const t = performance.now();
+    r = self.BoardCV.vectorize(cv, s, img, opts);
+    timings.vectorize = ms(t);
+    if (!r || typeof r.svg !== 'string' || !r.svg.length) throw new Error('vectorize() returned no SVG string');
+    // Plain copies only (a string + numbers), taken before the Mats are freed.
+    r = { svg: r.svg, width: Number(r.width) || img.width, height: Number(r.height) || img.height,
+      paths: Number(r.paths) || 0, colors: Number(r.colors) || 0 };
+  } finally {
+    s.release();
+  }
+  postMessage({ type: 'result', id: msg.id, op: 'vectorize', ...r, timings, matsAlive });
+}
+
+const JOBS = { detect: runDetect, process: runProcess, vectorize: runVectorize };
 
 self.onmessage = (ev) => {
   const msg = ev.data || {};

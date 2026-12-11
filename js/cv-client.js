@@ -3,14 +3,20 @@
 //
 //   import { createCvClient } from './cv-client.js';
 //   const engine = createCvClient({
-//     onReady:  ({ loadMs, version, matsAlive }) => { enable controls; show "OpenCV ready in N ms" },
+//     onReady:  ({ loadMs, version, matsAlive, features }) => { enable controls; show "OpenCV ready in N ms";
+//                 features.vectorize false -> hide/disable SVG export },
 //     onError:  ({ stage, message, detail }) => { show message + a Retry button that calls engine.retry() },
 //     onStatus: ({ state, message }) => { aria-live status text },
 //   });
 //
 //   // M2 jobs (one in flight; while busy only the LATEST pending request is kept):
 //   const d = await engine.request('detect', { imageData });            // -> {corners, method, confidence, timings, matsAlive}
-//   const p = await engine.request('process', { imageData, corners, mode: 'color' }); // -> {imageData, timings, matsAlive}
+//   const p = await engine.request('process', { imageData, corners, mode: 'color',
+//                    params: { whiten: 50, ink: 50, saturation: 100 } });  // params optional -> {imageData, timings, matsAlive}
+//   const v = await engine.request('vectorize', { imageData /* cleaned */, opts: { minArea: 8, epsilon: 1 } });
+//                    // -> {svg, width, height, paths, colors, timings:{vectorize}, matsAlive}
+//   Sliders: call request('process', ...) on every input event. The job in flight finishes; every call made
+//   meanwhile supersedes the previous waiting one, so only the first and the LATEST value actually run.
 //   payload.imageData.data.buffer is TRANSFERRED when the job is sent: pass a copy if the page still needs it.
 //   Rejections: err.name 'Superseded' (a newer request replaced this pending one: ignore it quietly),
 //   'JobError' (the worker caught an error; err.message is the reason), 'NotReady', 'Terminated'.
@@ -21,7 +27,7 @@ const DEFAULT_WORKER_URL = new URL('./cv-worker.js', import.meta.url); // same f
 
 /**
  * @param {object}   opts
- * @param {(info:{loadMs:number, version:string, matsAlive:number}) => void} [opts.onReady]
+ * @param {(info:{loadMs:number, version:string, matsAlive:number, features:{vectorize:boolean}}) => void} [opts.onReady]
  *        Called once per worker when OpenCV is usable. loadMs = worker start -> runtime ready, measured
  *        inside the worker (download + base64 decode + Wasm compile + Embind init).
  * @param {(err:{stage:'load'|'init'|'timeout'|'worker', message:string, detail?:string}) => void} [opts.onError]
@@ -156,7 +162,8 @@ export function createCvClient({
         case 'ready':
           clearTimeout(watchdog);
           setState('ready', `Image engine ready (${Math.round(data.loadMs)} ms).`);
-          onReady({ loadMs: data.loadMs, version: data.version, matsAlive: data.matsAlive });
+          onReady({ loadMs: data.loadMs, version: data.version, matsAlive: data.matsAlive,
+            features: { vectorize: !!(data.features && data.features.vectorize) } });
           break;
         case 'pong': {
           const p = pings.get(data.id);
@@ -223,7 +230,8 @@ export function createCvClient({
     },
     /**
      * Run a job in the worker. type 'detect' payload {imageData};
-     * type 'process' payload {imageData, corners:[[x,y]x4] TL,TR,BR,BL, mode:'color'|'bw'}.
+     * type 'process' payload {imageData, corners:[[x,y]x4] TL,TR,BR,BL, mode:'color'|'bw', params?:{whiten,ink,saturation}}.
+     * type 'vectorize' payload {imageData, opts?:{minArea, epsilon}} -> {svg, width, height, paths, colors}.
      * Resolves the worker's reply minus type/id, with timings + {roundTrip, transfer} added by the page.
      * ONE job in flight; while busy only the latest call waits, and the one it replaces rejects with
      * err.name === 'Superseded'. payload.imageData.data.buffer is transferred when the job is sent.
