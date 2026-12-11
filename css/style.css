@@ -251,3 +251,18 @@ h1, h2, p { overflow-wrap: anywhere; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .spinner { border-top-color: var(--ctl-border); border-right-color: var(--accent); }
 }
+
+/* ---------- M3: text layer + OCR box (content layer: no glass) ---------- */
+.text-layer { position: absolute; inset: 0; overflow: hidden; white-space: pre; border-radius: 11px; line-height: 1; }
+.text-layer[hidden] { display: none; }
+.text-layer span { position: absolute; white-space: pre; color: transparent; transform-origin: 0 0;
+  user-select: text; -webkit-user-select: text; cursor: text; }
+.text-layer span.low { text-decoration: underline dotted var(--accent) 2px; text-underline-offset: 2px; }
+.text-layer ::selection, .text-layer::selection { background: rgba(10, 91, 211, .35); color: transparent; }
+.ocr-box { margin-top: 20px; }
+.ocr-label { display: block; font-weight: 600; margin: 8px 0; }
+.ocr-text { width: 100%; box-sizing: border-box; min-height: 12rem; padding: 12px; font: inherit; line-height: 1.45;
+  color: var(--text); background: var(--ctl-bg); border: 1px solid var(--ctl-border); border-radius: var(--radius-ctl); resize: vertical; }
+.ocr-doubt { margin: 8px 0; }
+.ocr-doubt .low { text-decoration: underline dotted 2px; text-underline-offset: 3px; font-weight: 600; }
+.ocr-box .row { margin-top: 12px; }

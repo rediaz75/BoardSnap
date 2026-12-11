@@ -111,6 +111,7 @@
         <figure id="stage" class="stage stage-scan">
           <canvas id="preview" role="img" aria-label="Your whiteboard photo"></canvas>
           <canvas id="result" role="img" aria-label="Scanned board: flattened and cleaned up" hidden></canvas>
+          <div id="text-layer" class="text-layer" hidden aria-hidden="false" lang="en"></div>
           <div id="overlay" class="overlay" hidden>
             <svg id="quad" class="quad" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polygon id="quad-poly" points=""/></svg>
             <button class="handle" type="button" data-i="0" aria-label="Top-left corner" aria-describedby="corner-hint"></button>
@@ -138,10 +139,24 @@
             <button id="btn-reset-corners" class="btn btn-secondary" type="button" disabled>Reset corners</button>
           </div>
           <div class="row row-gap">
-            <button id="btn-dl-png" class="btn btn-primary" type="button" disabled>Download PNG</button>
+            <button id="btn-ocr" class="btn btn-primary" type="button" disabled>Read text</button>
+            <button id="btn-dl-png" class="btn btn-secondary" type="button" disabled>Download PNG</button>
             <button id="btn-dl-jpg" class="btn btn-secondary" type="button" disabled>Download JPG</button>
             <button id="btn-choose-another" class="btn btn-secondary" type="button">Choose another</button>
           </div>
+        </div>
+      </section>
+
+      <section id="ocr-box" class="ocr-box" aria-labelledby="ocr-heading" hidden>
+        <h2 id="ocr-heading" class="view-title">Text from the board</h2>
+        <p id="ocr-meta" class="small muted"></p>
+        <label for="ocr-text" class="ocr-label">Recognised text (you can edit it)</label>
+        <textarea id="ocr-text" class="ocr-text" rows="10" spellcheck="false" aria-describedby="ocr-note ocr-doubt"></textarea>
+        <p id="ocr-doubt" class="small ocr-doubt" hidden></p>
+        <p id="ocr-note" class="small muted">Works best on clear block letters; messy handwriting may need fixing.</p>
+        <div class="row">
+          <button id="btn-dl-txt" class="btn btn-primary" type="button">Download TXT</button>
+          <button id="btn-dl-md" class="btn btn-secondary" type="button">Download Markdown</button>
         </div>
       </section>
 

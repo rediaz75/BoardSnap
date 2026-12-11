@@ -2,6 +2,8 @@
 // Rules: OpenCV lives only in the worker (js/cv-worker.js, via js/cv-client.js); inputs stay disabled until it is ready;
 // no inline styles or handlers (CSP); no image ever leaves the device.
 import { createCvClient } from './cv-client.js';
+import { createOcr } from './ocr/ocr-client.js';
+import { toTxt, toMarkdown, fileName } from './export/text.js';
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -18,7 +20,8 @@ const el = {
   stage: $('stage'), result: $('result'), overlay: $('overlay'), quad: $('quad'), poly: $('quad-poly'), cornerHint: $('corner-hint'),
   detectNote: $('detect-note'), scanError: $('scan-error'), toast: $('toast'),
   btnOrig: $('btn-view-original'), btnScanned: $('btn-view-scanned'), btnColor: $('btn-mode-color'), btnBw: $('btn-mode-bw'),
-  btnReset: $('btn-reset-corners'), btnPng: $('btn-dl-png'), btnJpg: $('btn-dl-jpg'),
+  btnReset: $('btn-reset-corners'), btnOcr: $('btn-ocr'), layer: $('text-layer'), ocrBox: $('ocr-box'), ocrMeta: $('ocr-meta'),
+  ocrText: $('ocr-text'), ocrDoubt: $('ocr-doubt'), btnTxt: $('btn-dl-txt'), btnMd: $('btn-dl-md'), btnPng: $('btn-dl-png'), btnJpg: $('btn-dl-jpg'),
   handles: Array.from(document.querySelectorAll('.handle')), status: $('status'), timings: $('timings'), fps: $('fps'), mats: $('mats-alive'),
 };
 
@@ -404,7 +407,7 @@ window.addEventListener('pagehide', stopWebcam);
 const WORK_MAX = 2560; // long side of the copy that gets flattened (the preview/detect copy is PREVIEW_MAX)
 const CORNER_NAMES = ['Top-left', 'Top-right', 'Bottom-right', 'Bottom-left'];
 const scan = { session: 0, loadMs: null, pw: 1, ph: 1, ratio: 1, work: null, corners: null, found: null, mode: 'color',
-  hasResult: false, inflight: 0, raf: 0, view: 'original', times: {} };
+  hasResult: false, ocrBusy: false, ocrWords: null, ocrSize: null, inflight: 0, raf: 0, view: 'original', times: {} };
 
 const ms = (n) => `${Math.round(n)} ms`;
 
@@ -447,8 +450,10 @@ function updateScanButtons() {
   const idle = scan.inflight === 0;
   const has = scan.hasResult;
   el.btnScanned.disabled = !has;
-  el.btnPng.disabled = !(has && idle);
-  el.btnJpg.disabled = !(has && idle);
+  const free = idle && !scan.ocrBusy;
+  el.btnPng.disabled = !(has && free);
+  el.btnJpg.disabled = !(has && free);
+  el.btnOcr.disabled = !(has && free);
   const ok = !!scan.corners;
   el.btnColor.disabled = !ok; el.btnBw.disabled = !ok; el.btnReset.disabled = !ok;
 }
@@ -460,6 +465,7 @@ function resetScanUi() {
   el.detectNote.hidden = true; el.detectNote.textContent = '';
   el.scanError.hidden = true; el.scanError.textContent = '';
   delete el.status.dataset.busy;
+  clearOcr();
   setView('original');
   updateScanButtons();
 }
@@ -472,6 +478,8 @@ function setView(v) {
   el.cornerHint.hidden = el.overlay.hidden;
   el.btnOrig.setAttribute('aria-pressed', String(orig));
   el.btnScanned.setAttribute('aria-pressed', String(!orig));
+  el.layer.hidden = orig || !scan.ocrWords;
+  if (!el.layer.hidden) layoutTextLayer();
 }
 
 async function beginScan(pw, ph) {
@@ -548,6 +556,10 @@ async function runProcess() {
   el.result.getContext('2d').putImageData(out, 0, 0);
   el.result.setAttribute('aria-label', `Scanned board: flattened and cleaned up, ${out.width} by ${out.height} pixels`);
   scan.hasResult = true;
+  if (scan.ocrWords) { // the scan changed: the word boxes no longer match; the text stays editable
+    scan.ocrWords = null; el.layer.replaceChildren(); el.layer.hidden = true;
+    el.ocrMeta.textContent = 'The scan changed after reading. Press Read text again to match the text to the picture.';
+  }
   updateScanButtons();
   if (scan.inflight === 0) setStatus(scan.view === 'original'
     ? 'Cleaned up. Press Scanned to compare with the original.' : 'Cleaned up. Compare with the original.');
@@ -598,12 +610,7 @@ el.btnReset.addEventListener('click', () => {
   queueProcess(true);
 });
 
-/* PNG / JPG download */
-const pad = (n) => String(n).padStart(2, '0');
-function stamp() {
-  const d = new Date();
-  return `boardsnap-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
-}
+/* PNG / JPG / TXT / MD download (one file-name pattern, from js/export/text.js) */
 let toastTimer = 0;
 function announceSaved(text) {
   setStatus(text);
@@ -620,7 +627,9 @@ async function download(type, ext) {
     return;
   }
   el.scanError.hidden = true;
-  const name = `${stamp()}.${ext}`;
+  saveBlob(blob, fileName(ext));
+}
+function saveBlob(blob, name) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = name;
@@ -632,6 +641,119 @@ async function download(type, ext) {
 }
 el.btnPng.addEventListener('click', () => download('image/png', 'png'));
 el.btnJpg.addEventListener('click', () => download('image/jpeg', 'jpg'));
+
+/* ---------- M3: read text (Tesseract.js, off the main thread), text layer, editable text ---------- */
+const OCR_FIRST_NOTE = 'Downloading the text reader (about 7 MB, first time only)';
+let ocrLoaded = false;
+let ocrPhase = '';
+const ocr = createOcr({
+  onProgress({ status, progress }) {
+    const pct = Math.round((progress || 0) * 100);
+    const reading = /recogni/i.test(status || '');
+    if (reading) ocrLoaded = true;
+    const text = reading ? `Reading text… ${pct} %`
+      : ocrLoaded ? 'Starting the text reader…' : `${OCR_FIRST_NOTE}… ${pct} %`;
+    // announce the stage once, then at 25/50/75 % at most; the visible line still updates on every tick
+    const phase = reading ? `r${Math.min(3, Math.floor(pct / 25))}` : 'd';
+    el.status.setAttribute('aria-live', phase !== ocrPhase ? 'polite' : 'off');
+    ocrPhase = phase;
+    el.status.textContent = text;
+  },
+});
+
+function clearOcr() {
+  scan.ocrWords = null; scan.ocrSize = null;
+  el.layer.replaceChildren(); el.layer.hidden = true;
+  el.ocrBox.hidden = true; el.ocrText.value = ''; el.ocrDoubt.hidden = true; el.ocrMeta.textContent = '';
+}
+
+function layoutTextLayer() {
+  if (!scan.ocrWords || el.layer.hidden) return;
+  const s = el.result.clientWidth / scan.ocrSize.width;
+  if (!s) return;
+  const spans = Array.from(el.layer.children);
+  spans.forEach((sp, i) => { // writes first (size + position), then reads, then writes the stretch
+    const b = scan.ocrWords[i].bbox;
+    sp.style.left = `${b.x0 * s}px`; sp.style.top = `${b.y0 * s}px`;
+    sp.style.fontSize = `${Math.max(4, (b.y1 - b.y0) * s * 0.9)}px`;
+    sp.style.transform = 'none';
+  });
+  const natural = spans.map((sp) => sp.getBoundingClientRect().width);
+  spans.forEach((sp, i) => {
+    const b = scan.ocrWords[i].bbox;
+    const w = (b.x1 - b.x0) * s;
+    sp.style.transform = natural[i] > 0 ? `scaleX(${w / natural[i]})` : 'none';
+    sp.style.height = `${(b.y1 - b.y0) * s}px`;
+  });
+}
+new ResizeObserver(layoutTextLayer).observe(el.result);
+
+function buildTextLayer(words) {
+  const frag = document.createDocumentFragment();
+  for (const w of words) {
+    const sp = document.createElement('span');
+    sp.textContent = w.text;
+    if (w.confidence < 60) { sp.className = 'low'; sp.title = 'Low confidence: check this word'; }
+    frag.appendChild(sp);
+    frag.appendChild(document.createTextNode(' '));
+  }
+  el.layer.replaceChildren(frag);
+}
+
+el.btnOcr.addEventListener('click', async () => {
+  if (!scan.hasResult || scan.inflight || scan.ocrBusy) return;
+  const session = scan.session;
+  scan.ocrBusy = true; ocrPhase = '';
+  el.scanError.hidden = true;
+  setBusyStatus(ocrLoaded ? 'Reading text… 0 %' : `${OCR_FIRST_NOTE}…`);
+  updateScanButtons();
+  let r;
+  try {
+    r = await ocr.recognize(el.result); // the SCANNED canvas, not the photo
+  } catch (err) {
+    console.info('[BoardSnap] OCR problem:', err && err.message);
+    if (session === scan.session) {
+      el.scanError.textContent = "Couldn't read the text. Press Read text to try again.";
+      el.scanError.hidden = false;
+      setStatus('');
+    }
+    r = null;
+  } finally {
+    el.status.setAttribute('aria-live', 'polite');
+    scan.ocrBusy = false;
+    delete el.status.dataset.busy;
+    updateScanButtons();
+  }
+  if (!r || session !== scan.session) return;
+  scan.ocrWords = r.words; scan.ocrSize = { width: r.width || el.result.width, height: r.height || el.result.height };
+  scan.times.ocr = r.ms;
+  el.timings.textContent = ['detect', 'warp', 'clean', 'roundTrip'].filter((k) => k in scan.times)
+    .map((k) => `${{ detect: 'detect', warp: 'warp', clean: 'clean', roundTrip: 'round trip' }[k]} ${ms(scan.times[k])}`)
+    .concat(`OCR ${ms(r.ms)}`).join(' · ');
+  buildTextLayer(r.words);
+  el.ocrText.value = r.text.trim();
+  const low = r.words.filter((w) => w.confidence < 60 && /\w/.test(w.text));
+  el.ocrMeta.textContent = `${r.words.length} words · mean confidence ${Math.round(r.meanConfidence)} % · OCR ${ms(r.ms)}`;
+  if (low.length) {
+    const label = document.createElement('span');
+    label.textContent = 'Worth a second look: ';
+    const list = low.slice(0, 12).map((w) => { const s = document.createElement('span'); s.className = 'low'; s.textContent = w.text; return s; });
+    el.ocrDoubt.replaceChildren(label, ...list.flatMap((n, i) => (i ? [document.createTextNode(', '), n] : [n])));
+    el.ocrDoubt.hidden = false;
+  } else el.ocrDoubt.hidden = true;
+  el.ocrBox.hidden = false;
+  setView('scanned');
+  setStatus(`Read ${r.words.length} words. Check the text, then download it.`);
+  el.ocrText.focus({ preventScroll: false });
+});
+
+function saveText(kind) {
+  const text = el.ocrText.value;
+  if (kind === 'txt') return saveBlob(toTxt(text), fileName('txt'));
+  saveBlob(toMarkdown(text, { title: 'Board notes', date: new Date(), source: 'BoardSnap' }), fileName('md'));
+}
+el.btnTxt.addEventListener('click', () => saveText('txt'));
+el.btnMd.addEventListener('click', () => saveText('md'));
 
 /* QA hook: read-only debug state (no OpenCV objects). */
 window.__boardsnap = {
