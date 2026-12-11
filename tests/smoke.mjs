@@ -6,6 +6,7 @@
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import url from 'node:url';
 import { serve } from './serve.mjs';
 
@@ -728,7 +729,7 @@ function wasmCheck() {
   check('wasm-mime', '.wasm responses have content-type application/wasm', bad.length === 0, wasmSeen.join(' | '));
 }
 function consoleChecks() {
-  for (const g of ['app /', 'how-it-works.html', 'resources.html']) {
+  for (const g of ['app /', 'app m3', 'app m4', 'how-it-works.html', 'resources.html']) {
     const issues = consoleIssues.filter(i => i.group === g);
     check(`console ${g}`, `console has no errors or warnings on ${g}`, issues.length === 0,
       issues.length ? issues.map(i => i.text).join(' | ') : '0 errors, 0 warnings');
@@ -854,6 +855,147 @@ async function m3Checks(browser) {
   }
 }
 
+// ---- M4: Adjust sliders (live, coalesced), Reset adjustments, Word / PDF / SVG exports (SYNTHETIC sample A) ----
+const M4_INIT = () => {
+  // QA only: record every message the page posts to a Worker (type + params), so the burst check can count 'process' requests.
+  window.__posts = [];
+  const orig = Worker.prototype.postMessage;
+  Worker.prototype.postMessage = function (msg, ...rest) {
+    if (msg && msg.type) window.__posts.push({ type: msg.type, params: msg.params || null });
+    return orig.call(this, msg, ...rest);
+  };
+};
+const setSlider = (page, id, v) => page.evaluate(([i, val]) => { const s = document.getElementById(i); s.value = String(val); s.dispatchEvent(new Event('input')); }, [id, v]);
+const sliderVals = page => page.evaluate(() => ['sl-whiten', 'sl-ink', 'sl-sat'].map(i => document.getElementById(i).value).join('/'));
+const sampleAScanned = page => page.waitForFunction(() => !document.getElementById('btn-dl-png').disabled, null, { timeout: 60000 }).then(() => true, () => false);
+
+async function m4Checks(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, acceptDownloads: true });
+  await ctx.addInitScript(INIT); await ctx.addInitScript(M4_INIT); attachContext(ctx);
+  const page = await ctx.newPage(); attachPage(page, 'app m4');
+  try {
+    await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+    if (!(await waitReady(page))) { check('m4-ready', 'M4: engine ready before sample A', false, `#engine-status="${((await txt(page, '#engine-status')) || '').trim()}"`); return; }
+    await page.click('#btn-sample-a');
+    await page.waitForFunction(() => !document.getElementById('sl-whiten').disabled, null, { timeout: 60000 });
+    const scanned = await sampleAScanned(page);
+
+    await step('m4-slider', 'M4: moving Whiten changes the #result pixels; #mats-alive reads 0 after', async () => {
+      if (!scanned) { check('m4-slider', 'M4: moving Whiten changes the #result pixels; #mats-alive reads 0 after', false, 'no first result after 60 s'); return; }
+      await idleNow(page);
+      const before = await canvasSig(page, 'result');
+      await setSlider(page, 'sl-whiten', 0);
+      const changed = before ? await resultChangedFrom(page, before.hash) : false;
+      await idleNow(page);
+      const after = await canvasSig(page, 'result');
+      const m = await matsOf(page); matsLog.push(`m4-slider:${m.n}`);
+      check('m4-slider', 'M4: moving Whiten changes the #result pixels; #mats-alive reads 0 after', changed && m.n === 0,
+        `#result fingerprint ${before ? before.hash : 'none'} → ${after ? after.hash : 'none'} (changed: ${changed}); "${m.t}"`);
+    });
+
+    await step('m4-burst', 'M4: 60 Ink input events in one task: ≤ 2 process requests sent, latest value sent, UI keeps drawing', async () => {
+      await idleNow(page);
+      const mark = await page.evaluate(() => window.__posts.length);
+      const f1 = ((await txt(page, '#fps')) || '').trim();
+      const framesP = page.evaluate(() => new Promise(res => { let n = 0; const end = performance.now() + 1500;
+        const tick = () => { n++; if (performance.now() < end) requestAnimationFrame(tick); else res(n); }; requestAnimationFrame(tick); }));
+      await page.evaluate(() => { const s = document.getElementById('sl-ink'); for (let i = 0; i < 60; i++) { s.value = String(i); s.dispatchEvent(new Event('input')); } });
+      const frames = await framesP;
+      await page.waitForTimeout(100);
+      await idleNow(page);
+      const procs = await page.evaluate(m => window.__posts.slice(m).filter(p => p.type === 'process'), mark);
+      const m = await matsOf(page); matsLog.push(`m4-burst:${m.n}`);
+      await page.waitForTimeout(1200);
+      const f2 = ((await txt(page, '#fps')) || '').trim();
+      const last = procs.length ? procs[procs.length - 1].params : null;
+      check('m4-burst', 'M4: 60 Ink input events in one task: ≤ 2 process requests sent, latest value sent, UI keeps drawing',
+        procs.length >= 1 && procs.length <= 2 && !!last && last.ink === 59 && frames >= 20 && f1 !== f2 && m.n === 0,
+        `process requests sent: ${procs.length} (limit 2); last ink param ${last ? last.ink : 'none'} (want 59); rAF callbacks in 1.5 s: ${frames}; #fps "${f1}" → "${f2}"; "${m.t}"`);
+    });
+
+    await step('m4-reset', 'M4: Reset adjustments returns the sliders to 50 / 50 / 100', async () => {
+      await page.click('#adjust summary');
+      await setSlider(page, 'sl-whiten', 0); await setSlider(page, 'sl-ink', 90); await setSlider(page, 'sl-sat', 30);
+      await page.click('#btn-reset-adjust');
+      const vals = await sliderVals(page);
+      const outs = await page.evaluate(() => ['out-whiten', 'out-ink', 'out-sat'].map(i => document.getElementById(i).textContent).join('/'));
+      await idleNow(page);
+      const m = await matsOf(page); matsLog.push(`m4-reset:${m.n}`);
+      // Readouts: whiten and ink show the number, colour shows "100 %" by design (app.js readParams).
+      check('m4-reset', 'M4: Reset adjustments returns the sliders to 50 / 50 / 100', vals === '50/50/100' && outs === '50/50/100 %' && m.n === 0,
+        `slider values whiten/ink/sat "${vals}"; readouts "${outs}"; "${m.t}"`);
+    });
+
+    await step('m4-ocr', 'M4: Read text fills #ocr-text with "Sorting" (SYNTHETIC sample A)', async () => {
+      await page.waitForFunction(() => !document.getElementById('btn-ocr').disabled, null, { timeout: 60000 });
+      await page.click('#btn-ocr');
+      const got = await page.waitForFunction(() => document.getElementById('ocr-text').value.trim().length > 0, null, { timeout: 60000 }).then(() => true, () => false);
+      const text = await page.inputValue('#ocr-text').catch(() => '');
+      check('m4-ocr', 'M4: Read text fills #ocr-text with "Sorting" (SYNTHETIC sample A)', got && /sorting/i.test(text), `"${text.slice(0, 60).replace(/\n/g, ' | ')}"`);
+    });
+
+    await step('m4-docx', 'M4: DOCX download starts with "PK" and holds word/document.xml', async () => {
+      await idleNow(page);
+      const dlP = page.waitForEvent('download', { timeout: 30000 });
+      await page.click('#btn-dl-docx');
+      const dl = await dlP; const file = path.join(SHOTS, `m4-${dl.suggestedFilename()}`); await dl.saveAs(file);
+      const buf = fs.readFileSync(file);
+      const head = buf.subarray(0, 2).toString('latin1');
+      const hasDoc = buf.includes(Buffer.from('word/document.xml'));
+      check('m4-docx', 'M4: DOCX download starts with "PK" and holds word/document.xml', head === 'PK' && hasDoc,
+        `"${dl.suggestedFilename()}" ${buf.length} bytes; first 2 bytes "${head}"; word/document.xml in zip: ${hasDoc}`);
+    });
+
+    await step('m4-pdf', 'M4: PDF download starts with "%PDF-" and, after Read text, pdftotext finds "Sorting"', async () => {
+      await idleNow(page);
+      const dlP = page.waitForEvent('download', { timeout: 30000 });
+      await page.click('#btn-dl-pdf');
+      const dl = await dlP; const file = path.join(SHOTS, `m4-${dl.suggestedFilename()}`); await dl.saveAs(file);
+      const buf = fs.readFileSync(file);
+      const head = buf.subarray(0, 5).toString('latin1');
+      check('m4-pdf', 'M4: PDF download starts with "%PDF-"', head === '%PDF-', `"${dl.suggestedFilename()}" ${buf.length} bytes; first 5 bytes "${head}"`);
+      const r = spawnSync('pdftotext', [file, '-'], { encoding: 'utf8' });
+      if (r.error && r.error.code === 'ENOENT') { skip('m4-pdf-text', 'M4: PDF holds the OCR words (pdftotext)', 'SKIPPED: pdftotext is not installed'); return; }
+      check('m4-pdf-text', 'M4: PDF holds the OCR words (pdftotext finds "Sorting")', r.status === 0 && /sorting/i.test(r.stdout),
+        `pdftotext exit ${r.status}; text: "${(r.stdout || '').slice(0, 60).replace(/\s+/g, ' ')}"`);
+    });
+
+    await step('m4-svg', 'M4: SVG download is valid XML with an <svg> root and ≥ 1 <path>', async () => {
+      await idleNow(page);
+      const dlP = page.waitForEvent('download', { timeout: 30000 });
+      await page.click('#btn-dl-svg');
+      const dl = await dlP; const file = path.join(SHOTS, `m4-${dl.suggestedFilename()}`); await dl.saveAs(file);
+      const text = fs.readFileSync(file, 'utf8');
+      const info = await page.evaluate(s => { const d = new DOMParser().parseFromString(s, 'image/svg+xml');
+        return { err: d.getElementsByTagName('parsererror').length > 0, root: d.documentElement ? d.documentElement.localName : null, paths: d.getElementsByTagName('path').length }; }, text);
+      check('m4-svg', 'M4: SVG download is valid XML with an <svg> root and ≥ 1 <path>', !info.err && info.root === 'svg' && info.paths >= 1,
+        `"${dl.suggestedFilename()}" ${text.length} chars; parse error: ${info.err}; root <${info.root}>; <path> count ${info.paths}`);
+    });
+
+    await step('m4-stale-ocr', 'M4: a slider move while Read text runs must not leave the old OCR words in the PDF', async () => {
+      await idleNow(page);
+      await page.evaluate(() => { document.getElementById('ocr-text').value = 'SENTINEL'; });
+      await page.click('#btn-ocr');
+      await setSlider(page, 'sl-whiten', 100);
+      await page.waitForTimeout(300);
+      await idleNow(page);
+      await page.waitForTimeout(500);
+      await idleNow(page);
+      const st = await page.evaluate(() => ({ meta: document.getElementById('ocr-meta').textContent.trim(), text: document.getElementById('ocr-text').value.trim().slice(0, 30), boxHidden: document.getElementById('ocr-box').hidden }));
+      const attached = !st.boxHidden && /mean confidence/.test(st.meta);
+      const warned = /changed/i.test(st.meta);
+      check('m4-stale-ocr', 'M4: a slider move while Read text runs must not leave the old OCR words in the PDF', !attached || warned,
+        `OCR words attached to the moved scan: ${attached}; scan-changed notice: ${warned}; #ocr-meta "${st.meta.slice(0, 120)}"; #ocr-text "${st.text}"`);
+    });
+
+    const m = await matsOf(page); matsLog.push(`m4-end:${m.n}`);
+    check('m4-mats', 'M4: #mats-alive reads 0 after the whole M4 run', m.n === 0, `"${m.t}"`);
+    await page.screenshot({ path: path.join(SHOTS, 'm4-after.png') });
+  } finally {
+    await ctx.close();
+  }
+}
+
 async function main() {
   fs.mkdirSync(SHOTS, { recursive: true });
   const browser = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
@@ -875,6 +1017,7 @@ async function main() {
     await resourcesTargetsCheck(browser);
     await m2Checks(browser);
     await m3Checks(browser);
+    await m4Checks(browser);
     thenableCheck();
     wasmCheck();
     consoleChecks();

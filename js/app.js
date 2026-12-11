@@ -791,7 +791,7 @@ function buildTextLayer(words) {
 
 el.btnOcr.addEventListener('click', async () => {
   if (!scan.hasResult || scan.inflight || scan.ocrBusy) return;
-  const session = scan.session;
+  const session = scan.session, version = scan.version;
   scan.ocrBusy = true; ocrPhase = '';
   el.scanError.hidden = true;
   setBusyStatus(ocrLoaded ? 'Reading text… 0 %' : `${OCR_FIRST_NOTE}…`);
@@ -814,6 +814,11 @@ el.btnOcr.addEventListener('click', async () => {
     updateScanButtons();
   }
   if (!r || session !== scan.session) return;
+  if (version !== scan.version) { // the scan changed while reading: these words match the old picture
+    el.ocrMeta.textContent = 'The scan changed while reading. Press Read text again to match the text to the picture.';
+    setStatus('');
+    return;
+  }
   scan.ocrWords = r.words; scan.ocrResult = r; scan.ocrSize = { width: r.width || el.result.width, height: r.height || el.result.height };
   scan.times.ocr = r.ms;
   el.timings.textContent = ['detect', 'warp', 'clean', 'roundTrip'].filter((k) => k in scan.times)

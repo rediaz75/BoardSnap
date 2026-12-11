@@ -60,3 +60,19 @@ Honest record of who did what. "Main session" = Claude Code working directly, no
 - Main session itself: `netlify.toml` no-cache rules for `js/cv/`, `js/ocr/`, `js/export/` (pipeline.js had no cache rule since M2); fixed the OCR worker leak qa-tester found in `js/ocr/ocr-client.js`.
 - Result: `node tests/smoke.mjs` 58 PASS, 0 FAIL, 1 SKIP. SYNTHETIC sample A: 27 words, mean confidence 87 %, OCR ~630 ms after a ~1 s first load; all Tesseract files same-host; 1 OCR worker; matsAlive 0.
 - Not done: live Netlify check, real phone, real handwriting (Tesseract is weak on handwriting; the UI says so). Long-task check during OCR reads 0 but the observer is not proven to fire there.
+
+## M4: editor sliders, DOCX/PDF/SVG exports (2026-12-11)
+- **Process:** lean (2–3 experts, one combined QA review, the main session runs the smoke test).
+- **Contract:** written by the main session before briefing.
+- **In parallel, as separate subagents:**
+  - opencv-expert: clean params and vectorize in `js/cv/pipeline.js`;
+  - wasm-expert: params passthrough and the vectorize job;
+  - export-expert: `js/export/docs.js` with vendored docx 9.16.2 and jsPDF 4.2.1.
+- **Then Sable (subagent):** Adjust sliders and the Export group, in `index.html`, `css/style.css` and `js/app.js`.
+- **Then qa-tester (subagent):** one combined review plus the M4 smoke checks. Result: 69 PASS / 1 FAIL / 1 SKIP. The FAIL: a stale OCR result went into the PDF after a slider edit.
+- **Main session fixed it itself:** in `js/app.js` the OCR result is now checked against `scan.version`. Smoke re-run: **70 PASS / 0 FAIL / 1 SKIP**. The SKIP is wasm-mime, because there is no `.wasm` file.
+- **Numbers:** all on SYNTHETIC samples only.
+  - Default output is byte-identical to M2.
+  - Slider drag averages 60 fps; worst frame 33 ms.
+  - SVG: 112 paths. DOCX and PDF verified, and pdftotext finds the OCR words.
+- **Not done:** Wren's copy review (skipped to keep it lean); phone pass; live check (the proxy blocks it); the low finding that an SVG click with a queued process returns silently.

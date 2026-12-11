@@ -98,3 +98,20 @@ Checked (SYNTHETIC sample A): 27 words, mean confidence 87 %, OCR 609 ms; select
 
 ## HANDOFF qa-tester (Tom) -> orchestrator, M3 combined review
 Added 10 M3 smoke checks (58 PASS / 0 FAIL / 1 SKIP). Findings: (1) MED leaked Tesseract worker if setParameters fails → fixed by the main session; (2) LOW Markdown escaping differs from textarea → accepted (intended: renders back to the same text). Caveat: m3-longtask observer not proven to fire.
+## HANDOFF export-expert (Felix) -> orchestrator, M4
+Done: js/export/docs.js (toDocx, toPdf; lazy vendor injection), js/vendor/docx-9.16.2 (index.iife.js 1,073,322 B, MIT), js/vendor/jspdf-4.2.1 (jspdf.umd.min.js 420,165 B, MIT), README rows with SHA-256.
+Checked (headless Chromium, netlify CSP, SYNTHETIC image + fake OCR): DOCX PK + text + image1.jpg; PDF %PDF-, pdftotext lines in order, 1 page 792×594 pt; 0 CSP violations, 0 errors, same host only. No CSP change. Not opened in Word/desktop viewer.
+
+## HANDOFF wasm-expert (Rex) -> orchestrator, M4
+Done: 'process' params {whiten, ink, saturation} (clamped, unknown keys dropped); 'vectorize' job; ready.features.vectorize; missing vectorize → JobError, init still OK.
+Checked (stub): params arrive/clamp; 20 rapid process calls → only #0 and #19 ran; novec mode ready with features.vectorize false; smoke 58/0/1. Risk: vectorize sent while a process is pending replaces it — UI must await the last process first.
+
+### opencv-expert (Iris) → orchestrator, M4 A
+Changed js/cv/pipeline.js only. clean takes {whiten, ink, saturation}; at the defaults the output is byte-identical to M2 (0 differing bytes, both SYNTHETIC samples, colour and bw). BoardCV.vectorize → {svg,width,height,paths,colors}: 112/96 paths, 4 colours in colour mode, 88–121 ms in Node. Arrow-colour bleed fixed (per-colour contours). matsAlive 0, forced throws included. Risks: tuned on 2 synthetic boards only; whiten weak in bw; phone timing not measured. Needs: wasm-expert param passthrough (already done in b8f5c3f).
+
+### ui-designer-apple-liquid-glass (Sable) → orchestrator, M4 UI
+Changed index.html, css/style.css, js/app.js. Adjust disclosure (#sl-whiten/#sl-ink/#sl-sat, Reset adjustments); Export group (PNG, JPG, Word, PDF, SVG) with #export-reason. Checked headless on SYNTHETIC sample A: slider drag avg 60 fps, worst frame 33 ms, Mats alive 0; DOCX PK + "Sorting"; PDF %PDF + pdftotext finds "Sorting"; SVG 112 paths; console clean; smoke 58/0/1. Risks: 1280 px only, no phone pass; contrast not measured. Needs: Wren copy review; Tom smoke checks.
+
+### qa-tester (Tom) → orchestrator, M4 combined review
+Added the M4 block to tests/smoke.mjs: slider, burst coalescing (60 inputs → 1 request), reset, DOCX, PDF (+ pdftotext after OCR), SVG (112 paths), stale OCR, console. Result: 69/1/1. FAIL m4-stale-ocr: an OCR result that arrived after a slider edit was attached to the changed scan and went into the PDF (js/app.js, OCR handler). Low: an SVG click with a process queued returns without a message. Live run not done (not deployed yet); phone not checked.
+Fix (main session): the OCR handler remembers scan.version and drops a result from an older version, with the notice "The scan changed while reading…". Re-run: 70/0/1.
