@@ -1,0 +1,819 @@
+[
+ {
+  "file": "synthetic-01.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    318.2,
+    232.7
+   ],
+   [
+    1731.0,
+    230.0
+   ],
+   [
+    1756.9,
+    1154.3
+   ],
+   [
+    338.6,
+    1131.9
+   ]
+  ],
+  "text": "light plus water makes sugar\nBudget review\nHomework due Monday\nForce equals mass times acceleration",
+  "conditions": [
+   "straight",
+   "1-colour",
+   "font-Kalam-Regular",
+   "ink-red"
+  ]
+ },
+ {
+  "file": "synthetic-02.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    298.1,
+    298.0
+   ],
+   [
+    1670.9,
+    370.8
+   ],
+   [
+    1667.7,
+    1123.0
+   ],
+   [
+    303.6,
+    1196.6
+   ]
+  ],
+  "text": "Perspective transform\nNext steps\nLab report due Thursday\nPhotosynthesis\nHomework due Monday\nQuiz next week",
+  "conditions": [
+   "angle-20",
+   "glare",
+   "font-Kalam-Bold",
+   "ink-green",
+   "ink-blue"
+  ]
+ },
+ {
+  "file": "synthetic-03.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    336.8,
+    524.4
+   ],
+   [
+    1553.0,
+    425.1
+   ],
+   [
+    1519.2,
+    1174.7
+   ],
+   [
+    346.1,
+    1060.4
+   ]
+  ],
+  "text": "Agenda\nevaporation and condensation\nThe water cycle\nigneous sedimentary metamorphic\nHomework due Monday\nsupply and demand",
+  "conditions": [
+   "angle-40",
+   "font-PatrickHand-Regular",
+   "ink-green",
+   "ink-black",
+   "ink-red"
+  ]
+ },
+ {
+  "file": "synthetic-04.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    287.7,
+    214.9
+   ],
+   [
+    1943.7,
+    233.9
+   ],
+   [
+    1928.9,
+    1248.3
+   ],
+   [
+    262.4,
+    1261.1
+   ]
+  ],
+  "text": "Exam on Friday\nBring your laptop\nThesis statement\nQuiz next week\nStep 3 train the model",
+  "conditions": [
+   "straight",
+   "shadow",
+   "font-ArchitectsDaughter-Regular",
+   "ink-black",
+   "ink-green"
+  ]
+ },
+ {
+  "file": "synthetic-05.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    237.3,
+    381.8
+   ],
+   [
+    1459.3,
+    445.0
+   ],
+   [
+    1468.5,
+    1060.3
+   ],
+   [
+    246.4,
+    1119.7
+   ]
+  ],
+  "text": "Exam on Friday\nQuiz next week\nKey terms\nLab report due Thursday",
+  "conditions": [
+   "angle-20",
+   "dim",
+   "font-Kalam-Regular",
+   "ink-red",
+   "ink-black"
+  ]
+ },
+ {
+  "file": "synthetic-06.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    144.3,
+    255.7
+   ],
+   [
+    1741.1,
+    259.4
+   ],
+   [
+    1763.1,
+    1257.7
+   ],
+   [
+    167.7,
+    1249.0
+   ]
+  ],
+  "text": "Group project outline\nQuestions for next class\nQuiz next week",
+  "conditions": [
+   "straight",
+   "glare",
+   "ghosting",
+   "font-Kalam-Bold",
+   "ink-red",
+   "ink-blue",
+   "ink-green"
+  ]
+ },
+ {
+  "file": "synthetic-07.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    123.1,
+    279.4
+   ],
+   [
+    1568.3,
+    474.6
+   ],
+   [
+    1593.6,
+    1167.2
+   ],
+   [
+    86.1,
+    1329.6
+   ]
+  ],
+  "text": "Quiz next week\nForce equals mass times acceleration\nAction items",
+  "conditions": [
+   "angle-40",
+   "shadow",
+   "glare",
+   "font-Kalam-Regular",
+   "ink-blue",
+   "ink-green",
+   "ink-red"
+  ]
+ },
+ {
+  "file": "synthetic-08.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    187.1,
+    252.1
+   ],
+   [
+    1823.5,
+    242.0
+   ],
+   [
+    1812.8,
+    1308.4
+   ],
+   [
+    178.7,
+    1281.7
+   ]
+  ],
+  "text": "Quiz next week\nBudget review\nStep 1 collect data",
+  "conditions": [
+   "straight",
+   "diagram",
+   "font-ArchitectsDaughter-Regular",
+   "ink-blue",
+   "ink-red",
+   "ink-green"
+  ]
+ },
+ {
+  "file": "synthetic-09.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    287.1,
+    403.1
+   ],
+   [
+    1476.0,
+    454.3
+   ],
+   [
+    1484.3,
+    1083.4
+   ],
+   [
+    282.4,
+    1136.5
+   ]
+  ],
+  "text": "Edge detection\nThree types of rock\nGroup project outline\nLab report due Thursday\nQuestions for next class\nMain idea",
+  "conditions": [
+   "angle-20",
+   "messy",
+   "font-PatrickHand-Regular",
+   "ink-green",
+   "ink-red",
+   "ink-black"
+  ]
+ },
+ {
+  "file": "synthetic-10.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    419.4,
+    339.7
+   ],
+   [
+    1705.0,
+    348.2
+   ],
+   [
+    1717.0,
+    1143.5
+   ],
+   [
+    435.5,
+    1140.6
+   ]
+  ],
+  "text": "Read pages 40 to 52\nStep 3 train the model\nPhotosynthesis\nGroup project outline\nPerspective transform",
+  "conditions": [
+   "straight",
+   "messy",
+   "1-colour",
+   "font-ArchitectsDaughter-Regular",
+   "ink-red"
+  ]
+ },
+ {
+  "file": "synthetic-11.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    447.9,
+    406.2
+   ],
+   [
+    1874.9,
+    242.1
+   ],
+   [
+    1901.7,
+    1279.9
+   ],
+   [
+    457.6,
+    1077.1
+   ]
+  ],
+  "text": "Introductions\nAdaptive threshold\nFinal project ideas\nEdge detection",
+  "conditions": [
+   "angle-40",
+   "dim",
+   "glare",
+   "font-Kalam-Regular",
+   "ink-black",
+   "ink-red",
+   "ink-blue"
+  ]
+ },
+ {
+  "file": "synthetic-12.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    573.2,
+    321.5
+   ],
+   [
+    2068.9,
+    316.5
+   ],
+   [
+    2075.7,
+    1245.3
+   ],
+   [
+    603.8,
+    1220.6
+   ]
+  ],
+  "text": "Quiz next week\nAgenda\nsupply and demand\nMain idea\nThesis statement",
+  "conditions": [
+   "straight",
+   "cut-off",
+   "font-ArchitectsDaughter-Regular",
+   "ink-black",
+   "ink-green",
+   "ink-blue"
+  ]
+ },
+ {
+  "file": "synthetic-13.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    344.4,
+    414.4
+   ],
+   [
+    1844.0,
+    321.0
+   ],
+   [
+    1872.8,
+    1311.5
+   ],
+   [
+    358.7,
+    1174.9
+   ]
+  ],
+  "text": "light plus water makes sugar\nRead pages 40 to 52\nChapter 5 review\nOffice hours Tuesday 2 pm\nForce equals mass times acceleration\nLab report due Thursday",
+  "conditions": [
+   "angle-20",
+   "ghosting",
+   "diagram",
+   "font-Kalam-Regular",
+   "ink-green",
+   "ink-red"
+  ]
+ },
+ {
+  "file": "synthetic-14.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    341.4,
+    361.4
+   ],
+   [
+    1585.3,
+    374.7
+   ],
+   [
+    1588.3,
+    1184.9
+   ],
+   [
+    360.5,
+    1185.0
+   ]
+  ],
+  "text": "Step 3 train the model\nmitosis and meiosis\nAction items\nQuiz next week\nLab report due Thursday",
+  "conditions": [
+   "straight",
+   "blur",
+   "font-PatrickHand-Regular",
+   "ink-red",
+   "ink-black"
+  ]
+ },
+ {
+  "file": "synthetic-15.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    301.5,
+    363.6
+   ],
+   [
+    1536.5,
+    433.4
+   ],
+   [
+    1516.6,
+    1040.1
+   ],
+   [
+    263.1,
+    1097.6
+   ]
+  ],
+  "text": "Exam on Friday\nIntroductions\nsupply and demand\nAgenda\nevaporation and condensation\nStep 3 train the model",
+  "conditions": [
+   "angle-20",
+   "shadow",
+   "font-PatrickHand-Regular",
+   "ink-black",
+   "ink-red",
+   "ink-green"
+  ]
+ },
+ {
+  "file": "synthetic-16.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    384.1,
+    411.5
+   ],
+   [
+    1604.4,
+    283.5
+   ],
+   [
+    1587.7,
+    1088.1
+   ],
+   [
+    403.7,
+    953.2
+   ]
+  ],
+  "text": "Newton second law\nIntroductions\nThree types of rock\nNext steps",
+  "conditions": [
+   "angle-40",
+   "messy",
+   "shadow",
+   "font-Kalam-Regular",
+   "ink-blue",
+   "ink-black"
+  ]
+ },
+ {
+  "file": "synthetic-17.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    117.2,
+    307.8
+   ],
+   [
+    1687.1,
+    309.9
+   ],
+   [
+    1680.2,
+    1201.2
+   ],
+   [
+    150.8,
+    1199.6
+   ]
+  ],
+  "text": "Next steps\nQuiz next week\nChapter 5 review\nNewton second law",
+  "conditions": [
+   "straight",
+   "glare",
+   "font-Kalam-Regular",
+   "ink-red",
+   "ink-green"
+  ]
+ },
+ {
+  "file": "synthetic-18.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    478.8,
+    384.9
+   ],
+   [
+    1817.4,
+    324.9
+   ],
+   [
+    1837.7,
+    1142.8
+   ],
+   [
+    461.8,
+    1088.9
+   ]
+  ],
+  "text": "Agenda\nQuestions for next class\nAction items",
+  "conditions": [
+   "angle-20",
+   "1-colour",
+   "font-ArchitectsDaughter-Regular",
+   "ink-red"
+  ]
+ },
+ {
+  "file": "synthetic-19.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    159.3,
+    288.1
+   ],
+   [
+    1687.0,
+    259.4
+   ],
+   [
+    1713.4,
+    1217.5
+   ],
+   [
+    134.7,
+    1237.9
+   ]
+  ],
+  "text": "supply and demand\nStep 3 train the model\nRead pages 40 to 52\nEdge detection",
+  "conditions": [
+   "straight",
+   "dim",
+   "shadow",
+   "font-ArchitectsDaughter-Regular",
+   "ink-red",
+   "ink-black"
+  ]
+ },
+ {
+  "file": "synthetic-20.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    93.2,
+    264.4
+   ],
+   [
+    1528.8,
+    441.3
+   ],
+   [
+    1537.4,
+    1085.6
+   ],
+   [
+    72.5,
+    1254.5
+   ]
+  ],
+  "text": "Final project ideas\nStep 1 collect data\nQuiz next week\nForce equals mass times acceleration\nThe water cycle",
+  "conditions": [
+   "angle-40",
+   "ghosting",
+   "font-Kalam-Bold",
+   "ink-black",
+   "ink-green",
+   "ink-red"
+  ]
+ },
+ {
+  "file": "synthetic-21.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    159.0,
+    226.3
+   ],
+   [
+    1567.6,
+    296.7
+   ],
+   [
+    1569.1,
+    1072.7
+   ],
+   [
+    142.6,
+    1134.0
+   ]
+  ],
+  "text": "Step 1 collect data\nOffice hours Tuesday 2 pm\nChapter 5 review\nsupply and demand\nAdaptive threshold\nPhotosynthesis",
+  "conditions": [
+   "angle-20",
+   "glare",
+   "diagram",
+   "font-ArchitectsDaughter-Regular",
+   "ink-red",
+   "ink-green",
+   "ink-black"
+  ]
+ },
+ {
+  "file": "synthetic-22.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    430.3,
+    384.5
+   ],
+   [
+    1662.0,
+    398.5
+   ],
+   [
+    1675.2,
+    1145.6
+   ],
+   [
+    427.5,
+    1164.0
+   ]
+  ],
+  "text": "Edge detection\nStep 3 train the model\nFinal project ideas\nPerspective transform",
+  "conditions": [
+   "straight",
+   "messy",
+   "glare",
+   "font-Kalam-Regular",
+   "ink-blue",
+   "ink-green"
+  ]
+ },
+ {
+  "file": "synthetic-23.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    100.4,
+    445.5
+   ],
+   [
+    1241.9,
+    328.1
+   ],
+   [
+    1275.4,
+    1070.7
+   ],
+   [
+    101.7,
+    920.9
+   ]
+  ],
+  "text": "Lab report due Thursday\nEdge detection\nPerspective transform\nBudget review",
+  "conditions": [
+   "angle-40",
+   "cut-off",
+   "font-PatrickHand-Regular",
+   "ink-blue",
+   "ink-red",
+   "ink-green"
+  ]
+ },
+ {
+  "file": "synthetic-24.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    468.5,
+    300.2
+   ],
+   [
+    1790.9,
+    268.6
+   ],
+   [
+    1772.7,
+    1075.3
+   ],
+   [
+    466.3,
+    1080.8
+   ]
+  ],
+  "text": "Newton second law\nEdge detection\nAdaptive threshold\nevaporation and condensation\nStep 3 train the model\nAction items",
+  "conditions": [
+   "straight",
+   "1-colour",
+   "ghosting",
+   "font-ArchitectsDaughter-Regular",
+   "ink-green"
+  ]
+ },
+ {
+  "file": "synthetic-25.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    215.5,
+    298.0
+   ],
+   [
+    1810.5,
+    411.8
+   ],
+   [
+    1793.9,
+    1232.1
+   ],
+   [
+    224.0,
+    1345.6
+   ]
+  ],
+  "text": "Main idea\nBudget review\nBring your laptop\nStep 3 train the model\nNewton second law",
+  "conditions": [
+   "angle-20",
+   "blur",
+   "glare",
+   "font-Kalam-Regular",
+   "ink-blue",
+   "ink-red"
+  ]
+ }
+]

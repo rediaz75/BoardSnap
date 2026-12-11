@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>BoardSnap: whiteboard photo to clean, searchable notes</title>
+  <meta name="description" content="Turn any whiteboard photo into clean, searchable class notes in seconds. Runs entirely on your device: OpenCV.js + Tesseract.js in the browser.">
+  <meta name="theme-color" content="#1d4ed8">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/vendor/tesseract/tesseract.min.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the app</a>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="BoardSnap home">
+      <img src="icons/icon.svg" alt="" width="32" height="32">
+      <span>BoardSnap</span>
+    </a>
+    <p class="tagline">Turn any whiteboard photo into clean, searchable class notes in seconds.</p>
+    <nav class="nav" aria-label="Main">
+      <a href="how-it-works.html">How it works</a>
+      <button type="button" id="btnHistory" class="link">History</button>
+    </nav>
+  </header>
+
+  <div class="statusbar" role="group" aria-label="Engine status">
+    <span class="chip" id="cvStatus"><span class="dot" aria-hidden="true"></span>Vision engine: loading…</span>
+    <span class="chip" id="ocrStatus"><span class="dot idle" aria-hidden="true"></span>OCR: loads on first use</span>
+    <span class="chip" title="Proof the page never freezes: this spinner and frame counter run on the main thread while OpenCV and Tesseract work in Web Workers."><span class="spinner" aria-hidden="true"></span><span id="fps">– fps</span></span>
+    <span class="chip" id="matsChip" title="OpenCV memory objects still alive after the last request. Must be 0.">Mats alive: <b id="mats">0</b></span>
+    <span class="chip" id="netChip">Online</span>
+  </div>
+  <p id="status" class="sr-status" role="status" aria-live="polite"></p>
+
+  <main id="main" class="layout">
+    <section class="stage" aria-label="Image">
+      <div id="emptyView" class="empty">
+        <div class="empty-inner">
+          <h1>Snap the board. Get clean notes.</h1>
+          <p>Add a whiteboard photo. BoardSnap finds the board, straightens it, removes glare and shadows, and reads the text, all on <strong>your device</strong>. Nothing is uploaded.</p>
+          <ol class="howto">
+            <li><b>Add a photo</b> (upload, camera, webcam or a sample)</li>
+            <li><b>Check the corners</b>, then <b>Flatten &amp; clean</b></li>
+            <li><b>Read text</b>, fix any mistakes, and <b>export</b></li>
+          </ol>
+          <p class="drop-hint">You can also drop a photo here.</p>
+        </div>
+      </div>
+
+      <div id="cornerView" class="view" hidden>
+        <div class="canvas-wrap" id="photoWrap">
+          <canvas id="photo" aria-label="Your photo with the detected board corners"></canvas>
+          <svg id="handles" aria-label="Board corners. Select a corner and use the arrow keys to move it." role="group"></svg>
+        </div>
+      </div>
+
+      <div id="resultView" class="view" hidden>
+        <div class="canvas-wrap" id="resultWrap">
+          <canvas id="result" aria-label="Flattened and cleaned board"></canvas>
+          <div id="textLayer" class="text-layer" aria-hidden="false"></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="Controls">
+      <section class="step" id="step1">
+        <h2><span class="num">1</span> Add a photo</h2>
+        <div class="btn-grid">
+          <label class="btn" data-needs="cv">
+            <input type="file" id="fileInput" accept="image/*" hidden>
+            Upload photo
+          </label>
+          <label class="btn" data-needs="cv">
+            <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+            Take photo
+          </label>
+          <button type="button" class="btn" id="btnWebcam" data-needs="cv">Webcam</button>
+          <div class="sample-pick">
+            <label for="sampleSelect" class="visually-hidden">Sample photo</label>
+            <select id="sampleSelect" data-needs="cv">
+              <option value="">Try a sample…</option>
+              <option value="samples/sample-01.jpg">Sample 1: colours, slight angle</option>
+              <option value="samples/sample-02.jpg">Sample 2: glare</option>
+              <option value="samples/sample-03.jpg">Sample 3: steep angle</option>
+              <option value="samples/sample-04.jpg">Sample 4: shadow</option>
+            </select>
+          </div>
+        </div>
+        <p class="note" id="photoInfo"></p>
+      </section>
+
+      <section class="step" id="step2" aria-disabled="true">
+        <h2><span class="num">2</span> Find the board</h2>
+        <p class="note" id="detectInfo">The board's corners are found automatically. Drag the dots to adjust (or select one and use the arrow keys).</p>
+        <div class="btn-row">
+          <button type="button" class="btn" id="btnDetect" data-needs="img">Auto-detect</button>
+          <button type="button" class="btn" id="btnWhole" data-needs="img">Use whole image</button>
+          <button type="button" class="btn" id="btnBackCorners" data-needs="result" hidden>Edit corners</button>
+        </div>
+        <button type="button" class="btn primary wide" id="btnFlatten" data-needs="img">Flatten &amp; clean</button>
+      </section>
+
+      <section class="step" id="step3" aria-disabled="true">
+        <h2><span class="num">3</span> Clean up</h2>
+        <fieldset class="seg" id="modeSeg">
+          <legend class="visually-hidden">Clean-up style</legend>
+          <label><input type="radio" name="mode" value="color" checked data-needs="result"><span>Enhanced colour</span></label>
+          <label><input type="radio" name="mode" value="marker" data-needs="result"><span>Marker colours</span></label>
+          <label><input type="radio" name="mode" value="bw" data-needs="result"><span>Black &amp; white</span></label>
+          <label><input type="radio" name="mode" value="none" data-needs="result"><span>Photo only</span></label>
+        </fieldset>
+        <div class="btn-row">
+          <button type="button" class="btn" id="btnBefore" aria-pressed="false" data-needs="result">Show before</button>
+          <button type="button" class="btn icon" id="btnRotL" aria-label="Rotate left 90 degrees" data-needs="result">⟲</button>
+          <button type="button" class="btn icon" id="btnRotR" aria-label="Rotate right 90 degrees" data-needs="result">⟳</button>
+        </div>
+        <details class="editor">
+          <summary>Fine-tune (mini editor)</summary>
+          <div class="sliders" id="sliders"></div>
+          <button type="button" class="btn small" id="btnResetEdits" data-needs="result">Reset adjustments</button>
+        </details>
+        <p class="note" id="inkInfo"></p>
+      </section>
+
+      <section class="step" id="step4" aria-disabled="true">
+        <h2><span class="num">4</span> Read text</h2>
+        <button type="button" class="btn primary wide" id="btnOcr" data-needs="result">Read text (OCR)</button>
+        <progress id="ocrProgress" max="1" value="0" hidden></progress>
+        <div class="toggles">
+          <label><input type="checkbox" id="chkLayer" checked> Selectable text over the image</label>
+          <label><input type="checkbox" id="chkConf"> Highlight low-confidence words</label>
+        </div>
+        <label for="textOut" class="lbl">Recognized text (edit to fix mistakes)</label>
+        <textarea id="textOut" rows="8" spellcheck="true" placeholder="Text appears here after Read text." data-needs="result"></textarea>
+        <p class="note" id="ocrInfo"></p>
+      </section>
+
+      <section class="step" id="step5" aria-disabled="true">
+        <h2><span class="num">5</span> Export</h2>
+        <label for="title" class="lbl">Title</label>
+        <input id="title" type="text" value="" placeholder="e.g. Biology, week 5" data-needs="result">
+        <div class="btn-grid exports">
+          <button type="button" class="btn" data-export="png" data-needs="result">PNG</button>
+          <button type="button" class="btn" data-export="jpg" data-needs="result">JPG</button>
+          <button type="button" class="btn" data-export="webp" data-needs="result">WebP</button>
+          <button type="button" class="btn" data-export="svg" data-needs="result">SVG (traced)</button>
+          <button type="button" class="btn" data-export="txt" data-needs="result">TXT</button>
+          <button type="button" class="btn" data-export="md" data-needs="result">Markdown</button>
+          <button type="button" class="btn" data-export="docx" data-needs="result">Word (.docx)</button>
+          <button type="button" class="btn" data-export="pdf" data-needs="result">PDF (searchable)</button>
+          <button type="button" class="btn" data-export="pdftext" data-needs="result">PDF (text only)</button>
+        </div>
+        <p class="note">Saved automatically to History on this device.</p>
+      </section>
+
+      <section class="step timings" aria-labelledby="timingsTitle">
+        <h2 id="timingsTitle">Pipeline timings</h2>
+        <table id="timings">
+          <thead><tr><th scope="col">Stage</th><th scope="col">ms</th></tr></thead>
+          <tbody><tr><td colspan="2" class="muted">Run the pipeline to measure it.</td></tr></tbody>
+        </table>
+      </section>
+    </aside>
+  </main>
+
+  <dialog id="webcamDialog" aria-labelledby="webcamTitle">
+    <h2 id="webcamTitle">Webcam</h2>
+    <video id="video" playsinline muted autoplay></video>
+    <p class="note" id="webcamInfo">Point the camera at the whiteboard.</p>
+    <div class="btn-row">
+      <button type="button" class="btn primary" id="btnCapture">Capture</button>
+      <button type="button" class="btn" id="btnSwitchCam">Switch camera</button>
+      <button type="button" class="btn" id="btnCloseCam">Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="historyDialog" aria-labelledby="historyTitle">
+    <div class="dlg-head">
+      <h2 id="historyTitle">History (saved on this device)</h2>
+      <button type="button" class="btn small" id="btnCloseHistory">Close</button>
+    </div>
+    <ul id="historyList" class="history"></ul>
+    <div class="btn-row">
+      <button type="button" class="btn" id="btnExportHistory">Export history (.json)</button>
+      <label class="btn"><input type="file" id="importHistory" accept="application/json,.json" hidden>Import history</label>
+      <button type="button" class="btn danger" id="btnReset">Reset app data</button>
+    </div>
+    <p class="note">History lives in this browser's IndexedDB. It survives a refresh, but it is not a backup: export it to keep it.</p>
+  </dialog>
+
+  <footer class="footer">
+    <p><strong>Private by design:</strong> your photos never leave this device. OpenCV.js and Tesseract.js run as WebAssembly in your browser; the app works offline after the first visit.</p>
+    <p><a href="how-it-works.html">How it works &amp; test results</a> · <a href="https://github.com/rediaz75/BoardSnap">Source on GitHub</a> · CAI 2840 final project</p>
+  </footer>
+</body>
+</html>

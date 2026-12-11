@@ -1,0 +1,5 @@
+node_modules/
+.DS_Store
+*.log
+# Course PDFs are the professor's material: kept locally, not published (ask the owner before committing).
+docs/course/*.pdf

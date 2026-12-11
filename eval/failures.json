@@ -1,0 +1,14 @@
+[
+ {
+  "file": "synthetic-08.jpg",
+  "title": "Failure 1: a drawing is read as text (synthetic-08, word accuracy 66.7 %)",
+  "what": "The board is found and flattened almost perfectly (0.47 % corner error), but OCR adds junk characters (\"[ —0O\") for the box-arrow-circle diagram, reads \"next\" as \"hext\" and the digit \"1\" as a vertical bar \"|\".",
+  "why": "Tesseract only knows text. Its layout analysis treats any ink blob as a possible word, so the diagram's box, arrow and circle become look-alike characters. In this handwriting-style font a \"1\" is a single straight stroke, identical to \"|\" or \"l\", and the language model has too little context on a short board to fix it. The clean-up cannot help, because the ink itself is ambiguous. A fix would be to separate diagrams from text (e.g. drop large contours that are not letter-sized before OCR)."
+ },
+ {
+  "file": "synthetic-09.jpg",
+  "title": "Failure 2: slanted, messy lines are split (synthetic-09, word accuracy 73.7 %)",
+  "what": "One slanted line, \"Questions for next class\", is broken into fragments (\"Questions f / or n / ... ex class\") and mixed into the next line. Here the raw photo actually scored higher (100 %) than the cleaned board.",
+  "why": "The perspective transform straightens the board, not the writing: each line on this board is written at its own angle (up to 6°). Tesseract's page-layout step expects roughly horizontal text lines, so a tilted line overlaps the line below and is cut into pieces. On the raw photo the board's perspective happened to cancel part of that tilt. Per-line deskewing (estimating each line's angle from its ink contour) would fix this; until then the editable text box is the safety net."
+ }
+]

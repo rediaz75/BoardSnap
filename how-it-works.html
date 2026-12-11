@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How it works: BoardSnap</title>
+  <meta name="description" content="The computer-vision techniques behind BoardSnap, its test-set scores and where it fails.">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><img src="icons/icon.svg" alt="" width="32" height="32"><span>BoardSnap</span></a>
+    <p class="tagline">How it works, how well it works, and where it fails.</p>
+    <nav class="nav" aria-label="Main"><a href="./">Back to the app</a></nav>
+  </header>
+
+  <main class="doc" id="main">
+    <section>
+      <h1>How it works</h1>
+      <p><strong>Who it is for:</strong> instructors and students who photograph the whiteboard at the end of class.
+        Our real user, <strong>Jonathan</strong>, spends about <strong>20 minutes</strong> re-typing the board after a class.
+        BoardSnap turns the photo into a straight, clean image and editable text in seconds, <strong>on the device</strong>: no photo is ever uploaded.</p>
+      <h2>The pipeline</h2>
+      <div class="pipeline" aria-label="Pipeline diagram">
+        <div class="box">Photo<br><small>upload · camera · webcam</small></div><span class="arrow" aria-hidden="true">→</span>
+        <div class="box grpA"><b>Edges</b><small>blur + Canny · Otsu</small></div><span class="arrow" aria-hidden="true">→</span>
+        <div class="box grpB"><b>Find board</b><small>contours → 4 corners · Hough fallback</small></div><span class="arrow" aria-hidden="true">→</span>
+        <div class="box grpB"><b>Flatten</b><small>perspective transform</small></div><span class="arrow" aria-hidden="true">→</span>
+        <div class="box grpA"><b>Clean</b><small>÷ background · auto-levels · adaptive threshold · HSV colours</small></div><span class="arrow" aria-hidden="true">→</span>
+        <div class="box grpC"><b>Read text</b><small>Tesseract LSTM OCR</small></div><span class="arrow" aria-hidden="true">→</span>
+        <div class="box">Export<br><small>PNG · SVG · TXT · MD · DOCX · PDF</small></div>
+      </div>
+      <p class="note">Colour bar = technique group: <span class="tag" style="border-left:5px solid #2563eb">A. Image fundamentals</span>
+        <span class="tag" style="border-left:5px solid #059669">B. Shapes &amp; geometry</span>
+        <span class="tag" style="border-left:5px solid #d97706">C. Deep learning</span></p>
+    </section>
+
+    <section>
+      <h2>Techniques, and the file each one lives in</h2>
+      <table>
+        <thead><tr><th>Group</th><th>Technique (course lab)</th><th>Real work it does in BoardSnap</th><th>File</th></tr></thead>
+        <tbody>
+          <tr><td>A</td><td>Pixel arithmetic, thresholding &amp; masks (Labs 01–02)</td><td>Divides the photo by an estimate of its own background, which cancels shadows, glare and colour casts. Adaptive threshold builds the ink mask that whitens everything that is not marker.</td><td><code>js/cv/cleanup.js</code></td></tr>
+          <tr><td>A</td><td>Histograms &amp; colour segmentation (Lab 03)</td><td>The grey-level histogram sets the black and white points (auto-levels). HSV hue/saturation ranges label each ink pixel black, blue, red or green, for colour-faithful clean-up and one SVG layer per marker.</td><td><code>js/cv/cleanup.js</code></td></tr>
+          <tr><td>A</td><td>Filtering: blur, sharpen, edges (Lab 08)</td><td>Gaussian blur + Canny edges outline the board. Unsharp mask and blur sliders in the mini editor.</td><td><code>js/cv/detect-board.js</code>, <code>js/cv/editor.js</code></td></tr>
+          <tr><td>A</td><td>Image restoration: denoising (Lab 10)</td><td>Edge-preserving bilateral filter (Denoise slider) for grainy, low-light photos.</td><td><code>js/cv/editor.js</code></td></tr>
+          <tr><td>B</td><td>Contours &amp; shape measurement (Lab 05)</td><td>findContours → convex hull → approxPolyDP keeps the largest convex four-sided shape: the board. It also traces the ink into vector paths for the SVG export.</td><td><code>js/cv/detect-board.js</code>, <code>js/cv/vectorize.js</code></td></tr>
+          <tr><td>B</td><td>Lines with the Hough transform (Lab 09)</td><td>Fallback when the board's outline is broken: the strongest top/bottom/left/right lines are intersected into four corners.</td><td><code>js/cv/detect-board.js</code></td></tr>
+          <tr><td>B</td><td>Alignment: perspective transform (Lab 11)</td><td>getPerspectiveTransform + warpPerspective turn the angled board into a straight-on rectangle.</td><td><code>js/cv/warp.js</code></td></tr>
+          <tr><td>C</td><td>Text detection &amp; recognition, OCR (Lab 19)</td><td>Tesseract's LSTM neural network reads the cleaned board: a selectable text layer over the image, editable text, and TXT/MD/DOCX/searchable-PDF exports.</td><td><code>js/ocr/ocr.js</code></td></tr>
+        </tbody>
+      </table>
+      <p class="note">All OpenCV work runs in a Web Worker (<code>js/cv-worker.js</code>) and OCR in Tesseract's own worker, so the page never freezes. Every OpenCV matrix is freed after each request; the app shows "Mats alive: 0" to prove it.</p>
+    </section>
+
+    <section aria-labelledby="scoreTitle">
+      <h2 id="scoreTitle">How well it works (test set)</h2>
+      <div id="scores"><p class="muted">Loading results…</p></div>
+    </section>
+
+    <section aria-labelledby="failTitle">
+      <h2 id="failTitle">Two images it gets wrong, and why</h2>
+      <div id="failures"><p class="muted">Loading…</p></div>
+    </section>
+
+    <section aria-labelledby="allTitle">
+      <h2 id="allTitle">Every test image</h2>
+      <div id="perImage" style="overflow-x:auto"><p class="muted">Loading…</p></div>
+    </section>
+
+    <section>
+      <h2>Privacy and limits</h2>
+      <ul>
+        <li><strong>Your images never leave your device.</strong> There is no server-side processing, no analytics and no third-party CDN. Libraries and the OCR model are served from this site and cached for offline use.</li>
+        <li>History is stored in your browser's IndexedDB. <em>Reset app data</em> (in History) deletes it, the cached OCR model and the offline copy.</li>
+        <li>OCR is reliable on neat print-style writing and weaker on messy or cursive handwriting. Check the text before sharing it. Do not use it for legal or medical transcription.</li>
+        <li>Keep students' faces out of board photos.</li>
+      </ul>
+      <h2>Credits</h2>
+      <ul>
+        <li>OpenCV 4.10 (opencv.js, Apache-2.0), <a href="https://opencv.org/">opencv.org</a>, npm build <code>@techstark/opencv-js</code>.</li>
+        <li>Tesseract OCR and Tesseract.js 5.1 (Apache-2.0), <a href="https://github.com/naptha/tesseract.js">github.com/naptha/tesseract.js</a>; English model from <a href="https://github.com/tesseract-ocr/tessdata_best">tessdata_best</a>.</li>
+        <li>docx 9.5 (MIT), <a href="https://github.com/dolanmiu/docx">github.com/dolanmiu/docx</a>; jsPDF 2.5 (MIT), <a href="https://github.com/parallax/jsPDF">github.com/parallax/jsPDF</a>.</li>
+        <li>Synthetic test photos use the Caveat, Patrick Hand, Kalam, Architects Daughter and Permanent Marker fonts (SIL Open Font License, <a href="https://github.com/google/fonts">github.com/google/fonts</a>).</li>
+        <li>Built for CAI 2840 Introduction to Computer Vision (Miami Dade College). <a href="https://github.com/rediaz75/BoardSnap">Source code on GitHub</a>.</li>
+      </ul>
+    </section>
+  </main>
+  <script type="module" src="js/how-it-works.js"></script>
+</body>
+</html>

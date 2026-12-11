@@ -1,0 +1,130 @@
+[
+ {
+  "file": "sample-01.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    353.0,
+    313.5
+   ],
+   [
+    1848.5,
+    294.3
+   ],
+   [
+    1880.0,
+    1333.1
+   ],
+   [
+    342.9,
+    1336.0
+   ]
+  ],
+  "text": "Perspective transform\nNext steps\nPhotosynthesis\nQuiz next week",
+  "conditions": [
+   "straight",
+   "1-colour",
+   "font-Kalam-Bold",
+   "ink-black"
+  ]
+ },
+ {
+  "file": "sample-02.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    410.9,
+    271.5
+   ],
+   [
+    1675.0,
+    362.2
+   ],
+   [
+    1671.0,
+    1093.3
+   ],
+   [
+    408.2,
+    1193.1
+   ]
+  ],
+  "text": "Photosynthesis\nGroup project outline\nAgenda\nQuestions for next class\nThesis statement",
+  "conditions": [
+   "angle-20",
+   "glare",
+   "font-PatrickHand-Regular",
+   "ink-red",
+   "ink-green"
+  ]
+ },
+ {
+  "file": "sample-03.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    546.6,
+    430.6
+   ],
+   [
+    1803.8,
+    261.2
+   ],
+   [
+    1786.3,
+    1161.3
+   ],
+   [
+    582.2,
+    987.8
+   ]
+  ],
+  "text": "Questions for next class\nAgenda\nHomework due Monday\nmitosis and meiosis\nThe water cycle",
+  "conditions": [
+   "angle-40",
+   "font-PatrickHand-Regular",
+   "ink-red",
+   "ink-blue",
+   "ink-green"
+  ]
+ },
+ {
+  "file": "sample-04.jpg",
+  "source": "synthetic",
+  "width": 2000,
+  "height": 1500,
+  "corners": [
+   [
+    121.2,
+    154.9
+   ],
+   [
+    1812.1,
+    147.4
+   ],
+   [
+    1823.5,
+    1315.3
+   ],
+   [
+    147.1,
+    1320.1
+   ]
+  ],
+  "text": "Thesis statement\nIntroductions\nNewton second law\nQuiz next week",
+  "conditions": [
+   "straight",
+   "shadow",
+   "font-Kalam-Regular",
+   "ink-blue",
+   "ink-black",
+   "ink-green"
+  ]
+ }
+]

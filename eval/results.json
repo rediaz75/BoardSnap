@@ -1,0 +1,1219 @@
+{
+ "runAt": "2026-12-11T19:13:10.640Z",
+ "environment": {
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.88 Safari/537.36",
+  "cores": 4,
+  "note": "Headless Chromium in a Linux cloud container (no GPU). Phone timings are measured separately."
+ },
+ "thresholds": {
+  "detectionSuccess": "mean corner error < 3 % of the image diagonal"
+ },
+ "all": {
+  "n": 25,
+  "detected": 25,
+  "cornerErrPct": {
+   "mean": 0.53,
+   "median": 0.44
+  },
+  "cornerErrPx": {
+   "mean": 13.2,
+   "median": 11
+  },
+  "wordAcc": {
+   "raw": 0.802,
+   "cleaned": 0.941,
+   "cleanedTrueCorners": 0.95
+  },
+  "cer": {
+   "raw": 0.167,
+   "cleaned": 0.019,
+   "cleanedTrueCorners": 0.018
+  }
+ },
+ "bySource": {
+  "synthetic": {
+   "n": 25,
+   "detected": 25,
+   "cornerErrPct": {
+    "mean": 0.53,
+    "median": 0.44
+   },
+   "cornerErrPx": {
+    "mean": 13.2,
+    "median": 11
+   },
+   "wordAcc": {
+    "raw": 0.802,
+    "cleaned": 0.941,
+    "cleanedTrueCorners": 0.95
+   },
+   "cer": {
+    "raw": 0.167,
+    "cleaned": 0.019,
+    "cleanedTrueCorners": 0.018
+   }
+  }
+ },
+ "confusion": {
+  "rows": [
+   "neat writing",
+   "messy writing"
+  ],
+  "cols": [
+   "board found",
+   "board missed"
+  ],
+  "counts": [
+   [
+    21,
+    0
+   ],
+   [
+    4,
+    0
+   ]
+  ]
+ },
+ "timingsMedianMs": {
+  "detect": 44,
+  "warp": 41,
+  "cleanup": 241,
+  "process": 299,
+  "ocr": 332,
+  "total": 2041
+ },
+ "maxMatsAlive": 0,
+ "images": [
+  {
+   "file": "synthetic-01.jpg",
+   "source": "synthetic",
+   "conditions": [
+    "straight",
+    "1-colour",
+    "font-Kalam-Regular",
+    "ink-red"
+   ],
+   "detectMethod": "contours on Canny edges (inner edge of frame)",
+   "cornerErrPx": 9.9,
+   "cornerErrPct": 0.4,
+   "detected": true,
+   "ocr": {
+    "raw": {
+     "wordAcc": 1,
+     "cer": 0,
+     "text": "light plus water makes sugar\n\nBudget review\nHomework due Monday\n\nForce equals mass times acceleration"
+    },
+    "cleaned": {
+     "wordAcc": 1,
+     "cer": 0,
+     "text": "light plus water makes sugar\n\nBudget review\nHomework due Monday\n\nForce equals mass times acceleration",
+     "meanConf": 96
+    },
+    "cleanedTrueCorners": {
+     "wordAcc": 1,
+     "cer": 0
+    }
+   },
+   "truth": "light plus water makes sugar\nBudget review\nHomework due Monday\nForce equals mass times acceleration",
+   "ms": {
+    "detect": 99,
+    "warp": 55,
+    "cleanup": 316,
+    "process": 395,
+    "ocr": 520,
+    "total": 2410
+   },
+   "matsAlive": 0,
+   "overlay": "eval/images/synthetic-01-corners.jpg",
+   "cleanedThumb": "eval/images/synthetic-01-cleaned.jpg"
+  },
+  {
+   "file": "synthetic-02.jpg",
+   "source": "synthetic",
+   "conditions": [
+    "angle-20",
+    "glare",
+    "font-Kalam-Bold",
+    "ink-green",
+    "ink-blue"
+   ],
+   "detectMethod": "contours on Canny edges",
+   "cornerErrPx": 5.6,
+   "cornerErrPct": 0.23,
+   "detected": true,
+   "ocr": {
+    "raw": {
+     "wordAcc": 0.867,
+     "cer": 0.104,
+     "text": "Perspective transform\n\nLab report due Thursday\n\nPhotosynthesis\n\nHomework due Monday\nQuiz next week"
+    },
+    "cleaned": {
+     "wordAcc": 0.867,
+     "cer": 0.047,
+     "text": "P      ctive transform\n\nNext steps\nLab report due Thursday\nPhotosynthesis\n\nHomework due Monday\nQuiz next week",
+     "meanConf": 91
+    },
+    "cleanedTrueCorners": {
+     "wordAcc": 0.867,
+     "cer": 0.038
+    }
+   },
+   "truth": "Perspective transform\nNext steps\nLab report due Thursday\nPhotosynthesis\nHomework due Monday\nQuiz next week",
+   "ms": {
+    "detect": 40,
+    "warp": 34,
+    "cleanup": 234,
+    "process": 290,
+    "ocr": 332,
+    "total": 2108
+   },
+   "matsAlive": 0,
+   "overlay": "eval/images/synthetic-02-corners.jpg",
+   "cleanedThumb": "eval/images/synthetic-02-cleaned.jpg"
+  },
+  {
+   "file": "synthetic-03.jpg",
+   "source": "synthetic",
+   "conditions": [
+    "angle-40",
+    "font-PatrickHand-Regular",
+    "ink-green",
+    "ink-black",
+    "ink-red"
+   ],
+   "detectMethod": "contours on Canny edges (inner edge of frame)",
+   "cornerErrPx": 11.2,
+   "cornerErrPct": 0.45,
+   "detected": true,
+   "ocr": {
+    "raw": {
+     "wordAcc": 1,
+     "cer": 0,
+     "text": "Agenda\n\nevaporation and condensation\nThe water cycle\n\nigneous sedimentary metamorphic\nHomework due Monday\nsupply and demand"
+    },
+    "cleaned": {
+     "wordAcc": 1,
+     "cer": 0,
+     "text": "Agenda\n\nevaporation and condensation\nThe water cycle\n\nigneous sedimentary metamorphic\n\nHomework due Monday\nsupply and demand",
+     "meanConf": 97
+    },
+    "cleanedTrueCorners": {
+     "wordAcc": 1,
+     "cer": 0
+    }
+   },
+   "truth": "Agenda\nevaporation and condensation\nThe water cycle\nigneous sedimentary metamorphic\nHomework due Monday\nsupply and demand",
+   "ms": {
+    "detect": 42,
+    "warp": 28,
+    "cleanup": 154,
+    "process": 197,
+    "ocr": 328,
+    "total": 1871
+   },
+   "matsAlive": 0,
+   "overlay": "eval/images/synthetic-03-corners.jpg",
+   "cleanedThumb": "eval/images/synthetic-03-cleaned.jpg"
+  },
+  {
+   "file": "synthetic-04.jpg",
+   "source": "synthetic",
+   "conditions": [
+    "straight",
+    "shadow",
+    "font-ArchitectsDaughter-Regular",
+    "ink-black",
+    "ink-green"
+   ],
+   "detectMethod": "contours on Canny edges (inner edge of frame)",
+   "cornerErrPx": 10.8,
+   "cornerErrPct": 0.43,
+   "detected": true,
+   "ocr": {
+    "raw": {
+     "wordAcc": 1,
+     "cer": 0,
+     "text": "Exam on Friday\nBring your laptop\nThesis statement\n\nQuiz next week.\nStep 3 train the model"
+    },
+    "cleaned": {
+     "wordAcc": 0.938,
+     "cer": 0.011,
+     "text": "Exam oh Friday\nBring your laptop\nThesis statement\n\nQuiz next week.\nStep 3 train the model",
+     "meanConf": 87
+    },
+    "cleanedTrueCorners": {
+     "wordAcc": 0.938,
+     "cer": 0.011
+    }
+   },
+   "truth": "Exam on Friday\nBring your laptop\nThesis statement\nQuiz next week\nStep 3 train the model",
+   "ms": {
+    "detect": 45,
+    "warp": 46,
+    "cleanup": 276,
+    "process": 358,
+    "ocr": 372,
+    "total": 2402
+   },
+   "matsAlive": 0,
+   "overlay": "eval/images/synthetic-04-corners.jpg",
+   "cleanedThumb": "eval/images/synthetic-04-cleaned.jpg"
+  },
+  {
+   "file": "synthetic-05.jpg",
+   "source": "synthetic",
+   "conditions": [
+    "angle-20",
+    "dim",
+    "font-Kalam-Regular",
+    "ink-red",
+    "ink-black"
+   ],
+   "detectMethod": "contours on Canny edges (inner edge of frame)",
+   "cornerErrPx": 10.9,
+   "cornerErrPct": 0.43,
+   "detected": true,
+   "ocr": {
+    "raw": {
+     "wordAcc": 1,
+     "cer": 0,
+     "text": "Exam on Friday\nQuiz next week\nKey terms\n\nLab report due Thursday"
+    },
+    "cleaned": {
+     "wordAcc": 1,
+     "cer": 0,
+     "text": "Exam on Friday\nQuiz next week\nKey terms\n\nLab report due Thursday",
+     "meanConf": 96
+    },
+    "cleanedTrueCorners": {
+     "wordAcc": 1,
+     "cer": 0
+    }
+   },
+   "truth": "Exam on Friday\nQuiz next week\nKey terms\nLab report due Thursday",
+   "ms": {
+    "detect": 41,
+    "warp": 24,
+    "cleanup": 165,
+    "process": 205,
+    "ocr": 198,
+    "total": 1604
+   },
+   "matsAlive": 0,
+   "overlay": "eval/images/synthetic-05-corners.jpg",
+   "cleanedThumb": "eval/images/synthetic-05-cleaned.jpg"
+  },
+  {
+   "file": "synthetic-06.jpg",
+   "source": "synthetic",
+   "conditions": [
+    "straight",
+    "glare",
+    "ghosting",
+    "font-Kalam-Bold",
+    "ink-red",
+    "ink-blue",
+    "ink-green"
+   ],
+   "detectMethod": "contours on bright board region (inner edge of frame)",
+   "cornerErrPx": 3.4,
+   "cornerErrPct": 0.14,
+   "detected": true,
+   "ocr": {
+    "raw": {
+     "wordAcc": 0.7,
+     "cer": 0.279,
+     "text": "Grou\n\nQuestions for next class\nQuiz next week"
+    },
+    "cleaned": {
+     "wordAcc": 1,
+     "cer": 0,
+     "text": "Group project outline\n\nQuestions for next class\nQuiz next week",
+     "meanConf": 96
+    },
+    "cleanedTrueCorners": {
+     "wordAcc": 1,
+     "cer": 0
+    }
+   },
+   "truth": "Group project outline\nQuestions for next class\nQuiz next week",
+   "ms": {
+    "detect": 44,
+    "warp": 46,
+    "cleanup": 244,
+    "process": 333,
+    "ocr": 316,
+    "total": 2098
+   },
+   "matsAlive": 0,
+   "overlay": "eval/images/synthetic-06-corners.jpg",
+   "cleanedThumb": "eval/images/synthetic-06-cleaned.jpg"
+  },
+  {
+   "file": "synthetic-07.jpg",
+   "source": "synthetic",
+   "conditions": [
+    "angle-40",
+    "shadow",
+    "glare",
+    "font-Kalam-Regular",
+    "ink-blue",
+    "ink-green",
+    "ink-red"
+   ],
+   "detectMethod": "contours on Canny edges",
+   "cornerErrPx": 6,
+   "cornerErrPct": 0.24,
+   "detected": true,
+   "ocr": {
+    "raw": {
+     "wordAcc": 0,
+     "cer": 1,
+     "text": ""
+    },
+    "cleaned": {
+     "wordAcc": 1,
+     "cer": 0,
+     "text": "Quiz next week\n\nForce equals mass times acceleration\nAction items",
+     "meanConf": 96
+    },
+    "cleanedTrueCorners": {
+     "wordAcc": 1,
+     "cer": 0
+    }
+   },
+   "truth": "Quiz next week\nForce equals mass times acceleration\nAction items",
+   "ms": {
+    "detect": 68,
+    "warp": 56,
+    "cleanup": 314,
+    "process": 402,
+    "ocr": 253,
+    "total": 1902
+   },
+   "matsAlive": 0,
+   "overlay": "eval/images/synthetic-07-corners.jpg",
+   "cleanedThumb": "eval/images/synthetic-07-cleaned.jpg"
+  },
+  {
+   "file": "synthetic-08.jpg",
+   "source": "synthetic",
+   "conditions": [
+    "straight",
+    "diagram",
+    "font-ArchitectsDaughter-Regular",
+    "ink-blue",
+    "ink-red",
+    "ink-green"
+   ],
+   "detectMethod": "contours on Canny edges (inner edge of frame)",
+   "cornerErrPx": 11.8,
+   "cornerErrPct": 0.47,
+   "detected": true,
+   "ocr": {
+    "raw": {
+     "wordAcc": 0.111,
+     "cer": 0.771,
+     "text": "Step | collect data\n\nEa (OO)"
+    },
+    "cleaned": {
+     "wordAcc": 0.667,
+     "cer": 0.125,
+     "text": "Quiz hext week\n\nBudget review\nStep | collect data\n\n[ \u20140O",
+     "meanConf": 82
+    },
+    "cleanedTrueCorners": {
+     "wordAcc": 0.667,
+     "cer": 0.125
+    }
+   },
+   "truth": "Quiz next week\nBudget review\nStep 1 collect data",
+   "ms": {
+    "detect": 45,
+    "warp": 53,
+    "cleanup": 315,
+    "process": 414,
+    "ocr": 396,
+    "total": 2228
+   },
+   "matsAlive": 0,
+   "overlay": "eval/images/synthetic-08-corners.jpg",
+   "cleanedThumb": "eval/images/synthetic-08-cleaned.jpg"
+  },
+  {
+   "file": "synthetic-09.jpg",
+   "source": "synthetic",
+   "conditions": [
+    "angle-20",
+    "messy",
+    "font-PatrickHand-Regular",
+    "ink-green",
+    "ink-red",
+    "ink-black"
+   ],
+   "detectMethod": "contours on Canny edges (inner edge of frame)",
+   "cornerErrPx": 11,
+   "cornerErrPct": 0.44,
+   "detected": true,
+   "ocr": {
+    "raw": {
+     "wordAcc": 1,
+     "cer": 0,
+     "text": "Edge detection\n\nThree types of rock\nGroup project outline\n\nLab report due Thursday\n\nQuestions for next class\nMain idea"
+    },
+    "cleaned": {
+     "wordAcc": 0.737,
+     "cer": 0.165,
+     "text": "Edge detection\n\nThree types of rock\n\nGroup project outline\nLab report due Thursday\n\nQuestions f\nor n\nMain idea             ex class",
+     "meanConf": 91
+    },
+    "cleanedTrueCorners": {
+     "wordAcc": 0.737,
+     "cer": 0.174
+    }
+   },
+   "truth": "Edge detection\nThree types of rock\nGroup project outline\nLab report due Thursday\nQuestions for next class\nMain idea",
+   "ms": {
+    "detect": 41,
+    "warp": 27,
+    "cleanup": 171,
+    "process": 213,
+    "ocr": 346,
+    "total": 1888
+   },
+   "matsAlive": 0,
+   "overlay": "eval/images/synthetic-09-corners.jpg",
+   "cleanedThumb": "eval/images/synthetic-09-cleaned.jpg"
+  },
+  {
+   "file": "synthetic-10.jpg",
+   "source": "synthetic",
+   "conditions": [
+    "straight",
+    "messy",
+    "1-colour",
+    "font-ArchitectsDaughter-Regular",
+    "ink-red"
+   ],
+   "detectMethod": "contours on Canny edges (inner edge of frame)",
+   "cornerErrPx": 11.4,
+   "cornerErrPct": 0.46,
+   "detected": true,
+   "ocr": {
+    "raw": {
+     "wordAcc": 1,
+     "cer": 0,
+     "text": "Read pages 40 to 52\n\nStep 3 train the model\n\nPhotosynthesis\nGroup project outline\n\nPerspective  transform"
+    },
+    "cleaned": {
+     "wordAcc": 0.875,
+     "cer": 0.01,
+     "text": "Read pages 40 to 52\n\nStep 3 train the model\n\nPhotosynthesis\nGroup  project  outline\n\nPerspective  transf orm",
+     "meanConf": 84
+    },
+    "cleanedTrueCorners": {
+     "wordAcc": 0.938,
+     "cer": 0.01
+    }
+   },
+   "truth": "Read pages 40 to 52\nStep 3 train the model\nPhotosynthesis\nGroup project outline\nPerspective transform",
+   "ms": {
+    "detect": 69,
+    "warp": 39,
+    "cleanup": 205,
+    "process": 268,
+    "ocr": 368,
+    "total": 2041
+   },
+   "matsAlive": 0,
+   "overlay": "eval/images/synthetic-10-corners.jpg",
+   "cleanedThumb": "eval/images/synthetic-10-cleaned.jpg"
+  },
+  {
+   "file": "synthetic-11.jpg",
+   "source": "synthetic",
+   "conditions": [
+    "angle-40",
+    "dim",
+    "glare",
+    "font-Kalam-Regular",
+    "ink-black",
+    "ink-red",
+    "ink-blue"
+   ],
+   "detectMethod": "contours on Canny edges (inner edge of frame)",
+   "cornerErrPx": 10.9,
+   "cornerErrPct": 0.44,
+   "detected": true,
+   "ocr": {
+    "raw": {
+     "wordAcc": 0.875,
+     "cer": 0.03,
+     "text": "Introductions\nAdaptive threshold\n\nFinal project ide\nEdge detection"
+    },
+    "cleaned": {
+     "wordAcc": 1,
+     "cer": 0,
+     "text": "Introductions\nAdaptive threshold\n\nFinal project ideas\nEdge detection",
+     "meanConf": 96
+    },
+    "cleanedTrueCorners": {
+     "wordAcc": 1,
+     "cer": 0
+    }
+   },
+   "truth": "Introductions\nAdaptive threshold\nFinal project ideas\nEdge detection",
+   "ms": {
+    "detect": 39,
+    "warp": 41,
+    "cleanup": 258,
+    "process": 326,
+    "ocr": 253,
+    "total": 1930
+   },
+   "matsAlive": 0,
+   "overlay": "eval/images/synthetic-11-corners.jpg",
+   "cleanedThumb": "eval/images/synthetic-11-cleaned.jpg"
+  },
+  {
+   "file": "synthetic-12.jpg",
+   "source": "synthetic",
+   "conditions": [
+    "straight",
+    "cut-off",
+    "font-ArchitectsDaughter-Regular",
+    "ink-black",
+    "ink-green",
+    "ink-blue"
+   ],
+   "detectMethod": "contours on bright board region (inner edge of frame)",
+   "cornerErrPx": 38.7,
+   "cornerErrPct": 1.55,
+   "detected": true,
+   "ocr": {
+    "raw": {
+     "wordAcc": 1,
+     "cer": 0,
+     "text": "Quiz next week.\nAgenda\nsupply and demand\n\nMain idea\nThesis statement"
+    },
+    "cleaned": {
+     "wordAcc": 0.909,
+     "cer": 0.015,
+     "text": "Quiz hext week.\nAgenda\nsupply and demand\nMain idea\nThesis statement",
+     "meanConf": 94
+    },
+    "cleanedTrueCorners": {
+     "wordAcc": 1,
+     "cer": 0
+    }
+   },
+   "truth": "Quiz next week\nAgenda\nsupply and demand\nMain idea\nThesis statement",
+   "ms": {
+    "detect": 42,
+    "warp": 40,
+    "cleanup": 237,
+    "process": 299,
+    "ocr": 287,
+    "total": 1962
+   },
+   "matsAlive": 0,
+   "overlay": "eval/images/synthetic-12-corners.jpg",
+   "cleanedThumb": "eval/images/synthetic-12-cleaned.jpg"
+  },
+  {
+   "file": "synthetic-13.jpg",
+   "source": "synthetic",
+   "conditions": [
+    "angle-20",
+    "ghosting",
+    "diagram",
+    "font-Kalam-Regular",
+    "ink-green",
+    "ink-red"
+   ],
+   "detectMethod": "contours on Canny edges (inner edge of frame)",
+   "cornerErrPx": 11.2,
+   "cornerErrPct": 0.45,
+   "detected": true,
+   "ocr": {
+    "raw": {
+     "wordAcc": 0.259,
+     "cer": 0.566,
+     "text": "4\n/\n\nCc ON\nNCU\n\nForce equals mass times acceleratioy\n\nLab report dye Thursday"
+    },
+    "cleaned": {
+     "wordAcc": 0.926,
+     "cer": 0.013,
+     "text": "light plus water makes sugar\n\nRead pages 40 to S2\nChapter S review\n\nOffice hours Tuesday 2 pm\n\nForce equals mass times acceleration\n\nLab report due Thursday",
+     "meanConf": 93
+    },
+    "cleanedTrueCorners": {
+     "wordAcc": 0.926,
+     "cer": 0.013
+    }
+   },
+   "truth": "light plus water makes sugar\nRead pages 40 to 52\nChapter 5 review\nOffice hours Tuesday 2 pm\nForce equals mass times acceleration\nLab report due Thursday",
+   "ms": {
+    "detect": 41,
+    "warp": 42,
+    "cleanup": 260,
+    "process": 334,
+    "ocr": 483,
+    "total": 2739
+   },
+   "matsAlive": 0,
+   "overlay": "eval/images/synthetic-13-corners.jpg",
+   "cleanedThumb": "eval/images/synthetic-13-cleaned.jpg"
+  },
+  {
+   "file": "synthetic-14.jpg",
+   "source": "synthetic",
+   "conditions": [
+    "straight",
+    "blur",
+    "font-PatrickHand-Regular",
+    "ink-red",
+    "ink-black"
+   ],
+   "detectMethod": "contours on Canny edges (inner edge of frame)",
+   "cornerErrPx": 11.2,
+   "cornerErrPct": 0.45,
+   "detected": true,
+   "ocr": {
+    "raw": {
+     "wordAcc": 1,
+     "cer": 0,
+     "text": "Step 3 train the model\n\nmitosis and meiosis\nAction items\n\nQuiz next week\nLab report due Thursday"
+    },
+    "cleaned": {
+     "wordAcc": 1,
+     "cer": 0,
+     "text": "Step 3 train the model\n\nmitosis and meiosis\nAction items\n\nQuiz next week\nLab report due Thursday",
+     "meanConf": 95
+    },
+    "cleanedTrueCorners": {
+     "wordAcc": 1,
+     "cer": 0
+    }
+   },
+   "truth": "Step 3 train the model\nmitosis and meiosis\nAction items\nQuiz next week\nLab report due Thursday",
+   "ms": {
+    "detect": 67,
+    "warp": 27,
+    "cleanup": 241,
+    "process": 291,
+    "ocr": 275,
+    "total": 1781
+   },
+   "matsAlive": 0,
+   "overlay": "eval/images/synthetic-14-corners.jpg",
+   "cleanedThumb": "eval/images/synthetic-14-cleaned.jpg"
+  },
+  {
+   "file": "synthetic-15.jpg",
+   "source": "synthetic",
+   "conditions": [
+    "angle-20",
+    "shadow",
+    "font-PatrickHand-Regular",
+    "ink-black",
+    "ink-red",
+    "ink-green"
+   ],
+   "detectMethod": "contours on Canny edges (inner edge of frame)",
+   "cornerErrPx": 10.4,
+   "cornerErrPct": 0.42,
+   "detected": true,
+   "ocr": {
+    "raw": {
+     "wordAcc": 0.875,
+     "cer": 0.057,
+     "text": "Exam on Friday\nIntroductions\n\nsupply and demand\nAgenda\nevaporation and condensat\n\nStep 3 train the model\n\nvn"
+    },
+    "cleaned": {
+     "wordAcc": 1,
+     "cer": 0,
+     "text": "Exam on Friday\nIntroductions\n\nsupply and demand\nAgenda\nevaporation and condensation\nStep 3 train the model",
+     "meanConf": 97
+    },
+    "cleanedTrueCorners": {
+     "wordAcc": 1,
+     "cer": 0
+    }
+   },
+   "truth": "Exam on Friday\nIntroductions\nsupply and demand\nAgenda\nevaporation and condensation\nStep 3 train the model",
+   "ms": {
+    "detect": 39,
+    "warp": 24,
+    "cleanup": 138,
+    "process": 178,
+    "ocr": 358,
+    "total": 1906
+   },
+   "matsAlive": 0,
+   "overlay": "eval/images/synthetic-15-corners.jpg",
+   "cleanedThumb": "eval/images/synthetic-15-cleaned.jpg"
+  },
+  {
+   "file": "synthetic-16.jpg",
+   "source": "synthetic",
+   "conditions": [
+    "angle-40",
+    "messy",
+    "shadow",
+    "font-Kalam-Regular",
+    "ink-blue",
+    "ink-black"
+   ],
+   "detectMethod": "contours on Canny edges (inner edge of frame)",
+   "cornerErrPx": 11.2,
+   "cornerErrPct": 0.45,
+   "detected": true,
+   "ocr": {
+    "raw": {
+     "wordAcc": 0,
+     "cer": 1,
+     "text": ""
+    },
+    "cleaned": {
+     "wordAcc": 1,
+     "cer": 0,
+     "text": "Newton second law\nIntroductions\n\nThree types of rock\nNext steps",
+     "meanConf": 96
+    },
+    "cleanedTrueCorners": {
+     "wordAcc": 1,
+     "cer": 0
+    }
+   },
+   "truth": "Newton second law\nIntroductions\nThree types of rock\nNext steps",
+   "ms": {
+    "detect": 82,
+    "warp": 54,
+    "cleanup": 183,
+    "process": 256,
+    "ocr": 205,
+    "total": 1656
+   },
+   "matsAlive": 0,
+   "overlay": "eval/images/synthetic-16-corners.jpg",
+   "cleanedThumb": "eval/images/synthetic-16-cleaned.jpg"
+  },
+  {
+   "file": "synthetic-17.jpg",
+   "source": "synthetic",
+   "conditions": [
+    "straight",
+    "glare",
+    "font-Kalam-Regular",
+    "ink-red",
+    "ink-green"
+   ],
+   "detectMethod": "contours on bright board region (inner edge of frame)",
+   "cornerErrPx": 3.1,
+   "cornerErrPct": 0.12,
+   "detected": true,
+   "ocr": {
+    "raw": {
+     "wordAcc": 0.909,
+     "cer": 0.017,
+     "text": "Next steps\nQuiz next week\n\nChapter S review\nNewton second law"
+    },
+    "cleaned": {
+     "wordAcc": 0.909,
+     "cer": 0.017,
+     "text": "Next steps\n\nQuiz next week\nChapter S review\nNewton second law",
+     "meanConf": 91
+    },
+    "cleanedTrueCorners": {
+     "wordAcc": 0.909,
+     "cer": 0.017
+    }
+   },
+   "truth": "Next steps\nQuiz next week\nChapter 5 review\nNewton second law",
+   "ms": {
+    "detect": 40,
+    "warp": 43,
+    "cleanup": 205,
+    "process": 272,
+    "ocr": 324,
+    "total": 2104
+   },
+   "matsAlive": 0,
+   "overlay": "eval/images/synthetic-17-corners.jpg",
+   "cleanedThumb": "eval/images/synthetic-17-cleaned.jpg"
+  },
+  {
+   "file": "synthetic-18.jpg",
+   "source": "synthetic",
+   "conditions": [
+    "angle-20",
+    "1-colour",
+    "font-ArchitectsDaughter-Regular",
+    "ink-red"
+   ],
+   "detectMethod": "contours on Canny edges (inner edge of frame)",
+   "cornerErrPx": 11.4,
+   "cornerErrPct": 0.46,
+   "detected": true,
+   "ocr": {
+    "raw": {
+     "wordAcc": 1,
+     "cer": 0,
+     "text": "Agenda\n\nQuestions for next class\n\nAction items"
+    },
+    "cleaned": {
+     "wordAcc": 1,
+     "cer": 0,
+     "text": "Agenda\n\nQuestions for next class\nAction items",
+     "meanConf": 92
+    },
+    "cleanedTrueCorners": {
+     "wordAcc": 1,
+     "cer": 0
+    }
+   },
+   "truth": "Agenda\nQuestions for next class\nAction items",
+   "ms": {
+    "detect": 58,
+    "warp": 52,
+    "cleanup": 273,
+    "process": 344,
+    "ocr": 231,
+    "total": 1718
+   },
+   "matsAlive": 0,
+   "overlay": "eval/images/synthetic-18-corners.jpg",
+   "cleanedThumb": "eval/images/synthetic-18-cleaned.jpg"
+  },
+  {
+   "file": "synthetic-19.jpg",
+   "source": "synthetic",
+   "conditions": [
+    "straight",
+    "dim",
+    "shadow",
+    "font-ArchitectsDaughter-Regular",
+    "ink-red",
+    "ink-black"
+   ],
+   "detectMethod": "contours on Canny edges (inner edge of frame)",
+   "cornerErrPx": 11.2,
+   "cornerErrPct": 0.45,
+   "detected": true,
+   "ocr": {
+    "raw": {
+     "wordAcc": 1,
+     "cer": 0,
+     "text": "supply  and demand\n\nStep 3 train the model\nRead pages 40 to 52\nEdge detection"
+    },
+    "cleaned": {
+     "wordAcc": 1,
+     "cer": 0,
+     "text": "supply  and demand\n\nStep 3 train the model\nRead pages 40 to 52\n\nEdge  detection",
+     "meanConf": 94
+    },
+    "cleanedTrueCorners": {
+     "wordAcc": 0.933,
+     "cer": 0.013
+    }
+   },
+   "truth": "supply and demand\nStep 3 train the model\nRead pages 40 to 52\nEdge detection",
+   "ms": {
+    "detect": 38,
+    "warp": 38,
+    "cleanup": 210,
+    "process": 278,
+    "ocr": 337,
+    "total": 2499
+   },
+   "matsAlive": 0,
+   "overlay": "eval/images/synthetic-19-corners.jpg",
+   "cleanedThumb": "eval/images/synthetic-19-cleaned.jpg"
+  },
+  {
+   "file": "synthetic-20.jpg",
+   "source": "synthetic",
+   "conditions": [
+    "angle-40",
+    "ghosting",
+    "font-Kalam-Bold",
+    "ink-black",
+    "ink-green",
+    "ink-red"
+   ],
+   "detectMethod": "contours on Canny edges (inner edge of frame)",
+   "cornerErrPx": 10.6,
+   "cornerErrPct": 0.42,
+   "detected": true,
+   "ocr": {
+    "raw": {
+     "wordAcc": 0.889,
+     "cer": 0.028,
+     "text": "Final Project ideqs\nStep | collect data\n\nQuiz next week\nForce equals mass times acceleration\n\nThe water cycle"
+    },
+    "cleaned": {
+     "wordAcc": 0.944,
+     "cer": 0.019,
+     "text": "Final project ideas\nStep | collect data\n\nQuiz next week\nForce equals mass times acceleration\n\nThe water cycle",
+     "meanConf": 92
+    },
+    "cleanedTrueCorners": {
+     "wordAcc": 0.944,
+     "cer": 0.019
+    }
+   },
+   "truth": "Final project ideas\nStep 1 collect data\nQuiz next week\nForce equals mass times acceleration\nThe water cycle",
+   "ms": {
+    "detect": 41,
+    "warp": 39,
+    "cleanup": 242,
+    "process": 311,
+    "ocr": 511,
+    "total": 2915
+   },
+   "matsAlive": 0,
+   "overlay": "eval/images/synthetic-20-corners.jpg",
+   "cleanedThumb": "eval/images/synthetic-20-cleaned.jpg"
+  },
+  {
+   "file": "synthetic-21.jpg",
+   "source": "synthetic",
+   "conditions": [
+    "angle-20",
+    "glare",
+    "diagram",
+    "font-ArchitectsDaughter-Regular",
+    "ink-red",
+    "ink-green",
+    "ink-black"
+   ],
+   "detectMethod": "contours on Canny edges",
+   "cornerErrPx": 64.3,
+   "cornerErrPct": 2.57,
+   "detected": true,
+   "ocr": {
+    "raw": {
+     "wordAcc": 0.944,
+     "cer": 0.018,
+     "text": "Step | collect data\n\nOffice hours Tuesday 2 pm\nChapter 5 review\n\nsupply and demand\nAdaptive threshold\nPhotosynthesis"
+    },
+    "cleaned": {
+     "wordAcc": 0.889,
+     "cer": 0.026,
+     "text": "step | collect data\n\nOffice hours Tuesday 2 pm\nChapter 5 review\n\nsupply  ond demand\n\nAdaptive threshold\nPhotosynthesis",
+     "meanConf": 92
+    },
+    "cleanedTrueCorners": {
+     "wordAcc": 0.944,
+     "cer": 0.018
+    }
+   },
+   "truth": "Step 1 collect data\nOffice hours Tuesday 2 pm\nChapter 5 review\nsupply and demand\nAdaptive threshold\nPhotosynthesis",
+   "ms": {
+    "detect": 43,
+    "warp": 43,
+    "cleanup": 263,
+    "process": 333,
+    "ocr": 382,
+    "total": 2486
+   },
+   "matsAlive": 0,
+   "overlay": "eval/images/synthetic-21-corners.jpg",
+   "cleanedThumb": "eval/images/synthetic-21-cleaned.jpg"
+  },
+  {
+   "file": "synthetic-22.jpg",
+   "source": "synthetic",
+   "conditions": [
+    "straight",
+    "messy",
+    "glare",
+    "font-Kalam-Regular",
+    "ink-blue",
+    "ink-green"
+   ],
+   "detectMethod": "contours on Canny edges (inner edge of frame)",
+   "cornerErrPx": 10.7,
+   "cornerErrPct": 0.43,
+   "detected": true,
+   "ocr": {
+    "raw": {
+     "wordAcc": 0.833,
+     "cer": 0.114,
+     "text": "Edge detection 4\n3 train the model\n\nStep\nFinal project ideas\n\nPerspective transform"
+    },
+    "cleaned": {
+     "wordAcc": 1,
+     "cer": 0,
+     "text": "Edge detection\nStep 3 train the model\n\nFinal project ideas\n\nPerspective transform",
+     "meanConf": 96
+    },
+    "cleanedTrueCorners": {
+     "wordAcc": 1,
+     "cer": 0
+    }
+   },
+   "truth": "Edge detection\nStep 3 train the model\nFinal project ideas\nPerspective transform",
+   "ms": {
+    "detect": 68,
+    "warp": 42,
+    "cleanup": 249,
+    "process": 319,
+    "ocr": 250,
+    "total": 1889
+   },
+   "matsAlive": 0,
+   "overlay": "eval/images/synthetic-22-corners.jpg",
+   "cleanedThumb": "eval/images/synthetic-22-cleaned.jpg"
+  },
+  {
+   "file": "synthetic-23.jpg",
+   "source": "synthetic",
+   "conditions": [
+    "angle-40",
+    "cut-off",
+    "font-PatrickHand-Regular",
+    "ink-blue",
+    "ink-red",
+    "ink-green"
+   ],
+   "detectMethod": "contours on Canny edges (inner edge of frame)",
+   "cornerErrPx": 11.2,
+   "cornerErrPct": 0.45,
+   "detected": true,
+   "ocr": {
+    "raw": {
+     "wordAcc": 1,
+     "cer": 0,
+     "text": "Lab report due Thursday\nEdge detection\n\nPerspective transform\nBudget review"
+    },
+    "cleaned": {
+     "wordAcc": 1,
+     "cer": 0,
+     "text": "Lab report due Thursday\nEdge detection\n\nPerspective transform\nBudget review",
+     "meanConf": 96
+    },
+    "cleanedTrueCorners": {
+     "wordAcc": 1,
+     "cer": 0
+    }
+   },
+   "truth": "Lab report due Thursday\nEdge detection\nPerspective transform\nBudget review",
+   "ms": {
+    "detect": 44,
+    "warp": 27,
+    "cleanup": 144,
+    "process": 186,
+    "ocr": 225,
+    "total": 1464
+   },
+   "matsAlive": 0,
+   "overlay": "eval/images/synthetic-23-corners.jpg",
+   "cleanedThumb": "eval/images/synthetic-23-cleaned.jpg"
+  },
+  {
+   "file": "synthetic-24.jpg",
+   "source": "synthetic",
+   "conditions": [
+    "straight",
+    "1-colour",
+    "ghosting",
+    "font-ArchitectsDaughter-Regular",
+    "ink-green"
+   ],
+   "detectMethod": "contours on Canny edges (inner edge of frame)",
+   "cornerErrPx": 11,
+   "cornerErrPct": 0.44,
+   "detected": true,
+   "ocr": {
+    "raw": {
+     "wordAcc": 1,
+     "cer": 0,
+     "text": "Newton second law\n\nEdge  detection\nAdaptive  threshold\n\nevaporation and condensation\nStep 3 train the model\nAction items"
+    },
+    "cleaned": {
+     "wordAcc": 0.941,
+     "cer": 0.009,
+     "text": "Newton second law\n\nEdge  detection\nAdaptive  \u00a5hreshold\n\nevaporation and condensation\nStep 3 train the model\n\nAction items",
+     "meanConf": 88
+    },
+    "cleanedTrueCorners": {
+     "wordAcc": 0.941,
+     "cer": 0.009
+    }
+   },
+   "truth": "Newton second law\nEdge detection\nAdaptive threshold\nevaporation and condensation\nStep 3 train the model\nAction items",
+   "ms": {
+    "detect": 44,
+    "warp": 31,
+    "cleanup": 195,
+    "process": 246,
+    "ocr": 380,
+    "total": 2554
+   },
+   "matsAlive": 0,
+   "overlay": "eval/images/synthetic-24-corners.jpg",
+   "cleanedThumb": "eval/images/synthetic-24-cleaned.jpg"
+  },
+  {
+   "file": "synthetic-25.jpg",
+   "source": "synthetic",
+   "conditions": [
+    "angle-20",
+    "blur",
+    "glare",
+    "font-Kalam-Regular",
+    "ink-blue",
+    "ink-red"
+   ],
+   "detectMethod": "contours on Canny edges (inner edge of frame)",
+   "cornerErrPx": 10.2,
+   "cornerErrPct": 0.41,
+   "detected": true,
+   "ocr": {
+    "raw": {
+     "wordAcc": 0.8,
+     "cer": 0.183,
+     "text": "Main ideq\n\nBring your laptop\nStep 3 train the model\nNewton second law"
+    },
+    "cleaned": {
+     "wordAcc": 0.933,
+     "cer": 0.012,
+     "text": "Main idea\nBudget review\n\nBring your laptop\n\nStep 3 train the mode)\nNewton second law",
+     "meanConf": 93
+    },
+    "cleanedTrueCorners": {
+     "wordAcc": 1,
+     "cer": 0
+    }
+   },
+   "truth": "Main idea\nBudget review\nBring your laptop\nStep 3 train the model\nNewton second law",
+   "ms": {
+    "detect": 62,
+    "warp": 66,
+    "cleanup": 318,
+    "process": 413,
+    "ocr": 396,
+    "total": 2373
+   },
+   "matsAlive": 0,
+   "overlay": "eval/images/synthetic-25-corners.jpg",
+   "cleanedThumb": "eval/images/synthetic-25-cleaned.jpg"
+  }
+ ],
+ "failures": [
+  {
+   "file": "synthetic-08.jpg",
+   "title": "Failure 1: a drawing is read as text (synthetic-08, word accuracy 66.7 %)",
+   "what": "The board is found and flattened almost perfectly (0.47 % corner error), but OCR adds junk characters (\"[ \u20140O\") for the box-arrow-circle diagram, reads \"next\" as \"hext\" and the digit \"1\" as a vertical bar \"|\".",
+   "why": "Tesseract only knows text. Its layout analysis treats any ink blob as a possible word, so the diagram's box, arrow and circle become look-alike characters. In this handwriting-style font a \"1\" is a single straight stroke, identical to \"|\" or \"l\", and the language model has too little context on a short board to fix it. The clean-up cannot help, because the ink itself is ambiguous. A fix would be to separate diagrams from text (e.g. drop large contours that are not letter-sized before OCR)."
+  },
+  {
+   "file": "synthetic-09.jpg",
+   "title": "Failure 2: slanted, messy lines are split (synthetic-09, word accuracy 73.7 %)",
+   "what": "One slanted line, \"Questions for next class\", is broken into fragments (\"Questions f / or n / ... ex class\") and mixed into the next line. Here the raw photo actually scored higher (100 %) than the cleaned board.",
+   "why": "The perspective transform straightens the board, not the writing: each line on this board is written at its own angle (up to 6\u00b0). Tesseract's page-layout step expects roughly horizontal text lines, so a tilted line overlaps the line below and is cut into pieces. On the raw photo the board's perspective happened to cancel part of that tilt. Per-line deskewing (estimating each line's angle from its ink contour) would fix this; until then the editable text box is the safety net."
+  }
+ ]
+}
