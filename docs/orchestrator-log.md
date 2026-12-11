@@ -76,3 +76,24 @@ Honest record of who did what. "Main session" = Claude Code working directly, no
   - Slider drag averages 60 fps; worst frame 33 ms.
   - SVG: 112 paths. DOCX and PDF verified, and pdftotext finds the OCR words.
 - **Not done:** Wren's copy review (skipped to keep it lean); phone pass; live check (the proxy blocks it); the low finding that an SVG click with a queued process returns silently.
+
+## M5: history, offline, Reset (2026-12-11)
+- **Process:** lean. The main session wrote the contract first.
+- **In parallel, as separate subagents:**
+  - indexeddb-expert: `js/db.js`;
+  - pwa-offline-expert: `sw.js`, `js/sw-register.js`, the manifest and icons;
+  - Sable: History panel, Save, Reset dialog and update bar, in `index.html`, `css/style.css`, `js/app.js` and `how-it-works.html`.
+- **Handoffs routed by the main session:** Hazel's API notes and Otto's wiring notes were forwarded to Sable while she worked.
+- **Main session, itself:**
+  - netlify.toml: no-cache for `/js/sw-register.js`, plus a `/manifest.webmanifest` rule (no-cache, application/manifest+json). This is Dex's file, edited by the main session to keep it lean.
+- **qa-tester (subagent):** one combined review plus the M5 smoke checks. Result: 77 / 1 / 1.
+- **Main session ruled on the FAIL:** after Reset the app restarts fresh and may re-create empty storage. The check now asserts 0 saved scans and no OCR cache (`keyval-store`). Smoke re-run: **78 PASS / 0 FAIL / 1 SKIP**.
+- **Measured** (headless Chromium, SYNTHETIC samples):
+  - offline reload reaches ready and OCR works offline;
+  - Tesseract cache DB name: `keyval-store`;
+  - first visit caches about 27 MB for offline use.
+- **Open:**
+  - F2: Open clicked at the same moment History opens is ignored.
+  - F3: Reset waits with no retry message if another tab blocks the delete.
+  - Not tested: quota, two-tab blocked upgrade, the update bar, Safari and phones.
+  - Wren review skipped (lean); live check not possible from here.

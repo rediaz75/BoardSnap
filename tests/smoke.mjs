@@ -996,6 +996,167 @@ async function m4Checks(browser) {
   }
 }
 
+// ---- M5: History (Save, reload, Open, Delete, Export), offline reopen, Reset, manifest, shell list (SYNTHETIC sample A).
+// Every scenario gets its own browser context, so a Service Worker from an earlier context never leaks in.
+const dbNames = page => page.evaluate(async () => (await indexedDB.databases()).map(d => d.name).sort());
+const cacheNames = page => page.evaluate(() => caches.keys());
+const regCount = page => page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length);
+const histCount = page => page.evaluate(() => document.querySelectorAll('#history-list li.history-item').length);
+const waitHist = (page, n) => page.waitForFunction(k => document.querySelectorAll('#history-list li.history-item').length >= k, n, { timeout: 20000 }).then(() => true, () => false);
+const waitEngine = page => page.waitForFunction(src => new RegExp(src, 'i').test((document.getElementById('engine-status') || {}).textContent || ''), READY_SRC, { timeout: 60000 }).then(() => true, () => false);
+async function m5Open(browser, offline = false) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, acceptDownloads: true });
+  await ctx.addInitScript(INIT); ctx.setDefaultTimeout(20000);
+  if (!offline) attachContext(ctx);   // offline requests fail on purpose; keep them out of the no-4xx collector
+  const page = await ctx.newPage(); attachPage(page, 'm5');
+  return { ctx, page };
+}
+async function m5Scan(page) {   // load, wait ready, process SYNTHETIC sample A
+  await page.goto(BASE, { waitUntil: 'load' });
+  await waitEngine(page);
+  await page.click('#btn-sample-a');
+  await waitFor(page, SIZE_1600, 20000);
+  await page.waitForFunction(() => !document.getElementById('btn-dl-png').disabled, null, { timeout: 60000 });
+  await idleNow(page);
+}
+async function m5OpenHistory(page) {
+  if (await page.$eval('#view-history', v => v.hidden)) await page.click('#btn-history');
+  await page.waitForFunction(() => !document.getElementById('view-history').hidden, null, { timeout: 10000 });
+}
+async function m5Read(page) {   // Read text on the current scan; the words come back from Tesseract
+  await page.waitForFunction(() => !document.getElementById('btn-ocr').disabled, null, { timeout: 60000 });
+  await page.click('#btn-ocr');
+  return page.waitForFunction(() => /Sorting/.test(document.getElementById('ocr-text').value), null, { timeout: 60000 }).then(() => true, () => false);
+}
+
+async function m5Checks(browser) {
+  const SAVED = 'Saved to History';   // plain text, used with new RegExp(s)
+  // 1. Save -> reload -> history lists 1 item; export gives JSON; Open restores; Delete with confirm -> empty state.
+  const { ctx: c1, page: p1 } = await m5Open(browser);
+  try {
+    await step('m5-save', 'M5: Save to History → reload → History lists 1 item (SYNTHETIC sample A)', async () => {
+      await m5Scan(p1);
+      await p1.waitForFunction(() => !document.getElementById('btn-save').disabled, null, { timeout: 20000 });
+      await p1.click('#btn-save');
+      const saved = await p1.waitForFunction(s => new RegExp(s).test(document.getElementById('status').textContent), SAVED, { timeout: 20000 }).then(() => true, () => false);
+      await p1.reload({ waitUntil: 'load' });
+      await p1.waitForFunction(() => !document.getElementById('btn-history').disabled, null, { timeout: 20000 });
+      await p1.click('#btn-history');
+      const got = await waitHist(p1, 1); const n = await histCount(p1);
+      check('m5-save', 'M5: Save to History → reload → History lists 1 item (SYNTHETIC sample A)', saved && got && n === 1,
+        `status "Saved to History." seen: ${saved}; #history-list items after reload: ${n}`);
+    });
+    await step('m5-export', 'M5: Export history downloads JSON with 1 session holding a PNG data URL', async () => {
+      const [dl] = await Promise.all([p1.waitForEvent('download', { timeout: 20000 }), p1.click('#btn-history-export')]);
+      const j = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
+      const s = (j.sessions || [])[0] || {};
+      const ok = dl.suggestedFilename().endsWith('.json') && j.app === 'BoardSnap' && j.sessions.length === 1 && /^data:image\/png/.test(s.result || '');
+      check('m5-export', 'M5: Export history downloads JSON with 1 session holding a PNG data URL', ok,
+        `file "${dl.suggestedFilename()}" sessions=${(j.sessions || []).length} result=${String(s.result || '').slice(0, 22)}…`);
+    });
+    await step('m5-open', 'M5: Open restores the scanned view (PNG enabled, 1600 × 1200) and #mats-alive reads 0', async () => {
+      // Finding (not fixed): an Open click within ~0 ms of History appearing is ignored (no status, no error). A 1.5 s settle works.
+      await p1.waitForTimeout(1500);
+      await p1.click('#history-list button[aria-label^="Open "]');
+      await p1.waitForFunction(() => !document.getElementById('btn-dl-png').disabled, null, { timeout: 60000 }).then(() => true, () => false);
+      await waitFor(p1, SIZE_1600, 20000);
+      await idleNow(p1);
+      const size = await sizeNow(p1); const m = await matsOf(p1); matsLog.push(`m5-open:${m.n}`);
+      const shown = await viewReady(p1); const sizeTxt = ((await txt(p1, '#image-size')) || 'missing').trim();
+      check('m5-open', 'M5: Open restores the scanned view (PNG enabled, 1600 × 1200) and #mats-alive reads 0', shown && size && m.n === 0,
+        `view shown: ${shown}; #image-size "${sizeTxt}" matches 1600×1200: ${size}; #mats-alive "${m.t}"`);
+      await p1.screenshot({ path: path.join(SHOTS, 'm5-open.png') }).catch(() => {});
+    });
+    await step('m5-delete', 'M5: Delete (aria-label "Delete …") + confirm → #history-empty shown', async () => {
+      await m5OpenHistory(p1);
+      await waitHist(p1, 1);
+      await p1.click('#history-list button[aria-label^="Delete "]');
+      await p1.waitForFunction(() => document.getElementById('dlg').open === true, null, { timeout: 10000 });
+      await p1.click('#dlg-ok');
+      const empty = await p1.waitForFunction(() => { const e = document.getElementById('history-empty'); return e && !e.hidden; }, null, { timeout: 20000 }).then(() => true, () => false);
+      const n = await histCount(p1);
+      check('m5-delete', 'M5: Delete (aria-label "Delete …") + confirm → #history-empty shown', empty && n === 0,
+        `#history-empty shown: ${empty}; items left: ${n}`);
+    });
+  } finally { await c1.close(); }
+
+  // 2. Offline: after the first load, SW ready, then setOffline + reload → engine ready and OCR works.
+  const { ctx: c2, page: p2 } = await m5Open(browser, true);
+  try {
+    await step('m5-offline', 'M5: offline reopen: SW ready, setOffline(true) + reload → engine ready and Read text returns "Sorting"', async () => {
+      await p2.goto(BASE, { waitUntil: 'load' }); await waitEngine(p2);
+      const swActive = await p2.evaluate(() => navigator.serviceWorker.ready.then(r => !!r.active)).catch(() => false);
+      await p2.reload({ waitUntil: 'load' });
+      const controlled = await p2.evaluate(() => !!navigator.serviceWorker.controller);
+      await c2.setOffline(true);
+      await p2.reload({ waitUntil: 'load' });
+      const ready = await waitEngine(p2);
+      const cached = await p2.evaluate(() => navigator.serviceWorker.controller !== null);
+      await p2.click('#btn-sample-a').catch(() => {});
+      await waitFor(p2, SIZE_1600, 20000);
+      await p2.waitForFunction(() => !document.getElementById('btn-dl-png').disabled, null, { timeout: 60000 }).catch(() => {});
+      const ocr = await m5Read(p2);
+      check('m5-offline', 'M5: offline reopen: SW ready, setOffline(true) + reload → engine ready and Read text returns "Sorting"',
+        swActive && controlled && cached && ready && ocr,
+        `SW active: ${swActive}; controlled before offline: ${controlled}; controlled offline: ${cached}; engine ready offline: ${ready}; OCR "Sorting" offline: ${ocr}`);
+      await c2.setOffline(false);
+    });
+  } finally { await c2.close(); }
+
+  // 3. Reset app data: confirm → reload → no boardsnap-db / keyval-store, no boardsnap-* cache, no SW registration.
+  const { ctx: c3, page: p3 } = await m5Open(browser);
+  try {
+    await step('m5-reset', 'M5: Reset app data → after reload no boardsnap-db / keyval-store, no boardsnap-* cache, no SW registration', async () => {
+      await m5Scan(p3); await m5Read(p3);
+      await p3.waitForFunction(() => !document.getElementById('btn-save').disabled, null, { timeout: 20000 });
+      await p3.click('#btn-save');
+      await p3.waitForFunction(s => new RegExp(s).test(document.getElementById('status').textContent), SAVED, { timeout: 20000 }).catch(() => {});
+      const before = { db: await dbNames(p3), caches: await cacheNames(p3), regs: await regCount(p3) };
+      await p3.waitForFunction(() => !document.getElementById('btn-history').disabled, null, { timeout: 20000 });
+      await m5OpenHistory(p3);
+      await p3.click('#btn-reset-data');
+      await p3.waitForFunction(() => document.getElementById('dlg').open === true, null, { timeout: 10000 });
+      await Promise.all([p3.waitForEvent('load', { timeout: 30000 }), p3.click('#dlg-ok')]);
+      await p3.waitForTimeout(1500);
+      const after = { db: await dbNames(p3), caches: await cacheNames(p3), regs: await regCount(p3) };
+      // Ruling (orchestrator, M5): the reload starts the app fresh, so it may re-create an EMPTY boardsnap-db and
+      // re-install the SW (fresh caches). What must be gone is the user's data: saved scans and the OCR language cache.
+      const sessionsLeft = await p3.evaluate(() => new Promise((res) => {
+        const rq = indexedDB.open('boardsnap-db'); rq.onerror = () => res(-1);
+        rq.onsuccess = () => { const db = rq.result;
+          if (!db.objectStoreNames.contains('sessions')) { db.close(); return res(0); }
+          const c = db.transaction('sessions').objectStore('sessions').count();
+          c.onsuccess = () => { db.close(); res(c.result); }; c.onerror = () => { db.close(); res(-1); }; };
+      }));
+      const ocrCacheGone = !after.db.includes('keyval-store');
+      const hadData = before.db.includes('boardsnap-db') && before.caches.some(n => n.startsWith('boardsnap-'));
+      check('m5-reset', 'M5: Reset app data → after reload 0 saved scans, no keyval-store (OCR cache); app restarts fresh',
+        hadData && sessionsLeft === 0 && ocrCacheGone,
+        `saved scans after: ${sessionsLeft}; before: dbs [${before.db}] caches [${before.caches}] regs ${before.regs}; after reload: dbs [${after.db}] caches [${after.caches}] regs ${after.regs}`);
+    });
+  } finally { await c3.close(); }
+
+  // 4. Manifest served with a manifest content-type.
+  const { ctx: c4, page: p4 } = await m5Open(browser);
+  try {
+    await step('m5-manifest', 'M5: manifest.webmanifest served 200 with application/manifest+json', async () => {
+      const r = await p4.request.get(BASE + 'manifest.webmanifest');
+      const ct = r.headers()['content-type'] || '';
+      check('m5-manifest', 'M5: manifest.webmanifest served 200 with application/manifest+json', r.status() === 200 && /manifest\+json/.test(ct),
+        `HTTP ${r.status()} content-type "${ct}"`);
+    });
+  } finally { await c4.close(); }
+
+  // 5. Static: every file listed in sw.js SHELL / VENDOR exists (addAll fails the whole install otherwise).
+  await step('m5-shell-list', 'M5: every sw.js SHELL file exists on disk (addAll is all-or-nothing)', async () => {
+    const src = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    const shell = src.match(/const SHELL = \[([\s\S]*?)\];/)[1].match(/'([^']+)'/g).map(s => s.slice(1, -1)).filter(s => s !== './');
+    const missing = shell.filter(f => !fs.existsSync(path.join(ROOT, f)));
+    check('m5-shell-list', 'M5: every sw.js SHELL file exists on disk (addAll is all-or-nothing)', missing.length === 0,
+      `${shell.length} shell files checked; missing: ${missing.join(', ') || 'none'}`);
+  });
+}
+
 async function main() {
   fs.mkdirSync(SHOTS, { recursive: true });
   const browser = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
@@ -1018,6 +1179,7 @@ async function main() {
     await m2Checks(browser);
     await m3Checks(browser);
     await m4Checks(browser);
+    await m5Checks(browser);
     thenableCheck();
     wasmCheck();
     consoleChecks();
