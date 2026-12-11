@@ -16,12 +16,13 @@ Nothing here is app code yet; that comes later, built by the orchestrator throug
 | 3 | [03-indexeddb.md](03-indexeddb.md) | Storing scans (image Blobs), settings and history: versions, transactions, storage limits | indexeddb-expert |
 | 4 | [04-netlify-deploy.md](04-netlify-deploy.md) | Serving opencv.js and WebAssembly on Netlify as a static site: file size, MIME types, caching headers | netlify-deploy |
 | 5 | [05-troubleshooting-devtools.md](05-troubleshooting-devtools.md) | Why a browser app like this hangs, and how a user fixes it in Chrome DevTools | everyone, user help text |
+| – | [expert-roster.md](expert-roster.md) | Step 2: the 14 agents, their one-line jobs, and the 32 skills showing who shares each | orchestrator, meta-agent |
 
 ## How each claim is marked
 
 - **Official:** taken from the official page linked next to it. Quotes are short and exact.
 - **Measured:** we measured it ourselves in this repo's environment. The command is shown.
-- **Project rule:** a BoardSnap rule from the owner's scope document (BOARDSNAP-PROJECT-SCOPE.md) §7. It is not an official statement, but where an official source backs it, that source is linked.
+- **Project rule:** a BoardSnap rule from [`PROJECT-SCOPE.md`](../PROJECT-SCOPE.md) §7. It is not an official statement, but where an official source backs it, that source is linked.
 - **Open:** a decision or check that is still to be done. It is listed at the end of each file.
 
 ## Sources actually read (Dec 11, 2026)
@@ -66,6 +67,6 @@ The pages were fetched through the Firecrawl scraper. Direct fetches from this c
 ## What the research did not settle
 
 These items are collected from the "Open" sections of each file:
-1. Which opencv.js build to self-host: the official 4.13.0 prebuilt file or a pinned npm build. Which functions exist depends on the build (the masterclass says "available functions are build-dependent"). See 01 and 04.
+1. ~~Which opencv.js build to self-host.~~ **Decided (owner, Dec 11, 2026): the official OpenCV 4.13.0 `opencv.js`.** Still to check once it is vendored: its size, whether the Wasm is embedded or a separate file, and that every function in 01 exists.
 2. Whether Netlify serves `.wasm` as `application/wasm` without extra configuration. No Netlify page we read says so, so we set the header ourselves and check it on the live site (see 04).
-3. Tesseract.js (OCR), the export libraries and the Service Worker are scope features, but they were not part of this research prompt. Their docs are read when the matching agent is built.
+3. Tesseract.js (OCR), the export libraries (docx, jsPDF) and the Service Worker/Cache API are scope features, but they were not part of the first research prompt. They now have owners and skills in [expert-roster.md](expert-roster.md); their official docs must be read (as `docs/06`–`08`) before those agents get their knowledge files.

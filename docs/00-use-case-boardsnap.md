@@ -69,5 +69,5 @@ The rubric requires at least 3 techniques from at least 2 groups. This plan uses
 7. The console is clean in Chrome, and the app works on laptop and phone first try.
 
 ## Sources
-- The owner's scope document, BOARDSNAP-PROJECT-SCOPE.md §3–§7 and §16 (uploaded by the owner; not yet committed to this repo).
+- [`PROJECT-SCOPE.md`](../PROJECT-SCOPE.md) §3–§7 and §16 (the owner's scope document).
 - The masterclass PDF and the rubric PDF (course material, kept local).

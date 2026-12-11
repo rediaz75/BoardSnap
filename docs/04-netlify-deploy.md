@@ -93,5 +93,5 @@ Netlify allows multi-value headers. In `netlify.toml` they are written as a mult
 
 ## Open
 - Confirm Netlify's default `.wasm` content type on the first deploy (the header above makes it safe either way).
-- Choose the opencv.js build: an embedded-Wasm single file (simpler, no MIME issue) or a separate `.wasm` (smaller and streamable). This is the wasm-expert's call.
+- **Build decided (owner, Dec 11, 2026): the official OpenCV 4.13.0 `opencv.js`.** Measure it once vendored (raw and gzip size; Wasm embedded or separate) and update §1, because the numbers there come from the older 4.10 npm build.
 - Link the GitHub repo to the Netlify site `boardsnap` (the owner does this in the Netlify UI).
