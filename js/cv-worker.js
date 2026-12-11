@@ -11,12 +11,21 @@
 //                   {type:'error', stage:'load'|'init'|'job', message, id?}
 //                   {type:'pong', id, matsAlive}
 //   page -> worker  {type:'ping', id}
-//   M2 adds {type:'detect'|'warp'|'clean', id, imageData, params} -> {type:'result', id, ..., timings, matsAlive}.
+//   page -> worker  {type:'detect',  id, imageData}                   (imageData.data.buffer transferred)
+//                   {type:'process', id, imageData, corners, mode}    mode 'color'|'bw'
+//   worker -> page  {type:'result', id, op:'detect', corners, method, confidence, timings:{detect}, matsAlive}
+//                   {type:'result', id, op:'process', imageData, timings:{warp, clean}, matsAlive}  (buffer transferred)
+//                   {type:'error', stage:'job', id, op, message, matsAlive}
+// The vision code itself lives in js/cv/pipeline.js (owner: opencv-expert), loaded with importScripts AFTER
+// OpenCV is ready; it defines self.BoardCV = { detect, warp, clean }, each called as (cv, scope, ...).
+// Every job ALWAYS gets exactly one reply (result or error), and every reply carries matsAlive.
 'use strict';
 
 const OPENCV_VERSION = '4.13.0';
 // Resolve against THIS file's URL so the worker works wherever the page lives (/, /how-it-works.html, ...).
 const OPENCV_URL = new URL('vendor/opencv-4.13.0/opencv.js', self.location.href).href;
+// The pipeline (classic script, defines self.BoardCV) sits in js/cv/, next to this file's folder.
+const PIPELINE_URL = new URL('cv/pipeline.js', self.location.href).href;
 // Functions the M2-M4 pipeline needs; checked once at start-up so a wrong build fails loudly, not mid-scan.
 const REQUIRED = ['matFromImageData', 'matFromArray', 'cvtColor', 'GaussianBlur', 'Canny', 'findContours',
   'approxPolyDP', 'arcLength', 'contourArea', 'getPerspectiveTransform', 'warpPerspective',
@@ -48,12 +57,6 @@ function scope() {
     },
   };
 }
-// Usage sketch for M2:
-//   const s = scope(); const timings = {};
-//   try { const src = s.track(cv.matFromImageData(msg.imageData)); ... }
-//   finally { s.release(); }
-//   postMessage({type:'result', id, imageData: out, timings, matsAlive}, [out.data.buffer]);
-
 function fail(stage, message, id) {
   if (stage !== 'job') {
     if (failed) return; // report only the first start-up failure (onAbort often follows a rejection)
@@ -76,6 +79,22 @@ function onReady() {
     const m = /OpenCV\s+(\d+\.\d+\.\d+)/.exec(cv.getBuildInformation());
     if (m) version = m[1];
   } catch (_) { /* getBuildInformation is optional; keep the pinned version */ }
+  // The pipeline is loaded only now: it may reference cv.* constants at top level, and a missing or
+  // broken pipeline must fail start-up loudly (controls stay disabled) instead of failing every scan.
+  try {
+    importScripts(PIPELINE_URL);
+  } catch (e) {
+    const stage = e && e.name === 'NetworkError' ? 'load' : 'init';
+    fail(stage, (stage === 'load' ? 'Could not load the scan pipeline (' : 'The scan pipeline failed to run (') +
+      PIPELINE_URL + '): ' + (e && e.name ? e.name + ': ' : '') + (e && e.message ? e.message : String(e)));
+    return;
+  }
+  const B = self.BoardCV;
+  const missingFns = ['detect', 'warp', 'clean'].filter((f) => !B || typeof B[f] !== 'function');
+  if (missingFns.length) {
+    fail('init', 'Scan pipeline loaded but self.BoardCV is missing: ' + missingFns.join(', ') + ' (' + PIPELINE_URL + ')');
+    return;
+  }
   ready = true;
   postMessage({ type: 'ready', loadMs: Math.round((performance.now() - t0) * 10) / 10, version, matsAlive });
 }
@@ -107,17 +126,114 @@ try {
     (e && e.name ? e.name + ': ' : '') + (e && e.message ? e.message : String(e)));
 }
 
+// ---- jobs ------------------------------------------------------------------------------------------
+const ms = (t) => Math.round((performance.now() - t) * 10) / 10; // ms, 1 decimal
+
+function checkImage(img, what) {
+  if (!img || typeof img.width !== 'number' || typeof img.height !== 'number' || !img.data ||
+      img.data.length !== img.width * img.height * 4 || img.width < 1 || img.height < 1) {
+    throw new Error(what + ' is not a valid RGBA ImageData' +
+      (img && img.data && img.data.length === 0 ? ' (its buffer is empty: was it already transferred?)' : ''));
+  }
+  return img;
+}
+
+// The reply buffer must be a standalone copy. If a pipeline function ever returned a view straight into
+// mat.data, its .buffer would be the whole Wasm heap: transferring that would detach OpenCV's memory and
+// kill the runtime, and after release() the bytes are garbage anyway. So copy anything that is not an
+// exact, owned buffer.
+function ownedImage(img) {
+  const d = img.data;
+  const owned = d instanceof Uint8ClampedArray && d.byteOffset === 0 && d.buffer.byteLength === d.byteLength;
+  return owned && img instanceof ImageData ? img
+    : new ImageData(owned ? d : new Uint8ClampedArray(d), img.width, img.height);
+}
+
+function checkCorners(c) {
+  if (!Array.isArray(c) || c.length !== 4 || !c.every((p) => Array.isArray(p) && p.length === 2 &&
+      Number.isFinite(p[0]) && Number.isFinite(p[1]))) {
+    throw new Error('corners must be 4 [x, y] number pairs (TL, TR, BR, BL)');
+  }
+  return c.map((p) => [Number(p[0]), Number(p[1])]);
+}
+
+function runDetect(msg) {
+  const cv = self.cv;
+  const img = checkImage(msg.imageData, 'imageData');
+  const timings = {};
+  const s = scope();
+  let r;
+  try {
+    const t = performance.now();
+    r = self.BoardCV.detect(cv, s, img);
+    timings.detect = ms(t);
+    // Copy plain numbers out while the Mats still exist (a pipeline might hand back typed-array views).
+    r = { corners: checkCorners(r && r.corners && Array.from(r.corners, (p) => Array.from(p))),
+      method: String(r.method || 'unknown'), confidence: Number(r.confidence) || 0 };
+  } finally {
+    s.release();
+  }
+  postMessage({ type: 'result', id: msg.id, op: 'detect', corners: r.corners, method: r.method,
+    confidence: r.confidence, timings, matsAlive });
+}
+
+function runProcess(msg) {
+  const cv = self.cv;
+  const img = checkImage(msg.imageData, 'imageData');
+  const corners = checkCorners(msg.corners);
+  const mode = msg.mode === 'bw' ? 'bw' : 'color';
+  const timings = {};
+  // One scope per stage: warp's Mats are freed before clean allocates, so peak heap = the bigger stage,
+  // not the sum. Both are released in finally even if a stage throws.
+  const sw = scope();
+  const sc = scope();
+  let out;
+  try {
+    let t = performance.now();
+    const flat = checkImage(self.BoardCV.warp(cv, sw, img, corners), 'warp() result');
+    const flatCopy = ownedImage(flat); // must be a copy before sw.release() frees any Mat it might view
+    sw.release();
+    timings.warp = ms(t);
+    t = performance.now();
+    const clean = checkImage(self.BoardCV.clean(cv, sc, flatCopy, { mode }), 'clean() result');
+    out = ownedImage(clean);
+    sc.release();
+    timings.clean = ms(t);
+  } finally {
+    sw.release();
+    sc.release();
+  }
+  postMessage({ type: 'result', id: msg.id, op: 'process', imageData: out, timings, matsAlive },
+    [out.data.buffer]);
+}
+
+const JOBS = { detect: runDetect, process: runProcess };
+
 self.onmessage = (ev) => {
   const msg = ev.data || {};
   if (msg.type === 'ping') {
     postMessage({ type: 'pong', id: msg.id, matsAlive, ready });
     return;
   }
-  if (!ready) {
-    fail('job', 'OpenCV is not ready yet', msg.id);
+  const job = JOBS[msg.type];
+  if (!ready || !job) {
+    jobError(msg, !ready ? 'OpenCV is not ready yet' : 'Unknown request type: ' + String(msg.type));
     return;
   }
-  // M2: switch (msg.type) { case 'detect': ...; case 'warp': ...; case 'clean': ... }
-  // Every job: try { ... } catch (e) { error reply } finally { s.release(); } and ALWAYS reply.
-  fail('job', 'Unknown request type: ' + String(msg.type), msg.id);
+  try {
+    job(msg); // replies itself on success; its own finally has already released every Mat
+  } catch (e) {
+    jobError(msg, e);
+  }
 };
+
+function jobError(msg, e) {
+  // OpenCV C++ exceptions arrive as a bare number (a pointer); turn it into text when possible.
+  let message;
+  if (typeof e === 'number' && self.cv && typeof self.cv.exceptionFromPtr === 'function') {
+    try { message = 'OpenCV: ' + self.cv.exceptionFromPtr(e).msg; } catch (_) { message = 'OpenCV exception ' + e; }
+  } else {
+    message = e && e.message ? e.message : String(e);
+  }
+  postMessage({ type: 'error', stage: 'job', id: msg.id, op: msg.type, message, matsAlive });
+}
