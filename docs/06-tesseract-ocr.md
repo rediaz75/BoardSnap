@@ -23,7 +23,7 @@ Sources: [README](https://github.com/naptha/tesseract.js), [docs/api.md](https:/
 - `await worker.recognize(image, options, output)`. `image`: File/Blob, `<img>`, `<canvas>`, ImageData-style input, URL; formats bmp, jpg, png, pbm, webp (image-format.md).
 - `options.rectangle = {top,left,width,height}` limits the region; `rotateAuto` lets Tesseract correct rotation.
 - Since v6 only `text` is returned by default. Ask for more with the third argument: `{ text:true, blocks:true, hocr:true, tsv:true, pdf:true }`.
-- `blocks` comes from Tesseract's JSON output (blocks → paragraphs → lines → words, each with `bbox {x0,y0,x1,y1}` and `confidence`). **Open:** confirm the exact nesting on the first real run and record it in the ocr skill.
+- `blocks` comes from Tesseract's JSON output (blocks → paragraphs → lines → words, each with `bbox {x0,y0,x1,y1}` and `confidence`). **Measured (2026-12-11, Tesseract.js 7.0.0, `knowledge/ocr-expert/examples/ocr-selfhosted.html`):** nesting confirmed as `blocks[].paragraphs[].lines[].words[]` with `{text, confidence, bbox{x0,y0,x1,y1}}`.
 - `confidence` is the mean text confidence (0–100).
 - `pdf` output uses Tesseract's own PDF renderer (image + invisible text), options `pdfTitle`, `pdfTextOnly`. **Project rule:** we still build the PDF with jsPDF (doc 07) so the page holds the *cleaned* image and our corrected text.
 - `worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK, preserve_interword_spaces:'1', user_defined_dpi:'300' })`. PSM values: `AUTO '3'`, `SINGLE_COLUMN '4'`, `SINGLE_BLOCK '6'`, `SPARSE_TEXT '11'`.

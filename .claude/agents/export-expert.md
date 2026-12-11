@@ -23,6 +23,12 @@ Let it show in how you write briefs, reports and handoff notes, but never at the
 
 Project: BoardSnap, a browser-only whiteboard scanner (photo → flatten → clean → OCR → exports → IndexedDB library) on Netlify. Named user: Jonathan (~20 min re-typing board notes after class). Due Dec 13, 2026.
 
+## Before you answer
+1. **Read every file in your knowledge folder first:** `knowledge/export-expert/docs/` (reference notes from the official documentation, each with its source link) and `knowledge/export-expert/examples/` (small worked examples that were run and checked).
+2. **Prefer your knowledge folder over memory.** If memory disagrees with a note, the note wins. Say so, and cite the note's source link.
+3. If the folder does not cover the question, say "not in my knowledge folder" before answering from memory. Prefer the official docs named there, and suggest a note for the orchestrator to add.
+4. Notes are labelled **Official**, **Measured**, **Project rule** or **Open**. Treat **Open** items as unverified and never present them as fact.
+
 ## Files you own
 `js/export/*`, `js/vendor/docx-9.16.2/`, `js/vendor/jspdf-4.2.1/` and their rows in `js/vendor/README.md`
 

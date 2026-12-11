@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><title>Self-hosted Tesseract.js 7 demo</title>
+<!-- Worked example (SYNTHETIC image): Tesseract.js 7 loaded only from our own server (no CDN), one worker, PSM 6,
+     words + boxes from `blocks`, and a selectable text layer built from the boxes.
+     Run: node knowledge/_tools/run-page.mjs knowledge/ocr-expert/examples/ocr-selfhosted.html 180000 -->
+<style>#wrap{position:relative;display:inline-block}#layer span{position:absolute;color:transparent;white-space:pre;line-height:1}</style>
+<div id="wrap"><canvas id="c" width="900" height="260"></canvas><div id="layer"></div></div>
+<script src="../../.cache/tesseract-7.0.0/dist/tesseract.min.js"></script>
+<script>
+const V = '../../.cache/';
+const LINES = ['Homework 5 due Friday', 'Read chapter 7 on contours'];
+(async () => {
+  const c = document.getElementById('c'), g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#123'; g.font = 'bold 52px Arial, sans-serif';
+  LINES.forEach((l, i) => g.fillText(l, 40, 100 + i * 90));
+  const external = []; new PerformanceObserver(l => l.getEntries().forEach(e => { if (!e.name.startsWith(location.origin)) external.push(e.name); })).observe({ type: 'resource', buffered: true });
+  const t0 = performance.now(); const progress = new Set();
+  const worker = await Tesseract.createWorker('eng', 1, {
+    workerPath: V + 'tesseract-7.0.0/dist/worker.min.js',
+    corePath: V + 'tesseract-core-7.0.0',                 // a FOLDER with all core builds
+    langPath: V + 'tesseract-eng-1.0.0/4.0.0_best_int',  // folder holding eng.traineddata.gz, no trailing slash
+    cacheMethod: 'none',                                   // demo only: BoardSnap keeps the default IndexedDB cache
+    logger: m => progress.add(m.status) });
+  const tCreate = performance.now() - t0;
+  await worker.setParameters({ tessedit_pageseg_mode: '6', preserve_interword_spaces: '1' });
+  const t1 = performance.now();
+  const { data } = await worker.recognize(c, {}, { text: true, blocks: true });
+  const tOcr = performance.now() - t1;
+  const words = [];
+  for (const b of data.blocks || []) for (const p of b.paragraphs) for (const ln of p.lines) for (const w of ln.words) words.push({ text: w.text, conf: Math.round(w.confidence), bbox: w.bbox });
+  const layer = document.getElementById('layer');           // display scale = 1 here; BoardSnap scales by shownWidth / c.width
+  for (const w of words) { const s = document.createElement('span'); s.textContent = w.text + ' ';
+    Object.assign(s.style, { left: w.bbox.x0 + 'px', top: w.bbox.y0 + 'px', fontSize: (w.bbox.y1 - w.bbox.y0) + 'px' }); layer.appendChild(s); }
+  const sel = getSelection(); sel.selectAllChildren(layer); const selected = sel.toString().replace(/\s+/g, ' ').trim();
+  await worker.terminate();
+  const want = LINES.join(' '), got = data.text.replace(/\s+/g, ' ').trim();
+  window.__result = { ok: got === want && external.length === 0 && selected === want, text: got, meanConfidence: data.confidence,
+    nesting: 'blocks[].paragraphs[].lines[].words[] {text, confidence, bbox{x0,y0,x1,y1}}', firstWords: words.slice(0, 3),
+    selectableLayerText: selected, ms: { createWorker: Math.round(tCreate), recognize: Math.round(tOcr) }, progressStatuses: [...progress], externalRequests: external };
+})().catch(e => { window.__result = { ok: false, error: String(e) }; });
+</script>

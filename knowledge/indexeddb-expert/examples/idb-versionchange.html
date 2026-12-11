@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>IndexedDB upgrade handshake demo</title>
+<!-- Worked example: an "old tab" connection at v1 and a "new tab" opening v2. With onversionchange → close() the upgrade
+     proceeds; without it, onblocked fires and the upgrade waits. Also shows VersionError when asking for a LOWER version.
+     Run: node knowledge/_tools/run-page.mjs knowledge/indexeddb-expert/examples/idb-versionchange.html -->
+<script>
+const DB = 'boardsnap-knowledge-upgrade';
+const open = (v, onUpgrade) => new Promise((res, rej) => { const r = indexedDB.open(DB, v); const ev = [];
+  r.onupgradeneeded = e => { ev.push(`upgradeneeded ${e.oldVersion}->${e.newVersion}`); onUpgrade && onUpgrade(r.result, e.oldVersion); };
+  r.onblocked = () => ev.push('blocked'); r.onsuccess = () => res({ db: r.result, ev }); r.onerror = () => rej(r.error); });
+const del = () => new Promise(r => { const d = indexedDB.deleteDatabase(DB); d.onsuccess = d.onerror = d.onblocked = r; });
+(async () => {
+  await del();
+  // Case A: polite old connection
+  const oldA = await open(1, db => db.createObjectStore('sessions', { keyPath: 'id', autoIncrement: true }));
+  oldA.db.onversionchange = () => { oldA.db.close(); console.log('old tab: versionchange -> closed'); };
+  const v2 = await open(2, (db, oldV) => { if (oldV < 2) db.createObjectStore('settings', { keyPath: 'key' }); });
+  const caseA = { events: v2.ev, stores: [...v2.db.objectStoreNames] }; v2.db.close();
+  // Case B: rude old connection (no onversionchange) -> blocked until it closes
+  await del();
+  const oldB = await open(1, db => db.createObjectStore('sessions', { keyPath: 'id' }));
+  const pending = open(2);
+  await new Promise(r => setTimeout(r, 300));
+  oldB.db.close();                         // the user closes the old tab
+  const v2b = await pending; const caseB = { events: v2b.ev }; v2b.db.close();
+  // Case C: VersionError
+  let caseC; try { (await open(1)).db.close(); caseC = 'opened'; } catch (e) { caseC = e.name; }
+  await del();
+  window.__result = { ok: !caseA.events.includes('blocked') && caseB.events.includes('blocked') && caseC === 'VersionError', caseA, caseB, caseC };
+})().catch(e => { window.__result = { ok: false, error: String(e) }; });
+</script>

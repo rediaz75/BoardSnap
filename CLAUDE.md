@@ -15,6 +15,8 @@ Live: https://boardsnap.netlify.app · Repo: https://github.com/rediaz75/BoardSn
 ## The team
 14 project subagents in `.claude/agents/`, 32 project skills in `.claude/skills/<skill-name>/SKILL.md`. Each agent's `skills:` field preloads its skills (roster §3). Every skill has one owner; every file has one owner (roster §4). Names, models and personalities: `docs/agent-brains.md`.
 
+**Knowledge.** Every agent has `knowledge/<agent>/docs/` (notes from the official documentation, each with its source link) and `knowledge/<agent>/examples/` (small worked examples that were run). Each agent file's **Before you answer** section says: read every file in that folder first and prefer it over memory. Index and how to re-run the examples: `knowledge/README.md`.
+
 | Agent (name, model) | Role | Owns |
 |---|---|---|
 | `orchestrator` (Morgan, opus) | Runs the team: plans, briefs, routes handoffs, reviews, logs, pushes | `docs/orchestrator-log.md`, `docs/handoff-log.md` |

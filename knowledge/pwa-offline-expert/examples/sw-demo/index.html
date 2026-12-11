@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>SW demo</title><link rel="stylesheet" href="app.css">
+<!-- Worked example: versioned caches, small pre-cache, network-first app code, cache-first vendor, old caches deleted.
+     Run: node knowledge/pwa-offline-expert/examples/run-sw-demo.mjs -->
+<h1 id="h">BoardSnap offline demo</h1>
+<script>
+window.__ready = navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready)
+  .then(() => navigator.serviceWorker.controller ? 'controlled' : new Promise(r => navigator.serviceWorker.addEventListener('controllerchange', () => r('controlled'))));
+</script>

@@ -20,3 +20,11 @@ Honest record of who did what. "Main session" = Claude Code working directly, no
 - Gave all 14 agents a first name, a personality (in each agent file) and a `model:` (4 opus, 8 sonnet, 2 haiku); table in `docs/agent-brains.md`; names added to `CLAUDE.md`. **Main session itself**, no subagents (the agents are not yet loaded as subagent types in this session).
 - Owner decision: `qa-tester` keeps write access only for `tests/`.
 - Models follow scope §9 except opencv-expert and wasm-expert (sonnet → opus, owner's rule for this step); new agents get sonnet.
+
+## 2026-12-11 · Step 5: knowledge folders
+- Created `knowledge/<agent>/docs/` and `knowledge/<agent>/examples/` for all 14 agents (42 reference notes, 39 example files), plus `knowledge/README.md` and shared helpers in `knowledge/_tools/`. Added a **"Before you answer"** section to every agent file (read the whole knowledge folder first, prefer it over memory) and a Knowledge paragraph to `CLAUDE.md`. **Main session itself**, no subagents.
+- Sources: only pages actually read in this session (docs.opencv.org, webassembly.org, MDN, Chrome DevTools, Tesseract.js/docx/jsPDF docs and source, Apple HIG, Netlify, Playwright, Claude Code docs). Pages read through the Firecrawl scraper; libraries downloaded from GitHub releases and npm by `knowledge/_tools/fetch-deps.sh`.
+- Checks run: 23 runnable examples (Node + headless Chromium) all exit 0; `meta-agent/examples/audit-team.mjs` PASS (14 agents, 32 skills). Results table in `knowledge/README.md`.
+- Problems found and fixed along the way: `await cv` hung the whole test process (now demonstrated safely in a worker thread with a timeout); searchable-PDF text came out scrambled with per-word text (fixed: one text run per line); dark-mode button `#4a9bff` failed axe contrast (2.83:1 → `#0a5bd3`, 6.09:1); `requestfailed` misses 404s (QA checks `response.status()`); several OpenCV notes first cited pages not yet read; those pages were then read and the notes corrected.
+- Not done: `netlify-deploy/examples/check-live.sh` was not run (the session's proxy blocks boardsnap.netlify.app). Open: how Netlify combines several matching header rules.
+- Resolved an Open item in `docs/06`: the Tesseract.js word nesting is now measured.

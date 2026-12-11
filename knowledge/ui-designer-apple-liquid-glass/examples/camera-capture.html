@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><title>Camera capture example</title>
+<!-- Worked example: getUserMedia with facingMode 'environment' as an IDEAL (not exact) constraint, grab one frame to a
+     canvas, stop the tracks right away, and map every documented error to plain words + the file-picker fallback.
+     Run (Chromium fake camera): node knowledge/_tools/run-page.mjs knowledge/ui-designer-apple-liquid-glass/examples/camera-capture.html -->
+<input type="file" accept="image/*" capture="environment" aria-label="Take or choose a photo">
+<video id="v" playsinline muted hidden></video><canvas id="c"></canvas>
+<script>
+const MESSAGES = {
+  NotAllowedError: 'Camera blocked. Allow it in the address bar, or choose a photo instead.',
+  NotFoundError: 'No camera found. Choose a photo instead.',
+  NotReadableError: 'The camera is busy in another app. Close it, or choose a photo.',
+  OverconstrainedError: 'This camera can\'t do that setting. Trying the default camera…',
+  AbortError: 'The camera stopped unexpectedly. Try again, or choose a photo.',
+  SecurityError: 'Camera needs a secure (https) page.',
+};
+async function captureFrame() {
+  if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error('insecure'), { name: 'SecurityError' });
+  const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+  const v = document.getElementById('v'); v.srcObject = stream; await v.play();
+  const c = document.getElementById('c'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
+  const settings = stream.getVideoTracks()[0].getSettings();
+  stream.getTracks().forEach(t => t.stop());                     // camera light off immediately
+  return { width: c.width, height: c.height, trackState: stream.getVideoTracks()[0].readyState, facingMode: settings.facingMode ?? 'not reported' };
+}
+(async () => {
+  let frame, error;
+  try { frame = await captureFrame(); } catch (e) { error = { name: e.name, userMessage: MESSAGES[e.name] || 'Camera unavailable. Choose a photo instead.' }; }
+  let exactFails = null;   // `exact` is mandatory: on a device without a back camera it fails (laptops)
+  try { const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { exact: 'environment' } } }); s.getTracks().forEach(t => t.stop()); exactFails = false; }
+  catch (e) { exactFails = e.name; }
+  window.__result = { ok: !!frame && frame.width > 0 && frame.trackState === 'ended', frame, error, exactEnvironmentOnThisDevice: exactFails };
+})();
+</script>

@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><title>IndexedDB CRUD demo</title>
+<!-- Worked example: BoardSnap schema v1; Blobs built BEFORE the transaction; newest-first list via the createdAt index;
+     storage estimate; clean up. Run: node knowledge/_tools/run-page.mjs knowledge/indexeddb-expert/examples/idb-crud.html -->
+<script>
+const DB = 'boardsnap-knowledge-demo';
+function openDB() { return new Promise((resolve, reject) => {
+  const req = indexedDB.open(DB, 1);
+  req.onupgradeneeded = e => { const db = req.result;
+    if (e.oldVersion < 1) { db.createObjectStore('sessions', { keyPath: 'id', autoIncrement: true }).createIndex('createdAt', 'createdAt');
+      db.createObjectStore('settings', { keyPath: 'key' }); } };
+  req.onblocked = () => console.log('blocked: close other tabs');
+  req.onerror = () => reject(req.error);
+  req.onsuccess = () => { const db = req.result; db.onversionchange = () => db.close(); resolve(db); }; }); }
+const done = tx => new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = tx.onabort = () => rej(tx.error); });
+async function addSession(db, rec) { const tx = db.transaction('sessions', 'readwrite'); const r = tx.objectStore('sessions').add(rec); await done(tx); return r.result; }
+function listNewest(db) { return new Promise(res => { const out = [];
+  db.transaction('sessions').objectStore('sessions').index('createdAt').openCursor(null, 'prev').onsuccess = e => {
+    const c = e.target.result; if (c) { out.push({ id: c.value.id, title: c.value.title }); c.continue(); } else res(out); }; }); }
+(async () => {
+  await new Promise(r => { const d = indexedDB.deleteDatabase(DB); d.onsuccess = d.onerror = r; });
+  const db = await openDB();
+  const ids = [];
+  for (let i = 1; i <= 3; i++) {
+    const c = new OffscreenCanvas(200, 100); c.getContext('2d').fillRect(0, 0, 50 * i, 50);
+    const cleanedBlob = await c.convertToBlob({ type: 'image/png' });   // async work BEFORE the transaction
+    ids.push(await addSession(db, { createdAt: Date.now() + i, title: `Scan ${i}`, cleanedBlob, corners: [[0,0],[199,0],[199,99],[0,99]] }));
+  }
+  const list = await listNewest(db);
+  const got = await new Promise(r => { db.transaction('sessions').objectStore('sessions').get(ids[1]).onsuccess = e => r(e.target.result); });
+  const blobBack = got.cleanedBlob instanceof Blob ? { type: got.cleanedBlob.type, size: got.cleanedBlob.size } : null;
+  // The inactive-transaction trap: awaiting other work inside a transaction.
+  let trap = 'none';
+  try { const tx = db.transaction('sessions', 'readwrite'); const st = tx.objectStore('sessions');
+    await new Promise(r => setTimeout(r, 10)); st.put({ id: 99, createdAt: 0, title: 'late' }); }
+  catch (e) { trap = e.name; }
+  const est = await navigator.storage.estimate();
+  { const tx = db.transaction('sessions', 'readwrite'); tx.objectStore('sessions').delete(ids[0]); await done(tx); }
+  const after = await listNewest(db);
+  db.close(); await new Promise(r => { indexedDB.deleteDatabase(DB).onsuccess = r; });
+  window.__result = { ok: list[0].title === 'Scan 3' && blobBack?.type === 'image/png' && trap === 'TransactionInactiveError' && after.length === 2,
+    ids, newestFirst: list.map(l => l.title), blobBack, awaitInsideTransaction: trap,
+    storage: { usageBytes: est.usage, quotaMB: Math.round(est.quota / 2 ** 20) }, afterDelete: after.map(l => l.title) };
+})().catch(e => { window.__result = { ok: false, error: String(e) }; });
+</script>

@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><title>cv worker demo</title>
+<!-- Worked example: opencv.js 4.13.0 loaded ONLY in a Web Worker; {type:'ready'} handshake; transferred ImageData;
+     one request in flight with coalescing; matsAlive reported. Run: node knowledge/_tools/run-page.mjs knowledge/wasm-expert/examples/cv-worker-demo/ -->
+<button id="go" disabled>Process</button> <span id="status">Loading OpenCV…</span>
+<script>
+const w = new Worker('worker.js');
+let busy = false, pending = null, nextId = 1; const log = [];
+function send(req) { if (busy) { pending = req; return; } busy = true; const imageData = req.imageData;
+  w.postMessage({ type: 'gray', id: req.id, imageData }, [imageData.data.buffer]);
+  log.push({ sent: req.id, bufferAfterTransfer: imageData.data.byteLength }); }
+function makeImage() { const c = new OffscreenCanvas(640, 480), g = c.getContext('2d');
+  g.fillStyle = '#eee'; g.fillRect(0, 0, 640, 480); g.fillStyle = '#c00'; g.font = '48px sans-serif'; g.fillText('BoardSnap', 150, 250);
+  return g.getImageData(0, 0, 640, 480); }
+w.onerror = e => { window.__result = { ok: false, error: e.message }; };
+w.onmessage = ({ data }) => {
+  if (data.type === 'ready') { document.getElementById('go').disabled = false; document.getElementById('status').textContent = `Ready in ${data.ms.toFixed(0)} ms`;
+    for (let i = 0; i < 5; i++) send({ id: nextId++, imageData: makeImage() });   // 5 rapid "slider" requests
+    return; }
+  if (data.type === 'result') log.push({ got: data.id, timings: data.timings, matsAlive: data.matsAlive, pixels: data.imageData.data.length });
+  if (data.type === 'error') log.push({ error: data.message });
+  busy = false; if (pending) { const p = pending; pending = null; send(p); return; }
+  const got = log.filter(l => 'got' in l);
+  window.__result = { ok: got.length === 2 && got.every(g => g.matsAlive === 0) && got[1].got === 5, log,
+    note: 'requests 2-4 were coalesced away; only 1 (in flight) and 5 (latest) ran' };
+};
+</script>
