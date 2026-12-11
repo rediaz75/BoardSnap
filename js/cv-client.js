@@ -54,7 +54,11 @@ export function createCvClient({
 
   function fatal(stage, message, detail) {
     if (state === 'error' || state === 'terminated') return; // report once per worker
-    clearTimeout(watchdog);
+    // Kill the failed worker now (review finding 6): a half-started Wasm runtime can hold tens of MB
+    // until Retry. Done BEFORE the callbacks so an onStatus/onError handler that calls retry()
+    // synchronously gets a fresh worker that we don't then terminate. ping() now rejects 'no worker'.
+    generation++;   // late events from the dead worker are ignored
+    stopWorker();
     setState('error', message);
     onError({ stage, message, detail });
   }
@@ -77,8 +81,7 @@ export function createCvClient({
       if (gen !== generation) return;
       const secs = Math.max(1, Math.round(timeoutMs / 1000));
       fatal('timeout', `The image engine did not start within ${secs} second${secs === 1 ? '' : 's'}. Check your connection and try again.`,
-        `no {type:'ready'} after ${timeoutMs} ms; worker terminated`);
-      stopWorker();
+        `no {type:'ready'} after ${timeoutMs} ms; worker terminated`); // fatal() terminates it
     }, timeoutMs);
 
     worker.onmessage = ({ data }) => {
