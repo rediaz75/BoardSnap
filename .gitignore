@@ -1,0 +1,3 @@
+docs/course/*.pdf
+node_modules/
+.DS_Store
