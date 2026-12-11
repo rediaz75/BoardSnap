@@ -62,8 +62,10 @@ OpenCV.js loads in the worker. The engine state controls which buttons work. Tim
 - **Visible:** `engine-status` shows a small spinner (static if reduced motion) plus text. Elapsed time counts up once per second.
 - **engine-status text:** "Loading OpenCV… 3 s" (seconds elapsed; update each second).
 - **First visit, size known:** "Loading OpenCV… first visit only ({size} MB)". Sable: fill `{size}` from the real file size of `js/vendor/opencv.js`; do not hard-code a guess.
+- **Changed in M1 build: size note.** The chip stays short ("Loading OpenCV… {n} s"). A separate line `engine-note` under it says "About 3.5 MB to download (10.9 MB unpacked), first visit only." and is hidden once ready. Accepted. "First visit only" relies on the browser's HTTP cache (no service worker until M5), so it is a hint, not a promise: Sable and QA should confirm the cache headers keep it true (**Open**).
 - **aria-live (`status`):** "Loading the image engine. This can take a few seconds the first time." Say it **once**, not every second (a per-second live update would flood a screen reader). Only the visual counter updates each second.
-- **Enabled:** Nothing that needs OpenCV. In M1 the input buttons (Upload, Take photo, Use webcam, samples) **stay enabled**, because M1 only shows the image and does not need OpenCV. (Reason: don't block Jonathan for a feature M1 doesn't use.)
+- **Changed in M1 build (orchestrator decision, CLAUDE.md "controls disabled until ready"):** the input buttons (Take photo, Upload photo, Use webcam, both samples) are **disabled until OpenCV is ready**. My earlier draft kept them enabled in M1; that is replaced. The reason line `why-disabled` under the buttons says "Available when OpenCV is ready." and the button group references it with `aria-describedby`. Disabled buttons must still look disabled (dashed border, muted text) in every state, including the one styled as primary.
+- **Enabled:** nothing yet. Drop and paste are ignored until ready.
 - **Disabled [M2+]:** "Find board", "Flatten", "Clean up", "Read text", "Export". Each disabled button has `aria-disabled="true"` plus visible helper text under the button row: "Waiting for OpenCV to load…". HIG: say why a command can't run.
 - Use `aria-disabled` + `disabled` attribute together only if focus loss is acceptable; preferred is the real `disabled` attribute and the visible reason line (`id="why-disabled"`, referenced with `aria-describedby` on the button group).
 
@@ -73,19 +75,19 @@ OpenCV.js loads in the worker. The engine state controls which buttons work. Tim
 - **timings row:** "OpenCV load {n} ms" (real measured value).
 - **aria-live:** "Image engine ready."
 - **Enabled:** all inputs. [M2+] processing buttons enable once an image is present.
-- The "Waiting for OpenCV…" helper line is removed.
+- The reason line is hidden and `engine-note` is hidden.
 
 ### 3.3 Load failed [M1]
 - **Trigger (either):**
   - No `ready` within **60 s** of starting the worker (timeout), or
   - worker `onerror` / `onmessageerror` / `{type:'error'}` before ready (e.g. importScripts failed).
-- **Visible:** `error-box` (inline under the header, above the main area), icon + text + button.
+- **Visible:** `error-box` (inline under the header, above the main area), icon + text + button. **Changed in M1 build: two error regions.** `error-box` is only for engine (OpenCV) errors. Photo and camera errors use a second box, `input-error` (`role="alert"`, icon + text + buttons), directly above the input buttons (section 4.4). Accepted: each error appears next to what it describes (HIG Feedback: integrate status feedback near the items it describes).
 - **Copy, timeout:** "OpenCV didn't finish loading. Your connection may be slow. [Retry]"
 - **Copy, worker error:** "OpenCV couldn't start. [Retry]" and a small secondary line: "Details: {worker error message}" (plain text, selectable; helps the developer, harmless to the user).
-- **Button:** **Retry** (min 44 px). It terminates the old worker, creates a new one, resets elapsed time to 0, returns to state 3.1. Do not steal focus; `role="alert"` announces the error. Focus stays where the user was; Retry is the next Tab stop after the engine chip.
+- **Button:** **Retry** (min 44 px). It terminates the old worker, creates a new one, resets elapsed time to 0, returns to state 3.1. Do not steal focus on failure; `role="alert"` announces the error. **Changed in M1 build:** when Retry is pressed, Retry disappears, so focus moves to the engine chip (`tabindex="-1"`). Accepted. The `status` line must also stop saying "Loading the image engine…" when the load fails (see review R-W finding 4).
 - **engine-status text:** "OpenCV not loaded" with a warning icon (icon + text, not colour only).
 - **aria-live / alert:** "OpenCV didn't finish loading. Your connection may be slow. Retry button available." (matches the visible copy).
-- **Enabled:** all inputs still work in M1 (showing an image needs no OpenCV). **Disabled [M2+]:** every processing button, with the reason line "OpenCV isn't loaded. Press Retry."
+- **Changed in M1 build:** inputs stay **disabled** while OpenCV is not loaded; the reason line reads "OpenCV isn't loaded. Press Retry." Retry is enabled. [M2+] the same reason applies to every processing button.
 - **If it keeps failing** (second failure in a row), add under the error: "Still stuck? Reload the page. If it continues, close other BoardSnap tabs." (from `docs/05-troubleshooting-devtools.md` user help order: reload, close other tabs, Reset app data [M5]).
 
 ### 3.4 Working [M2]
@@ -120,13 +122,12 @@ OpenCV.js loads in the worker. The engine state controls which buttons work. Tim
 | 3 | **Use webcam** | `btn-webcam` | starts getUserMedia (4.3) |
 | 4 | **Try a sample** | `btn-sample-a`, `btn-sample-b` | two buttons, below |
 
-- **Samples:** two thumbnails-with-labels, each a button (min 44 px, thumb 64 px wide plus text):
-  - "Sample 1: classroom board (synthetic sample)"
-  - "Sample 2: tilted board (synthetic sample)"
-  Wording keeps "synthetic sample" visible so no one mistakes them for real photos. Each thumbnail `<img alt="Synthetic sample 1: a generated whiteboard image with handwriting-style text">` (Sable: adjust the alt to the actual image). Sample names are placeholders; rename to match the real files in `testset/`, keep "synthetic sample".
+- **Samples:** two thumbnails-with-labels, each a button (min 44 px, thumb 64 px wide plus text).
+  **Changed in M1 build:** labels are "Try synthetic sample A" with subtitle "Sorting notes, seen from the left", and "Try synthetic sample B" with subtitle "Project plan, seen from the right", plus a line "Samples are computer-drawn, not real photos." Accepted: "synthetic" stays visible so no one mistakes them for real photos.
+  **Changed in M1 build: thumbnails have `alt=""`** (decorative; the button text already names them, so a screen reader does not hear the sample twice). Accepted. The full description of the sample is the canvas `aria-label` once the sample is shown. Thumbnails are the 1600 px JPGs scaled to 64 px (about the same download as the sample itself; fine for M1, make real thumbnails if the page feels heavy).
 - **Drag and drop / paste:** also accepted (drop zone is the whole main area; Ctrl/Cmd+V pastes an image). Text hint under the buttons only on laptop widths: "You can also drop a photo here or paste one." Never the only way in (buttons exist).
 - **aria-live (on load):** none extra; page title and h1 are enough. Do not announce on page load.
-- **Disabled:** none in M1 (see 3.1).
+- **Disabled:** all input buttons until OpenCV is ready (see 3.1, changed in M1 build).
 
 ### 4.2 Image view [M1]: success
 - **Trigger:** a file decodes (`createImageBitmap(file, {imageOrientation:'from-image'})`), or a sample loads, or the webcam Capture is pressed.
@@ -162,6 +163,7 @@ Each message says what happened and what to do next. The error box has a fallbac
 | Not an image | file type not `image/*`, or decode fails on an otherwise valid image | "That file isn't a photo BoardSnap can open. Choose a JPG or PNG photo." | **Choose a photo** (opens picker) | same sentence |
 | Decode failed / HEIC | `createImageBitmap` rejects (incl. HEIC the browser cannot decode) | "This photo format isn't supported here. Try JPG, or set your camera to Most Compatible." | **Choose another photo**, **Try a sample** | same sentence |
 | Too large / out of memory | decode throws, tab memory | "That photo is too big for this device to open. Try a smaller photo." | **Choose another photo** | same |
+| (Where these show) | all rows above except engine errors | **Changed in M1 build:** shown in `input-error`, above the input buttons. Engine errors use `error-box` (3.3). | | |
 | Camera denied | `NotAllowedError` (blocked or insecure context) | "Camera blocked. Allow it in the address bar or site settings, or choose a photo instead." | **Choose a photo**, **Try again** | same |
 | Webcam unavailable | `NotFoundError` (no camera) | "No camera found on this device. Choose a photo instead." | **Choose a photo** | same |
 | Camera in use | `NotReadableError` | "The camera is busy in another app. Close that app, then try again." | **Try again**, **Choose a photo** | same |
@@ -211,7 +213,7 @@ Error box rules: clears when the user starts a new action; never covers the inpu
 - **Copy:** badge in the header "Offline: everything still works on this device." (short form in the badge: "Offline"; the long sentence goes in `status` once and in the badge's `title`/hidden text).
 - **aria-live:** "You're offline. Everything still works on this device." On return: "Back online."
 - **First visit offline (nothing cached yet):** "BoardSnap needs a connection the first time it opens. Connect once, then it works offline."
-- **M1 note:** the Service Worker lands in M5. In M1 do not show an "Offline: everything works" claim; if the browser is offline in M1, show "You're offline. BoardSnap works offline after it has loaded once on this device." only if the page itself loaded.
+- **M1 note:** the Service Worker lands in M5. In M1 do not show an "Offline: everything works" claim. **Changed in M1 build:** the M1 offline note is dropped entirely (so M1 does not claim offline support); `offline-badge` exists but stays hidden until M5. Accepted.
 
 ---
 
@@ -252,7 +254,7 @@ Source: HIG Accessibility (https://developer.apple.com/design/human-interface-gu
 1. Skip link "Skip to content" (first Tab stop, visible on focus).
 2. Wordmark link
 3. "How it works" link
-4. Engine status / Retry (only when present)
+4. Retry (only when the engine failed; the chip itself is not a Tab stop). While OpenCV loads the input buttons are disabled and skipped by Tab (changed in M1 build)
 5. Take photo → Upload photo → Use webcam → Try a sample 1 → Try a sample 2
 6. After a photo loads: image-view heading (programmatic focus), "Choose another"
 7. Footer: Resources link
@@ -318,7 +320,8 @@ Plain language, no jargon without a one-line explanation. **No numbers until M6*
   2. **Design:** Apple Human Interface Guidelines (Feedback, Accessibility, Materials).
   3. **Learn more:** MDN pages: getUserMedia, Web Workers, IndexedDB, Service Worker.
   4. **Project:** GitHub repo link; live site link.
-- Every external link text says where it goes (not "click here"), opens in the same tab (or `target=_blank rel="noopener noreferrer"` with the text "(opens in a new tab)").
+- Every external link text says where it goes (not "click here"). **Changed in M1 build:** links open in a new tab (`target="_blank" rel="noopener noreferrer"`) and the text says "(opens in a new tab)". Accepted. Link rows must still give a 44 px tall hit area (see review R-W finding 5).
+- **Changed in M1 build:** Resources has a "Camera and photo input" group (getUserMedia, `capture` attribute) in addition to the groups above. Accepted.
 - **Note on privacy:** these are plain links that the user chooses to click; no resource is loaded automatically. State at the top: "These links open other websites. BoardSnap itself doesn't load anything from them."
 - Do not copy any Apple logos or SF Symbols; text links only.
 
@@ -328,9 +331,9 @@ Plain language, no jargon without a one-line explanation. **No numbers until M6*
 
 | State | Trigger | engine-status / status text | aria-live | Enabled | Disabled |
 |---|---|---|---|---|---|
-| Loading OpenCV [M1] | page load, no `ready` | "Loading OpenCV… {n} s" (or "…first visit only ({size} MB)") | "Loading the image engine. This can take a few seconds the first time." (once) | all inputs | [M2+] processing buttons, reason "Waiting for OpenCV to load…" |
+| Loading OpenCV [M1] | page load, no `ready` | "Loading OpenCV… {n} s" + note "About 3.5 MB to download (10.9 MB unpacked), first visit only." | "Loading the image engine. This can take a few seconds the first time." (once) | none | all input buttons, reason "Available when OpenCV is ready." (changed in M1 build) |
 | Ready [M1] | `{type:'ready'}` | "OpenCV ready" + timings "OpenCV load {n} ms" | "Image engine ready." | all inputs | [M2+] processing buttons until an image exists |
-| Load failed [M1] | 60 s timeout or worker error | "OpenCV didn't finish loading. Your connection may be slow." / "OpenCV couldn't start." + **Retry** | same text (`role="alert"`) | inputs, Retry | [M2+] processing, reason "OpenCV isn't loaded. Press Retry." |
+| Load failed [M1] | 60 s timeout or worker error | "OpenCV didn't finish loading. Your connection may be slow." / "OpenCV couldn't start." + **Retry** | same text (`role="alert"`) | Retry | all input buttons, reason "OpenCV isn't loaded. Press Retry." (changed in M1 build) |
 | Image loaded [M1] | decode ok | "Photo loaded: {w} × {h} px." + size line "{w} × {h} px" | same | Choose another | none |
 | Opening photo [M1] | decode in progress | "Opening your photo…" | "Opening your photo." | none needed | input buttons briefly |
 | Webcam asking [M1] | getUserMedia pending | "Waiting for camera permission…" | same | none | Use webcam |
@@ -342,7 +345,7 @@ Plain language, no jargon without a one-line explanation. **No numbers until M6*
 | Export done [M2+] | file saved | "Saved boardsnap-YYYY-MM-DD-HHMM.{ext}" (toast ≥ 6 s + status) | same | all | none |
 | History / save / delete / reset / blocked / offline [M5] | section 5 | section 5 | section 5 | section 5 | section 5 |
 
-**M1 ids Sable must create:** `site-header`, `engine-status`, `error-box`, `status` (role status), `btn-camera` + `file-camera` (capture), `btn-upload` + `file-input`, `btn-webcam`, `btn-capture`, `btn-stop`, `btn-sample-a`, `btn-sample-b`, `image-size`, `image-source`, `btn-choose-another`, `timings`, `fps`, `mats-alive`, `offline-badge` (hidden until M5), `site-footer`, a Retry button inside `error-box`.
+**M1 ids (as built):** also `engine-note`, `why-disabled`, `input-error` (+ `input-error-text`, `input-error-actions`), `view-input`, `view-webcam`, `webcam-video`, `view-image`, `image-heading`, `error-text`, `error-detail`, `error-hint`, `btn-retry`. Original list: `site-header`, `engine-status`, `error-box`, `status` (role status), `btn-camera` + `file-camera` (capture), `btn-upload` + `file-input`, `btn-webcam`, `btn-capture`, `btn-stop`, `btn-sample-a`, `btn-sample-b`, `image-size`, `image-source`, `btn-choose-another`, `timings`, `fps`, `mats-alive`, `offline-badge` (hidden until M5), `site-footer`, a Retry button inside `error-box`.
 
 ---
 
