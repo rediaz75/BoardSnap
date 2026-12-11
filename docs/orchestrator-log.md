@@ -28,3 +28,9 @@ Honest record of who did what. "Main session" = Claude Code working directly, no
 - Problems found and fixed along the way: `await cv` hung the whole test process (now demonstrated safely in a worker thread with a timeout); searchable-PDF text came out scrambled with per-word text (fixed: one text run per line); dark-mode button `#4a9bff` failed axe contrast (2.83:1 → `#0a5bd3`, 6.09:1); `requestfailed` misses 404s (QA checks `response.status()`); several OpenCV notes first cited pages not yet read; those pages were then read and the notes corrected.
 - Not done: `netlify-deploy/examples/check-live.sh` was not run (the session's proxy blocks boardsnap.netlify.app). Open: how Netlify combines several matching header rules.
 - Resolved an Open item in `docs/06`: the Tesseract.js word nesting is now measured.
+
+## 2026-12-11 · M1 planning (orchestrator Morgan, run as a subagent)
+- Wrote `docs/build-plan.md`: the owner's request mapped onto scope §11 M1–M9, owners, inputs, parallel batches, and paste-ready M1 briefs (Wren, wasm-expert, netlify-deploy, eval-analyst, Sable, three peer reviews, qa-tester).
+- **M1 not built.** This orchestrator session had no `Agent` tool (tools available: Read, Write, Edit, Bash, Glob, Grep), so no specialist could be spawned. The brief said not to write specialists' files directly, so none were written. Ran as separate subagents: **none** (besides the orchestrator itself). Done by the orchestrator itself: the plan and this entry only.
+- Parallel batches planned (not run): [Wren, wasm-expert, netlify-deploy, eval-analyst] then [Sable] then [review: Wren, wasm-expert, netlify-deploy] then [fixes] then [qa-tester].
+- QA: not run (no `tests/smoke.mjs` exists yet). Push: not done (no milestone completed).
