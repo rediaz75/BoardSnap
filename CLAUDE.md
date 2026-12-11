@@ -13,24 +13,24 @@ Live: https://boardsnap.netlify.app · Repo: https://github.com/rediaz75/BoardSn
 - Course PDFs stay local (`docs/course/*.pdf` is git-ignored) until the owner agrees to publish them.
 
 ## The team
-14 project subagents in `.claude/agents/`, 32 project skills in `.claude/skills/<skill-name>/SKILL.md`. Each agent's `skills:` field preloads its skills (roster §3). Every skill has one owner; every file has one owner (roster §4).
+14 project subagents in `.claude/agents/`, 32 project skills in `.claude/skills/<skill-name>/SKILL.md`. Each agent's `skills:` field preloads its skills (roster §3). Every skill has one owner; every file has one owner (roster §4). Names, models and personalities: `docs/agent-brains.md`.
 
-| Agent | Role | Owns |
+| Agent (name, model) | Role | Owns |
 |---|---|---|
-| `orchestrator` | Runs the team: plans, briefs, routes handoffs, reviews, logs, pushes | `docs/orchestrator-log.md`, `docs/handoff-log.md` |
-| `meta-agent` | Builds and audits agents, skills, knowledge folders | `.claude/agents/`, `.claude/skills/`, `docs/agent-brains.md` |
-| `opencv-expert` | Detection, warp, clean-up, filters, vectorizing | `js/cv/*` |
-| `wasm-expert` | opencv.js loading in the worker, protocol, memory, timings | `js/cv-worker.js`, `js/cv-client.js`, `js/vendor/opencv-4.13.0/` |
-| `indexeddb-expert` | Schema, sessions, history, Reset, quota | `js/db.js` |
-| `ocr-expert` | Tesseract.js, preprocessing, text layer | `js/ocr/*`, `js/vendor/tesseract-7.0.0/` |
-| `export-expert` | PNG/JPG/WebP/SVG/TXT/MD/DOCX/PDF | `js/export/*`, `js/vendor/docx-*`, `js/vendor/jspdf-*` |
-| `pwa-offline-expert` | Service Worker, caches, manifest, offline | `sw.js`, `manifest.webmanifest`, `icons/` |
-| `ui-designer-apple-liquid-glass` (Sable) | Apple-style visual design, builds the UI layer | `index.html`, `how-it-works.html`, `css/style.css`, `js/app.js` |
-| `ux-designer-apple-hig` (Wren) | HIG flows, states, copy, accessibility; reviews Sable | `docs/ux-spec.md`, help text |
-| `eval-analyst` | Test set, metrics, `results.json`, failure cases | `testset/`, `eval/`, `samples/` |
-| `qa-tester` | Skeptic; read-only outside `tests/`; smoke test + rubric | `tests/` |
-| `netlify-deploy` | `netlify.toml`, headers, live check | `netlify.toml` |
-| `pitch-and-paper-writer` | 2-page paper, 10-slide pitch | `deliverables/` |
+| `orchestrator` (Morgan, opus) | Runs the team: plans, briefs, routes handoffs, reviews, logs, pushes | `docs/orchestrator-log.md`, `docs/handoff-log.md` |
+| `meta-agent` (Quinn, sonnet) | Builds and audits agents, skills, knowledge folders | `.claude/agents/`, `.claude/skills/`, `docs/agent-brains.md` |
+| `opencv-expert` (Iris, opus) | Detection, warp, clean-up, filters, vectorizing | `js/cv/*` |
+| `wasm-expert` (Rex, opus) | opencv.js loading in the worker, protocol, memory, timings | `js/cv-worker.js`, `js/cv-client.js`, `js/vendor/opencv-4.13.0/` |
+| `indexeddb-expert` (Hazel, sonnet) | Schema, sessions, history, Reset, quota | `js/db.js` |
+| `ocr-expert` (Lexi, sonnet) | Tesseract.js, preprocessing, text layer | `js/ocr/*`, `js/vendor/tesseract-7.0.0/` |
+| `export-expert` (Felix, sonnet) | PNG/JPG/WebP/SVG/TXT/MD/DOCX/PDF | `js/export/*`, `js/vendor/docx-*`, `js/vendor/jspdf-*` |
+| `pwa-offline-expert` (Otto, sonnet) | Service Worker, caches, manifest, offline | `sw.js`, `manifest.webmanifest`, `icons/` |
+| `ui-designer-apple-liquid-glass` (Sable, sonnet) | Apple-style visual design, builds the UI layer | `index.html`, `how-it-works.html`, `css/style.css`, `js/app.js` |
+| `ux-designer-apple-hig` (Wren, sonnet) | HIG flows, states, copy, accessibility; reviews Sable | `docs/ux-spec.md`, help text |
+| `eval-analyst` (Vera, sonnet) | Test set, metrics, `results.json`, failure cases | `testset/`, `eval/`, `samples/` |
+| `qa-tester` (Tom, haiku) | Skeptic; read-only outside `tests/`; smoke test + rubric | `tests/` |
+| `netlify-deploy` (Dex, haiku) | `netlify.toml`, headers, live check | `netlify.toml` |
+| `pitch-and-paper-writer` (Nora, opus) | 2-page paper, 10-slide pitch | `deliverables/` |
 
 ## How the team works
 - **Work goes through the orchestrator.** Start each milestone with `@orchestrator` (or run the whole session as it: `claude --agent orchestrator`). It plans from scope §11, briefs the owners, reviews, has `qa-tester` verify, logs and pushes.

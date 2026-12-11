@@ -14,8 +14,8 @@ Sources: https://code.claude.com/docs/en/sub-agents · https://code.claude.com/d
 - Required: `name` (lowercase, hyphens) and `description` (when the orchestrator should delegate to it).
 - `tools`: comma list. Omit = inherits all. Only the orchestrator lists `Agent` (it spawns the others). `qa-tester` is read-only: `Read, Bash, Glob, Grep`.
 - `skills`: the exact list from roster §3. The **full** text of each listed skill is preloaded into the agent at start, so keep skills short.
-- `model` and the personality are set in the agent-brains step (`docs/agent-brains.md`); until then the agent inherits the session model.
-- Body sections, in this order: Role (one line from roster §1) · Files you own (roster §4) · Rules · How you work (handoff-protocol) · Read first (docs/…).
+- `model`: `opus` / `sonnet` / `haiku` as in `docs/agent-brains.md`. The body starts with the agent's first name and a Personality section; keep the file, the table in `docs/agent-brains.md` and `CLAUDE.md` in step.
+- Body sections, in this order: Name + role (roster §1) · Personality · Files you own (roster §4) · Rules · How you work (handoff-protocol) · Read first (docs/…).
 
 ## Skill: `.claude/skills/<skill-name>/SKILL.md`
 - Front-matter: `name` (= folder), `description` (key use first), `when_to_use`. Combined text is cut at 1,536 characters. No angle brackets in them.

@@ -7,7 +7,7 @@
 - Also in the app: **Tesseract.js** OCR (Wasm, its own worker), the **export libraries** (docx, jsPDF, plus native canvas/Blob), and a **Service Worker + Cache API** for offline use.
 
 This roster is based on [`PROJECT-SCOPE.md`](../PROJECT-SCOPE.md) §9 (agent team) and the research in this folder.
-Personalities and models are set in the next step (`docs/agent-brains.md`), so they are not repeated here.
+Names, personalities and models are in [`agent-brains.md`](agent-brains.md) (step 4), so they are not repeated here.
 
 ## Who is on the team, and why only these roles
 

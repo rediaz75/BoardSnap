@@ -15,3 +15,8 @@ Honest record of who did what. "Main session" = Claude Code working directly, no
 - Read the official Claude Code docs on subagents and skills; built 14 agents in `.claude/agents/`, 32 skills in `.claude/skills/`, wired by `skills:` exactly as roster §3; wrote `CLAUDE.md`. **Main session itself**, no subagents: this is the meta-agent's job, but the meta-agent is one of the files being created.
 - Check run: a script confirmed every `skills:` entry exists, all 32 skills are used, and each skill's owner matches roster §2.
 - Not done yet: personalities and models (next step, `docs/agent-brains.md`), `knowledge/<agent>/` folders, milestone M1.
+
+## 2026-12-11 · Step 4: agent brains
+- Gave all 14 agents a first name, a personality (in each agent file) and a `model:` (4 opus, 8 sonnet, 2 haiku); table in `docs/agent-brains.md`; names added to `CLAUDE.md`. **Main session itself**, no subagents (the agents are not yet loaded as subagent types in this session).
+- Owner decision: `qa-tester` keeps write access only for `tests/`.
+- Models follow scope §9 except opencv-expert and wasm-expert (sonnet → opus, owner's rule for this step); new agents get sonnet.
