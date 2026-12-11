@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>How BoardSnap works</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header id="site-header" class="site-header glass">
+    <a class="wordmark" href="index.html" aria-label="BoardSnap, home">BoardSnap</a>
+    <nav class="nav" aria-label="Site"><a class="nav-link" href="how-it-works.html" aria-current="page">How it works</a></nav>
+  </header>
+
+  <div class="wrap">
+    <main id="main" class="main prose" tabindex="-1">
+      <a class="back-link" href="index.html">Back to BoardSnap</a>
+      <h1>How BoardSnap works</h1>
+      <p>You photograph a whiteboard. BoardSnap straightens it, cleans it up and reads the words, all on your phone or laptop.</p>
+      <p class="note">This page describes the plan for the whole app. Right now you can open a photo and see it; the steps below arrive one update at a time.</p>
+
+      <h2>The steps</h2>
+      <ol>
+        <li>Take or choose a photo.</li>
+        <li>Find the board.</li>
+        <li>Straighten it.</li>
+        <li>Clean it up.</li>
+        <li>Read the text.</li>
+        <li>Save or export.</li>
+      </ol>
+
+      <h2>OpenCV.js</h2>
+      <p>OpenCV is a well-known toolkit for working with images. BoardSnap uses a version that runs in the browser to find the board's edges, straighten the picture and remove shadows and glare. The browser downloads it once: about 3.5 MB compressed (10.9 MB unpacked).</p>
+
+      <h2>WebAssembly</h2>
+      <p>WebAssembly lets a browser run heavy code, like OpenCV, at close to normal app speed.</p>
+
+      <h2>Web Worker</h2>
+      <p>The heavy work runs in the background (a Web Worker), so the page keeps responding while it thinks. The small "UI fps" counter on the main page shows it stays smooth.</p>
+
+      <h2>IndexedDB</h2>
+      <p>Saved scans will be kept in your browser's own database (IndexedDB). They will survive a refresh. They are not a backup: export the ones you need. This is coming in a later update.</p>
+
+      <h2>Works offline</h2>
+      <p>The plan is that after the first visit the app is stored on your device so it can open without internet. This is coming in a later update and does not work yet.</p>
+
+      <h2>Privacy</h2>
+      <p>Your photos never leave this device. There is no account, no upload and no outside service that sees them. All the code is stored with the app, not loaded from other websites.</p>
+
+      <h2>Results</h2>
+      <p>Results arrive when the test set has run.</p>
+
+      <p><a class="back-link" href="index.html">Back to BoardSnap</a><br><a class="back-link" href="resources.html">Resources</a></p>
+    </main>
+  </div>
+
+  <footer id="site-footer" class="site-footer">
+    <p class="privacy">Your photos never leave this device. Nothing is uploaded.</p>
+    <nav class="footer-nav" aria-label="Footer">
+      <a class="nav-link" href="how-it-works.html">How it works</a>
+      <a class="nav-link" href="resources.html">Resources</a>
+    </nav>
+  </footer>
+</body>
+</html>
