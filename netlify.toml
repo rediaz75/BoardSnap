@@ -71,6 +71,22 @@
   [headers.values]
     Cache-Control = "no-cache"
 
+# App modules in subfolders (pipeline M2, OCR M3, exports M3+): revalidate like the other app code.
+[[headers]]
+  for = "/js/cv/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/js/ocr/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/js/export/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+
 [[headers]]
   for = "/js/db.js"
   [headers.values]
