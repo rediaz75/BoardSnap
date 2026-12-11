@@ -92,6 +92,17 @@
   [headers.values]
     Cache-Control = "no-cache"
 
+[[headers]]
+  for = "/js/sw-register.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Content-Type = "application/manifest+json"
+
 # Reason: sample photos are fixed file names, not versioned. "immutable" would need a rename on every change, so
 # they revalidate instead (no-cache; ~160 KB each, one 304 round trip per sample load).
 [[headers]]
