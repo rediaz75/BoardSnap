@@ -1,5 +1,5 @@
 // BoardSnap computer-vision pipeline (owner: opencv-expert). Classic script: the worker loads it with
-// importScripts('cv/pipeline.js') after OpenCV.js is ready. Defines self.BoardCV = { detect, warp, clean }.
+// importScripts('cv/pipeline.js') after OpenCV.js is ready. Defines self.BoardCV = { detect, warp, clean, vectorize }.
 //
 // Contract (M2): every function is (cv, scope, ...). Every Mat / MatVector is allocated through
 // scope.track(); nothing here deletes or releases (the worker's `finally` does). `cv` is never awaited
@@ -25,6 +25,21 @@
 //   bw                adaptiveThreshold Gaussian, blockSize = width/40 (odd, 15..61) ~ one letter height,
 //                     C = 15 (ink must be 15 levels below the local mean), AND an Otsu global threshold so
 //                     thick strokes stay solid; then medianBlur 3 for specks; 0.4 % white margin hides frame slivers.
+// M4 sliders (each is a no-op at its default, so defaults give byte-identical output to M2):
+//   whiten 0..100 (50)   white point = 60th percentile + (50 - whiten) * 0.8 grey levels: 100 -> 40 levels lower
+//                        (faint smudges and pale ink go white), 0 -> 40 higher (board left greyish, nothing clipped).
+//   ink 0..100 (50)      color: gamma 2^((ink-50)/50) on the levelled image (100 -> gamma 2: mid-tone ink darker,
+//                        white stays 255; 0 -> gamma 0.5: ink lighter). bw: adaptive C = 15 at 50, 40 at 0
+//                        (only clearly dark ink), 2.5 at 100 (faint ink too; C < 0 would turn board noise black),
+//                        and the Otsu cut moves (ink-50)*1.2 levels (+-60), since Otsu decides thick strokes.
+//   saturation 0..200    color only: HSV S channel x saturation/100 (0 = grey ink, 200 = vivid markers).
+// vectorize: ink = grey < Otsu (on the cleaned image) OR HSV S > 60 (pale colour markers lighter than Otsu).
+//   Palette (<= 8) from strong ink only (255 - min channel >= 100, so anti-aliased edges don't add greys):
+//   4 levels/channel bins, largest first, a bin that is a white-blend of a kept colour (residual < 56) merges
+//   (40 left a 2nd navy on a blue title with a light-to-dark gradient; blue vs black is ~100 apart).
+//   Each ink pixel -> the palette colour it is a blend of (least-squares a), so a red arrow touching a green
+//   box stays red and the grey rim of a black letter stays black. Per colour layer: RETR_CCOMP (outer shapes +
+//   holes for o, a, e), approxPolyDP eps 1.0 px (letters stay legible), regions < minArea 8 px^2 are specks.
 (function (root) {
   'use strict';
 
@@ -34,6 +49,7 @@
 
   const odd = (n) => { n = Math.max(1, Math.round(n)); return n % 2 ? n : n + 1; };
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const num = (v, def, lo, hi) => (Number.isFinite(+v) && v !== null && v !== '' ? Math.min(hi, Math.max(lo, +v)) : def);
 
   // OpenCV.js throws a number (a pointer); turn it into a readable Error.
   function wrap(cv, fn) {
@@ -198,7 +214,10 @@
   // ---------------------------------------------------------------- clean
   function clean(cv, scope, imageData, params) {
     checkImageData(imageData);
-    const mode = params && params.mode === 'bw' ? 'bw' : 'color';
+    params = params || {};
+    const mode = params.mode === 'bw' ? 'bw' : 'color';
+    const whiten = num(params.whiten, 50, 0, 100), ink = num(params.ink, 50, 0, 100);
+    const sat = num(params.saturation, 100, 0, 200);
     const W = imageData.width, H = imageData.height;
 
     const src = scope.track(cv.matFromImageData(imageData));
@@ -229,25 +248,44 @@
     const g = gray.data; // all Mats above are allocated; the view is used right away
     for (let i = 0; i < g.length; i++) hist[g[i]]++;
     const pct = (p) => { const n = p * g.length; let c = 0; for (let v = 0; v < 256; v++) { c += hist[v]; if (c >= n) return v; } return 255; };
-    const lo = pct(0.01), hi = Math.max(lo + 32, pct(0.60));
+    const lo = pct(0.01), hi = Math.max(lo + 16, Math.max(lo + 32, pct(0.60)) + (50 - whiten) * 0.8);
     const alpha = 255 / (hi - lo), beta = -lo * alpha;
 
     const out = scope.track(new cv.Mat());
     if (mode === 'color') {
       const lev = scope.track(new cv.Mat());
       flat.convertTo(lev, -1, alpha, beta); // saturates at 0 / 255
+      if (ink !== 50) { // gamma via a 256-entry lookup table, same curve on R, G, B
+        const gam = Math.pow(2, (ink - 50) / 50);
+        const lut = scope.track(new cv.Mat(1, 256, cv.CV_8UC1));
+        const t = lut.data;
+        for (let v = 0; v < 256; v++) t[v] = Math.round(255 * Math.pow(v / 255, gam));
+        cv.LUT(lev, lut, lev);
+      }
+      if (sat !== 100) {
+        const hsv = scope.track(new cv.Mat());
+        const ch = scope.track(new cv.MatVector());
+        cv.cvtColor(lev, hsv, cv.COLOR_RGB2HSV);
+        cv.split(hsv, ch);
+        const S = scope.track(ch.get(1));
+        S.convertTo(S, -1, sat / 100, 0);
+        ch.set(1, S);
+        cv.merge(ch, hsv);
+        cv.cvtColor(hsv, lev, cv.COLOR_HSV2RGB);
+      }
       cv.cvtColor(lev, out, cv.COLOR_RGB2RGBA);
     } else {
       const lev = scope.track(new cv.Mat());
       const bw = scope.track(new cv.Mat());
       gray.convertTo(lev, -1, alpha, beta);
       const block = Math.min(61, Math.max(15, odd(W / 40)));
-      const C = params && Number.isFinite(params.C) ? params.C : 15;
+      const C = Number.isFinite(params.C) ? params.C : (ink <= 50 ? 15 + (50 - ink) * 0.5 : 15 - (ink - 50) * 0.25);
       const dark = scope.track(new cv.Mat());
       cv.adaptiveThreshold(lev, bw, 255, cv.ADAPTIVE_THRESH_GAUSSIAN_C, cv.THRESH_BINARY, block, C);
       // Adaptive alone hollows strokes wider than ~blockSize/3 (their local mean is dark too), so a pixel
       // is also ink when it is globally dark (Otsu on the already-flattened image): AND of the white sides.
-      cv.threshold(lev, dark, 0, 255, cv.THRESH_BINARY | cv.THRESH_OTSU);
+      const otsu = cv.threshold(lev, dark, 0, 255, cv.THRESH_BINARY | cv.THRESH_OTSU);
+      if (ink !== 50) cv.threshold(lev, dark, Math.min(254, Math.max(1, otsu + (ink - 50) * 1.2)), 255, cv.THRESH_BINARY);
       cv.bitwise_and(bw, dark, bw);
       cv.medianBlur(bw, bw, 3);
       cv.cvtColor(bw, out, cv.COLOR_GRAY2RGBA);
@@ -259,9 +297,110 @@
     return toImageData(out);
   }
 
+  // ---------------------------------------------------------------- vectorize
+  // A pixel c on a white board is a blend c = 255 - a*(255 - p) of marker colour p; residual of that fit.
+  function blendRes(c, p) {
+    const c0 = 255 - c[0], c1 = 255 - c[1], c2 = 255 - c[2], p0 = 255 - p[0], p1 = 255 - p[1], p2 = 255 - p[2];
+    const a = Math.max(0, (c0 * p0 + c1 * p1 + c2 * p2) / (p0 * p0 + p1 * p1 + p2 * p2 || 1));
+    return (c0 - a * p0) ** 2 + (c1 - a * p1) ** 2 + (c2 - a * p2) ** 2;
+  }
+
+  function vectorize(cv, scope, imageData, opts) {
+    checkImageData(imageData);
+    opts = opts || {};
+    const minArea = num(opts.minArea, 8, 0, 1e9), eps = num(opts.epsilon, 1.0, 0, 50);
+    const W = imageData.width, H = imageData.height, N = W * H, px = imageData.data;
+
+    const src = scope.track(cv.matFromImageData(imageData));
+    const rgb = scope.track(new cv.Mat());
+    const gray = scope.track(new cv.Mat());
+    const hsv = scope.track(new cv.Mat());
+    const mask = scope.track(new cv.Mat());
+    const satMask = scope.track(new cv.Mat());
+    const lo = scope.track(new cv.Mat(1, 1, cv.CV_8UC3, new cv.Scalar(0, 61, 0)));
+    const hi = scope.track(new cv.Mat(1, 1, cv.CV_8UC3, new cv.Scalar(180, 255, 255)));
+    const layer = scope.track(new cv.Mat(H, W, cv.CV_8UC1));
+    cv.cvtColor(src, rgb, cv.COLOR_RGBA2RGB);
+    cv.cvtColor(rgb, gray, cv.COLOR_RGB2GRAY);
+    cv.cvtColor(rgb, hsv, cv.COLOR_RGB2HSV);
+    cv.threshold(gray, mask, 0, 255, cv.THRESH_BINARY_INV | cv.THRESH_OTSU); // ink = white
+    cv.inRange(hsv, lo, hi, satMask);
+    cv.bitwise_or(mask, satMask, mask);
+    const ink = new Uint8Array(mask.data); // copy: later allocations may detach the heap view
+
+    // Palette from strong ink only (255 - min channel >= 100: anti-aliased edges are excluded), 4 levels/channel
+    // bins, largest first; a bin that is a white-blend of a kept colour (residual < 56) is the same marker. <= 8.
+    const bins = new Map();
+    for (let i = 0, j = 0; i < N; i++, j += 4) {
+      if (!ink[i] || 255 - Math.min(px[j], px[j + 1], px[j + 2]) < 100) continue;
+      const key = (px[j] >> 6) * 16 + (px[j + 1] >> 6) * 4 + (px[j + 2] >> 6);
+      const b = bins.get(key) || bins.set(key, { w: 0, s: [0, 0, 0] }).get(key);
+      b.w++; b.s[0] += px[j]; b.s[1] += px[j + 1]; b.s[2] += px[j + 2];
+    }
+    const pal = [];
+    for (const b of [...bins.values()].sort((x, y) => y.w - x.w)) {
+      const c = b.s.map((v) => Math.round(v / b.w));
+      if (pal.length < 8 && pal.every((p) => blendRes(c, p) > 56 * 56)) pal.push(c);
+    }
+    if (!pal.length) pal.push([0, 0, 0]);
+
+    // Every ink pixel -> the palette colour it is a blend of, so touching strokes of different colours separate.
+    const lab = new Uint8Array(N).fill(255);
+    const memo = new Map();
+    for (let i = 0, j = 0; i < N; i++, j += 4) {
+      if (!ink[i]) continue;
+      const key = (px[j] << 16) | (px[j + 1] << 8) | px[j + 2];
+      let k = memo.get(key);
+      if (k === undefined) {
+        const c = [px[j], px[j + 1], px[j + 2]];
+        k = 0; for (let q = 1; q < pal.length; q++) if (blendRes(c, pal[q]) < blendRes(c, pal[k])) k = q;
+        memo.set(key, k);
+      }
+      lab[i] = k;
+    }
+
+    const hex = (c) => '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
+    const toD = (c) => {
+      const a = scope.track(new cv.Mat());
+      cv.approxPolyDP(c, a, eps, true);
+      const p = a.data32S; let d = 'M' + p[0] + ' ' + p[1];
+      for (let i = 2; i < p.length; i += 2) d += 'L' + p[i] + ' ' + p[i + 1];
+      return d + 'Z';
+    };
+    const body = []; let used = 0;
+    for (let k = 0; k < pal.length; k++) {
+      const L = layer.data; // fresh view, filled before the next allocation
+      let any = false;
+      for (let i = 0; i < N; i++) { const on = lab[i] === k; L[i] = on ? 255 : 0; any = any || on; }
+      if (!any) continue;
+      const contours = scope.track(new cv.MatVector());
+      const hier = scope.track(new cv.Mat());
+      cv.findContours(layer, contours, hier, cv.RETR_CCOMP, cv.CHAIN_APPROX_SIMPLE); // outer shapes + holes
+      const hd = Array.from(hier.data32S); // [next, prev, firstChild, parent] per contour
+      const n0 = body.length;
+      for (let i = 0; i < contours.size(); i++) {
+        if (hd[4 * i + 3] !== -1) continue; // holes are added to their parent
+        const c = scope.track(contours.get(i));
+        if (cv.contourArea(c) < minArea) continue;
+        let d = toD(c);
+        for (let j = hd[4 * i + 2]; j !== -1; j = hd[4 * j]) {
+          const h = scope.track(contours.get(j));
+          if (cv.contourArea(h) >= minArea) d += toD(h);
+        }
+        body.push('<path fill="' + hex(pal[k]) + '" d="' + d + '"/>');
+      }
+      if (body.length > n0) used++;
+    }
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W +
+      '" height="' + H + '"><rect width="' + W + '" height="' + H + '" fill="#ffffff"/><g fill-rule="evenodd">' +
+      body.join('') + '</g></svg>';
+    return { svg, width: W, height: H, paths: body.length, colors: used };
+  }
+
   root.BoardCV = {
     detect: (cv, scope, img, opts) => wrap(cv, detect)(cv, scope, img, opts),
     warp: (cv, scope, img, corners) => wrap(cv, warp)(cv, scope, img, corners),
     clean: (cv, scope, img, params) => wrap(cv, clean)(cv, scope, img, params),
+    vectorize: (cv, scope, img, opts) => wrap(cv, vectorize)(cv, scope, img, opts),
   };
 })(typeof self !== 'undefined' ? self : globalThis);
