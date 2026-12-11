@@ -1,0 +1,61 @@
+{
+  "synthetic": true,
+  "seed": 2840,
+  "corner_order": "TL,TR,BR,BL",
+  "images": [
+    {
+      "file": "synthetic-board-01.jpg",
+      "width": 1600,
+      "height": 1200,
+      "corners": [
+        [
+          227.8,
+          189.8
+        ],
+        [
+          1365.0,
+          135.4
+        ],
+        [
+          1418.4,
+          978.7
+        ],
+        [
+          172.9,
+          906.6
+        ]
+      ],
+      "text": "Lecture 7 - Sorting | 1. Bubble sort: O(n^2) | 2. Merge sort: O(n log n) | 3. Quick sort: pivot + split | Exam review Monday | 5 2 9 1 | sorted",
+      "description": "Lecture notes + array diagram, viewed from the left (about 15 deg)",
+      "jpeg_quality": 88,
+      "synthetic": true
+    },
+    {
+      "file": "synthetic-board-02.jpg",
+      "width": 1600,
+      "height": 1200,
+      "corners": [
+        [
+          148.0,
+          148.9
+        ],
+        [
+          1471.5,
+          240.1
+        ],
+        [
+          1417.1,
+          1025.4
+        ],
+        [
+          193.0,
+          938.7
+        ]
+      ],
+      "text": "Project plan | Week 1: collect photos | Week 2: build detector | Week 3: test + write up | Photo | Flatten | Text",
+      "description": "Project plan + flow diagram, viewed from the right and slightly above (about 25 deg)",
+      "jpeg_quality": 88,
+      "synthetic": true
+    }
+  ]
+}
