@@ -24,7 +24,10 @@
   # Reason: vendor files live in versioned folders (js/vendor/opencv-4.13.0/, tesseract-7.0.0/, ...). A new version
   # is a new folder, so a new URL, so an old cached copy is never served for it. That makes "immutable" safe.
   # Rule for the project: never overwrite a file inside an existing versioned folder; bump the folder name instead.
-  for = "/js/vendor/*"
+  # "/js/vendor/*/*" (not "/js/vendor/*") so js/vendor/README.md is NOT immutable: the README is edited when a row
+  # is added, and a one-year cache would keep it stale. Matches opencv.js with or without "*" crossing "/". If "*"
+  # does not cross "/", a file two folders deeper needs its own rule ("/js/vendor/*/*/*").
+  for = "/js/vendor/*/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
@@ -70,6 +73,13 @@
 
 [[headers]]
   for = "/js/db.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# Reason: sample photos are fixed file names, not versioned. "immutable" would need a rename on every change, so
+# they revalidate instead (no-cache; ~160 KB each, one 304 round trip per sample load).
+[[headers]]
+  for = "/samples/*"
   [headers.values]
     Cache-Control = "no-cache"
 
