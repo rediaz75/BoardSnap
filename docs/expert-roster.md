@@ -180,4 +180,4 @@ The 12 skills from scope §9 are kept under the same names. ★ marks a new skil
 - **Added `meta-agent`, Sable and Wren** (the owner asked for them). `ui-designer` is replaced by the Sable/Wren pair: Sable builds the visual layer, Wren designs and reviews the experience.
 - **Added `pwa-offline-expert`.** The Service Worker moves from `wasm-expert` to its own owner, because offline, caching and update are a separate concern, and wasm-expert already owns loading, messaging, memory and timings.
 - **20 new skills** fill the gaps in scope §9: OpenCV loading, detection, clean-up, vectorizing, input, timing, IndexedDB versioning, quota, reset, vendoring, DevTools troubleshooting, design, accessibility, smoke testing and deliverables.
-- **Still to research before the knowledge step:** official docs for Tesseract.js, `docx`, jsPDF, Service Worker / Cache API, `getUserMedia`, and Apple's HIG / Liquid Glass. These become `docs/06`–`docs/09`.
+- **Researched after the roster:** official docs for Tesseract.js, `docx`, jsPDF, Service Worker / Cache API, `getUserMedia` and Apple HIG / Liquid Glass, now `docs/06`–`docs/09`.

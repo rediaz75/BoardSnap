@@ -16,6 +16,10 @@ Nothing here is app code yet; that comes later, built by the orchestrator throug
 | 3 | [03-indexeddb.md](03-indexeddb.md) | Storing scans (image Blobs), settings and history: versions, transactions, storage limits | indexeddb-expert |
 | 4 | [04-netlify-deploy.md](04-netlify-deploy.md) | Serving opencv.js and WebAssembly on Netlify as a static site: file size, MIME types, caching headers | netlify-deploy |
 | 5 | [05-troubleshooting-devtools.md](05-troubleshooting-devtools.md) | Why a browser app like this hangs, and how a user fixes it in Chrome DevTools | everyone, user help text |
+| 6 | [06-tesseract-ocr.md](06-tesseract-ocr.md) | Tesseract.js 7: self-hosting, recognize outputs (text, word boxes), quality limits | ocr-expert |
+| 7 | [07-export-libraries.md](07-export-libraries.md) | docx 9.16 (Word), jsPDF 4.2 (searchable PDF) and native PNG/JPG/WebP/SVG/TXT/MD downloads | export-expert |
+| 8 | [08-service-worker-and-camera.md](08-service-worker-and-camera.md) | Service Worker lifecycle, Cache API versioning, `getUserMedia` and `<input capture>` | pwa-offline-expert, Sable |
+| 9 | [09-apple-design.md](09-apple-design.md) | Apple Liquid Glass materials, HIG feedback and accessibility, turned into web rules | Sable, Wren |
 | – | [expert-roster.md](expert-roster.md) | Step 2: the 14 agents, their one-line jobs, and the 32 skills showing who shares each | orchestrator, meta-agent |
 
 ## How each claim is marked
@@ -62,6 +66,17 @@ The pages were fetched through the Firecrawl scraper. Direct fetches from this c
 - Custom headers: https://docs.netlify.com/manage/routing/headers/
 - Caching overview: https://docs.netlify.com/build/caching/caching-overview/
 
+**Added for docs 06–09 (second research pass, Dec 11, 2026).** GitHub and npm pages were fetched directly (those hosts are allowed); MDN and Apple pages through Firecrawl.
+- Tesseract.js: https://github.com/naptha/tesseract.js (README, docs/api.md, docs/local-installation.md, docs/faq.md, docs/performance.md, docs/image-format.md, src/worker-script/index.js); npm registry for the version
+- docx: https://github.com/dolanmiu/docx (README) and https://docx.js.org (document, paragraph, text, images, packers); npm registry
+- jsPDF: https://github.com/parallax/jsPDF (README, src/jspdf.js, src/modules/addimage.js); npm registry
+- MDN Using Service Workers: https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers
+- MDN Cache: https://developer.mozilla.org/en-US/docs/Web/API/Cache
+- MDN getUserMedia: https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia
+- Apple Adopting Liquid Glass: https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass
+- Apple HIG Materials, Feedback, Accessibility: https://developer.apple.com/design/human-interface-guidelines/materials · …/feedback · …/accessibility
+- Claude Code docs for step 3: https://code.claude.com/docs/en/sub-agents and https://code.claude.com/docs/en/skills
+
 **Course material** (kept local, not published): the rubric PDF and the masterclass "The Browser Is the Computer". Their key points are summarised in `00-use-case-boardsnap.md`.
 
 ## What the research did not settle
@@ -69,4 +84,4 @@ The pages were fetched through the Firecrawl scraper. Direct fetches from this c
 These items are collected from the "Open" sections of each file:
 1. ~~Which opencv.js build to self-host.~~ **Decided (owner, Dec 11, 2026): the official OpenCV 4.13.0 `opencv.js`.** Still to check once it is vendored: its size, whether the Wasm is embedded or a separate file, and that every function in 01 exists.
 2. Whether Netlify serves `.wasm` as `application/wasm` without extra configuration. No Netlify page we read says so, so we set the header ourselves and check it on the live site (see 04).
-3. Tesseract.js (OCR), the export libraries (docx, jsPDF) and the Service Worker/Cache API are scope features, but they were not part of the first research prompt. They now have owners and skills in [expert-roster.md](expert-roster.md); their official docs (plus `getUserMedia` and Apple's HIG / Liquid Glass for the designers) must be read, as `docs/06`–`09`, before those agents get their knowledge files.
+3. ~~Official docs for Tesseract.js, docx, jsPDF, Service Worker/Cache, getUserMedia and Apple HIG.~~ **Done in 06–09.** Their own "Open" items remain: Tesseract word-box nesting and download size; PDF text alignment in viewers; iOS download behaviour; offline/update flow test; HEIC input on iPhone.
