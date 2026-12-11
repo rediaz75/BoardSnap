@@ -63,3 +63,22 @@ Decision asked: publish = "." exposes docs/, tests/, knowledge/, .claude/ → or
 
 ## Orchestrator (main session) · M1 close
 Final QA (qa-tester's regression extension) was stopped by the owner's request to save time; the main session ran `node tests/smoke.mjs` itself: 39 PASS, 0 FAIL, 1 SKIP (wasm-mime: no .wasm requested).
+
+## 2026-12-11 · M2
+## HANDOFF wasm-expert (Rex) -> orchestrator, M2
+Done: js/cv-worker.js loads cv/pipeline.js after ready, runs detect/process jobs (scope per stage, finally release, one reply each, timings, matsAlive, transfer, heap-view copy, readable OpenCV errors); js/cv-client.js request(), busy, jobTimeoutMs 30 s (guess).
+Checked (stub pipeline, headless Chromium): transfer byteLength 0; 5 fast requests → #1 and #5 ran, #2–4 Superseded; throwing jobs → JobError, matsAlive 0; retry mid-job → Terminated; watchdog; real pipeline 800×600 synthetic: detect 36.4 / warp 18.5 / clean 29 ms; smoke 39/0/1.
+Usage for Sable: engine.request('detect',{imageData}) / engine.request('process',{imageData,corners,mode}); imageData buffer is transferred (pass a copy); ignore 'Superseded'; show e.message for 'JobError'.
+
+## HANDOFF opencv-expert (Iris) -> orchestrator, M2
+Done: js/cv/pipeline.js (BoardCV.detect/warp/clean per contract; contours on 800 px copy + close, inner-quad pick, HoughLinesP fallback, 5% inset last resort; warp long side ≤ 2000; clean = background division + auto-levels, color/bw (adaptiveThreshold+Otsu+median)).
+Checked (SYNTHETIC, Node, 1600×1200): corner error contour 0.23% / 0.19% of diagonal (forced Hough 1.80%); detect 39.6/17.2 ms, warp 40.5/30.2, clean color 73.1/53.1, bw 116.3/90.5; matsAlive 0 incl. throws; glare std 11.3→0.5, shadow mean 187→254; looked at outputs.
+Risks: tuned on 2 synthetic images only; Hough only forced; no cornerSubPix in this build.
+
+## HANDOFF Sable -> orchestrator, M2
+Done: index.html, css/style.css, js/app.js: auto-detect on load, 4 draggable + keyboard handles (44 px), quad outline, detect note per method, rAF-throttled re-process, Original/Scanned toggle, Color/B&W, PNG/JPG download (toBlob, type checked), timings + matsAlive from every reply.
+Checked: samples A/B: handles, result; detect 42/17 ms, warp 25–54, clean 36–79, round trip 71–152 (SYNTHETIC); keyboard + mouse drag re-process; PNG 89 50 4E 47 / JPG FF D8 FF; matsAlive 0; console clean; smoke 39/0/1.
+Deviation (orchestrator ACCEPTED, no separate Wren review to save time): handles stay draggable while a request is in flight (needed for live re-processing). Not built: cancel, magnifier loupe.
+
+## HANDOFF qa-tester (Tom) -> orchestrator, M2 combined review
+Added 10 M2 smoke checks (49 PASS / 0 FAIL / 1 SKIP). pipeline.js: every Mat tracked. Finding 1 (MEDIUM): full work-canvas getImageData on every drag frame → fixed by the main session (read once per photo, send a typed-array copy).

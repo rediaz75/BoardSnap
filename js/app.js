@@ -262,6 +262,7 @@ el.btnAnother.addEventListener('click', () => {
   el.canvas.width = 1; el.canvas.height = 1; // release the preview pixels
   el.result.width = 1; el.result.height = 1;
   scan.work = null;
+  scan.workPixels = null;
   clearInputError();
   showView('input');
   setStatus('');
@@ -486,6 +487,8 @@ async function beginScan(pw, ph) {
   const wctx = scan.work.getContext('2d', { willReadFrequently: true });
   wctx.imageSmoothingQuality = 'high';
   wctx.drawImage(bmp, 0, 0, ww, wh);
+  // Read the work pixels ONCE per photo (canvas readback is slow); each process call sends a plain copy.
+  scan.workPixels = wctx.getImageData(0, 0, ww, wh);
   scan.ratio = ww / pw;
   el.quad.setAttribute('viewBox', `0 0 ${pw} ${ph}`);
 
@@ -533,8 +536,9 @@ function queueProcess(announce) {
 async function runProcess() {
   const session = scan.session;
   if (!scan.corners || !scan.work) return;
-  const w = scan.work;
-  const imageData = w.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w.width, w.height);
+  const src = scan.workPixels;
+  // The buffer is transferred to the worker, so send a copy and keep the original for the next drag.
+  const imageData = new ImageData(new Uint8ClampedArray(src.data), src.width, src.height);
   const corners = scan.corners.map(([x, y]) => [x * scan.ratio, y * scan.ratio]);
   const r = await call('process', { imageData, corners, mode: scan.mode }, session, 'Flattening…');
   if (!r) return;

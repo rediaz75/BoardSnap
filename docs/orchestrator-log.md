@@ -45,3 +45,12 @@ Honest record of who did what. "Main session" = Claude Code working directly, no
 - **Done by the main session itself:** dispatching and routing, README.md, these logs, commits. The final qa-tester run was **stopped at the owner's request** (time/credits). Its added regression checks were kept, and the main session ran the smoke test: **39 PASS, 0 FAIL, 1 SKIP**. `audit-team.mjs`: PASS.
 - **Not done:** live Netlify check and `BASE_URL=https://boardsnap.netlify.app/ node tests/smoke.mjs` (host blocked from this container); real phone test; Safari/Firefox CSP behaviour.
 - **Process change from M2 (owner):** fewer subagents per milestone, one combined review, main session runs the smoke test.
+
+## 2026-12-11 · M2 Detect + flatten + clean-up + image export: done (local)
+- Lean process (owner request): 4 subagent runs. Main session set the interface contract up front so batch 1 ran in parallel.
+- Batch 1 (parallel): opencv-expert `js/cv/pipeline.js` (contours + Hough fallback, warp, background-division clean-up, color/B&W) · wasm-expert worker detect/process jobs, transfer, coalescing, matsAlive + timings.
+- Batch 2: Sable UI (corner handles mouse/touch/keyboard, Original/Scanned, Color/B&W, PNG/JPG download, timings). Started as soon as wasm-expert's API was in, while opencv-expert finished.
+- Combined review: qa-tester (10 new smoke checks + Mat/freeze review). One medium finding (full-canvas readback per drag frame) **fixed by the main session itself** in js/app.js.
+- Accepted deviation: handles stay draggable during processing (no separate Wren review, to save runs).
+- Result: `node tests/smoke.mjs` 49 PASS, 0 FAIL, 1 SKIP. SYNTHETIC sample A corner error worst 0.32 % of diagonal; detect 43 · warp 36 · clean 47 · round trip 103 ms (headless Chromium, this container). matsAlive 0.
+- Not done: live Netlify check, real phone, real photos (tuned on 2 synthetic images; M6 test set needed).

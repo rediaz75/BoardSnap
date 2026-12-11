@@ -531,6 +531,174 @@ async function resourcesTargetsCheck(browser) {
 }
 
 // ---- static checks: no network needed ----
+// ---- M2: find the board, flatten, clean (sample A only; labels are SYNTHETIC, samples/synthetic-labels.json) ----
+const M2_LABELS = JSON.parse(fs.readFileSync(path.join(ROOT, 'samples', 'synthetic-labels.json'), 'utf8'));
+const M2_W = M2_LABELS.images[0].width, M2_H = M2_LABELS.images[0].height;   // 1600 × 1200
+const M2_DIAG = Math.hypot(M2_W, M2_H);
+// Canvas pixel fingerprint + luma range (sampled), read back from #result or #preview.
+const canvasSig = (page, id) => page.evaluate(cid => {
+  const c = document.getElementById(cid); if (!c || !c.width || !c.height) return null;
+  const cp = document.createElement('canvas'); cp.width = c.width; cp.height = c.height;
+  const cx = cp.getContext('2d', { willReadFrequently: true }); cx.drawImage(c, 0, 0);
+  const d = cx.getImageData(0, 0, cp.width, cp.height).data;
+  let h = 0, mn = 255, mx = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    h = Math.imul(h ^ d[i] ^ (d[i + 1] << 8) ^ (d[i + 2] << 16), 16777619);
+    if ((i & 63) === 0) { const L = (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000; if (L < mn) mn = L; if (L > mx) mx = L; }
+  }
+  return { hash: h >>> 0, range: Math.round(mx - mn), w: c.width, h: c.height };
+}, id);
+const m2State = page => page.evaluate(() => {
+  const shown = id => { const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== 'none'; };
+  return {
+    o: document.getElementById('btn-view-original').getAttribute('aria-pressed'),
+    s: document.getElementById('btn-view-scanned').getAttribute('aria-pressed'),
+    preview: shown('preview'), result: shown('result'),
+    bw: document.getElementById('btn-mode-bw').getAttribute('aria-pressed'),
+    busy: document.getElementById('status').dataset.busy === 'true',
+  };
+});
+const idleNow = page => page.waitForFunction(() => !document.getElementById('status').dataset.busy, null, { timeout: 30000 }).then(() => true, () => false);
+// Wait until the #result canvas fingerprint differs from `before` (a new process reply was drawn).
+const resultChangedFrom = (page, before) => page.waitForFunction(b => {
+  const c = document.getElementById('result'); if (!c || !c.width) return false;
+  const cp = document.createElement('canvas'); cp.width = c.width; cp.height = c.height;
+  const cx = cp.getContext('2d', { willReadFrequently: true }); cx.drawImage(c, 0, 0);
+  const d = cx.getImageData(0, 0, cp.width, cp.height).data;
+  let h = 0; for (let i = 0; i < d.length; i += 4) h = Math.imul(h ^ d[i] ^ (d[i + 1] << 8) ^ (d[i + 2] << 16), 16777619);
+  return (h >>> 0) !== b;
+}, before, { timeout: 30000 }).then(() => true, () => false);
+
+async function m2Checks(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, acceptDownloads: true });
+  await ctx.addInitScript(INIT); attachContext(ctx);
+  const page = await ctx.newPage(); attachPage(page, 'app /');
+  try {
+    await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+    if (!(await waitReady(page))) { check('m2-ready', 'M2: engine ready before sample A', false, `#engine-status="${((await txt(page, '#engine-status')) || '').trim()}"`); return; }
+
+    await step('m2-detect', 'M2: sample A → 4 handles appear and #detect-note names a method', async () => {
+      await page.click('#btn-sample-a');
+      const noted = await page.waitForFunction(() => { const n = document.getElementById('detect-note'); return !n.hidden && n.textContent.trim().length > 0; }, null, { timeout: 60000 }).then(() => true, () => false);
+      const info = await page.evaluate(() => {
+        const o = document.getElementById('overlay');
+        const hs = [...document.querySelectorAll('.handle')].map(h => ({ i: Number(h.dataset.i), vis: getComputedStyle(o).display !== 'none' && getComputedStyle(h).display !== 'none' }));
+        return { overlayShown: getComputedStyle(o).display !== 'none', visible: hs.filter(h => h.vis).length, total: hs.length,
+          note: (document.getElementById('detect-note').textContent || '').trim(), overlayRatio: o.getBoundingClientRect().width / o.getBoundingClientRect().height };
+      });
+      const method = /straight edges|outline|Couldn't find/.test(info.note) ? info.note : null;
+      check('m2-detect', 'M2: sample A → 4 handles appear and #detect-note shows a method (detect ran)',
+        noted && info.overlayShown && info.visible === 4 && info.total === 4 && !!method,
+        `handles visible ${info.visible}/${info.total}; #detect-note="${info.note}"; overlay aspect ${info.overlayRatio.toFixed(3)} (labels ${(M2_W / M2_H).toFixed(3)})`);
+    });
+
+    await step('m2-corners', 'M2: detected corners within 3 % of the diagonal of SYNTHETIC labels (sample A)', async () => {
+      // Method: centre of each .handle's bounding box, mapped into the overlay box and scaled to the 1600 × 1200 image.
+      const pts = await page.evaluate(([W, H]) => {
+        const o = document.getElementById('overlay').getBoundingClientRect();
+        return [...document.querySelectorAll('.handle')].sort((a, b) => a.dataset.i - b.dataset.i).map(h => {
+          const r = h.getBoundingClientRect();
+          return [(r.left + r.width / 2 - o.left) / o.width * W, (r.top + r.height / 2 - o.top) / o.height * H];
+        });
+      }, [M2_W, M2_H]);
+      const want = M2_LABELS.images[0].corners;
+      const errs = pts.map((p, i) => Math.hypot(p[0] - want[i][0], p[1] - want[i][1]) / M2_DIAG * 100);
+      const worst = Math.max(...errs);
+      check('m2-corners', 'M2: detected corners within 3 % of the diagonal of SYNTHETIC labels (sample A)', pts.length === 4 && worst < 3,
+        `per-corner error % of diagonal (TL,TR,BR,BL): ${errs.map(e => e.toFixed(2)).join(', ')}; worst ${worst.toFixed(2)} % (limit 3 %, diagonal ${M2_DIAG.toFixed(0)} px)`);
+    });
+
+    await step('m2-result', 'M2: #result shows a non-blank canvas after the first process', async () => {
+      await idleNow(page);
+      await page.click('#btn-view-scanned');
+      const sig = await canvasSig(page, 'result');
+      check('m2-result', 'M2: #result shows a non-blank canvas (luma range > 30)', !!sig && sig.range > 30,
+        sig ? `#result ${sig.w}×${sig.h}, luma range ${sig.range} of 255, fingerprint ${sig.hash}` : '#result has no pixels');
+    });
+
+    await step('m2-toggle', 'M2: Original / Scanned toggle flips aria-pressed and visibility', async () => {
+      const s1 = await m2State(page);
+      await page.click('#btn-view-original'); const s2 = await m2State(page);
+      await page.click('#btn-view-scanned'); const s3 = await m2State(page);
+      const ok = s1.s === 'true' && s1.o === 'false' && s1.result && !s1.preview
+        && s2.o === 'true' && s2.s === 'false' && s2.preview && !s2.result
+        && s3.s === 'true' && s3.o === 'false' && s3.result && !s3.preview;
+      check('m2-toggle', 'M2: Original / Scanned toggle flips aria-pressed and visibility', ok,
+        `scanned: o=${s1.o} s=${s1.s} preview=${s1.preview} result=${s1.result}; original: o=${s2.o} s=${s2.s} preview=${s2.preview} result=${s2.result}; back: o=${s3.o} s=${s3.s}`);
+    });
+
+    await step('m2-bw', 'M2: B&W mode re-processes and the #result pixels change', async () => {
+      await page.click('#btn-view-scanned');
+      await idleNow(page);
+      const before = await canvasSig(page, 'result');
+      await page.click('#btn-mode-bw');
+      const changed = await resultChangedFrom(page, before.hash);
+      await idleNow(page);
+      const after = await canvasSig(page, 'result');
+      const st = await m2State(page);
+      check('m2-bw', 'M2: B&W mode re-processes and the #result pixels change', changed && st.bw === 'true' && after.hash !== before.hash,
+        `aria-pressed bw=${st.bw}; fingerprint colour ${before.hash} → B&W ${after.hash}`);
+    });
+
+    await step('m2-keys', 'M2: keyboard ArrowRight on handle 0 moves the corner and triggers a new result', async () => {
+      // Handles live in the Original view only (app.js setView), so go back there first; then colour mode, settled.
+      await page.click('#btn-view-original');
+      await page.click('#btn-mode-color');
+      const bwHash = (await canvasSig(page, 'result')).hash;
+      const colourOk = await resultChangedFrom(page, bwHash);
+      await idleNow(page);
+      await page.click('#btn-view-scanned'); await idleNow(page);
+      const before = await canvasSig(page, 'result');
+      await page.click('#btn-view-original');
+      const x0 = await page.evaluate(() => document.querySelector('.handle[data-i="0"]').style.left);
+      await page.focus('.handle[data-i="0"]');
+      await page.keyboard.press('ArrowRight');
+      const changed = await resultChangedFrom(page, before.hash);
+      await idleNow(page);
+      const x1 = await page.evaluate(() => document.querySelector('.handle[data-i="0"]').style.left);
+      check('m2-keys', 'M2: keyboard ArrowRight on handle 0 moves the corner and triggers a new result', colourOk && changed && x0 !== x1,
+        `colour re-process after B&W: ${colourOk}; handle 0 left ${x0} → ${x1}; #result fingerprint ${before.hash} → ${changed ? 'changed' : 'UNCHANGED'}`);
+    });
+
+    await step('m2-png', 'M2: PNG download has the PNG signature (89 50 4E 47 0D 0A 1A 0A)', async () => {
+      await idleNow(page);
+      const dlP = page.waitForEvent('download', { timeout: 30000 });
+      await page.click('#btn-dl-png');
+      const dl = await dlP;
+      const file = path.join(SHOTS, `m2-${dl.suggestedFilename()}`); await dl.saveAs(file);
+      const head = fs.readFileSync(file).subarray(0, 8).toString('hex');
+      const size = fs.statSync(file).size;
+      check('m2-png', 'M2: PNG download has the PNG signature and non-zero size', head === '89504e470d0a1a0a' && size > 0,
+        `"${dl.suggestedFilename()}" ${size} bytes, first 8 bytes ${head}`);
+    });
+
+    await step('m2-jpg', 'M2: JPG download has the JPEG signature (FF D8 FF)', async () => {
+      const dlP = page.waitForEvent('download', { timeout: 30000 });
+      await page.click('#btn-dl-jpg');
+      const dl = await dlP;
+      const file = path.join(SHOTS, `m2-${dl.suggestedFilename()}`); await dl.saveAs(file);
+      const buf = fs.readFileSync(file);
+      check('m2-jpg', 'M2: JPG download has the JPEG signature (FF D8 FF) and non-zero size', buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff && buf.length > 0,
+        `"${dl.suggestedFilename()}" ${buf.length} bytes, first 3 bytes ${buf.subarray(0, 3).toString('hex')}`);
+    });
+
+    await step('m2-timings', 'M2: #timings shows detect, warp and clean ms', async () => {
+      const t = ((await txt(page, '#timings')) || '').trim();
+      const ok = /detect\s+\d+(\.\d+)?\s*ms/.test(t) && /warp\s+\d+(\.\d+)?\s*ms/.test(t) && /clean\s+\d+(\.\d+)?\s*ms/.test(t);
+      check('m2-timings', 'M2: #timings shows detect, warp and clean ms', ok, `"${t}"`);
+    });
+
+    await step('m2-mats', 'M2: #mats-alive reads 0 after the whole M2 run', async () => {
+      await idleNow(page);
+      const m = await matsOf(page); matsLog.push(`m2:${m.n}`);
+      check('m2-mats', 'M2: #mats-alive reads 0 after the whole M2 run', m.n === 0, `"${m.t}"`);
+    });
+    await page.screenshot({ path: path.join(SHOTS, 'm2-after.png') });
+  } finally {
+    await ctx.close();
+  }
+}
+
 function walk(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
@@ -594,6 +762,7 @@ async function main() {
     await sampleRaceCheck(browser);
     await reflowCheck(browser);
     await resourcesTargetsCheck(browser);
+    await m2Checks(browser);
     thenableCheck();
     wasmCheck();
     consoleChecks();
