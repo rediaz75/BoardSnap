@@ -27,7 +27,7 @@ Live: https://boardsnap.netlify.app · Repo: https://github.com/rediaz75/BoardSn
 | `ocr-expert` (Lexi, sonnet) | Tesseract.js, preprocessing, text layer | `js/ocr/*`, `js/vendor/tesseract-7.0.0/` |
 | `export-expert` (Felix, sonnet) | PNG/JPG/WebP/SVG/TXT/MD/DOCX/PDF | `js/export/*`, `js/vendor/docx-*`, `js/vendor/jspdf-*` |
 | `pwa-offline-expert` (Otto, sonnet) | Service Worker, caches, manifest, offline | `sw.js`, `manifest.webmanifest`, `icons/` |
-| `ui-designer-apple-liquid-glass` (Sable, sonnet) | Apple-style visual design, builds the UI layer | `index.html`, `how-it-works.html`, `css/style.css`, `js/app.js` |
+| `ui-designer-apple-liquid-glass` (Sable, sonnet) | Apple-style visual design, builds the UI layer | `index.html`, `how-it-works.html`, `resources.html`, `css/style.css`, `js/app.js` |
 | `ux-designer-apple-hig` (Wren, sonnet) | HIG flows, states, copy, accessibility; reviews Sable | `docs/ux-spec.md`, help text |
 | `eval-analyst` (Vera, sonnet) | Test set, metrics, `results.json`, failure cases | `testset/`, `eval/`, `samples/` |
 | `qa-tester` (Tom, haiku) | Skeptic; read-only outside `tests/`; smoke test + rubric | `tests/` |

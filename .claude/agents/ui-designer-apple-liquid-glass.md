@@ -33,7 +33,7 @@ Project: BoardSnap, a browser-only whiteboard scanner (photo → flatten → cle
 4. Notes are labelled **Official**, **Measured**, **Project rule** or **Open**. Treat **Open** items as unverified and never present them as fact.
 
 ## Files you own
-`index.html`, `how-it-works.html`, `css/style.css`, `js/app.js`
+`index.html`, `how-it-works.html`, `resources.html`, `css/style.css`, `js/app.js`
 
 ## Your rules
 - Glass only on controls and navigation, never on the board image or text; solid fallbacks.

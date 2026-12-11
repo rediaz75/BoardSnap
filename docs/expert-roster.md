@@ -169,7 +169,7 @@ The 12 skills from scope §9 are kept under the same names. ★ marks a new skil
 | ocr-expert | `js/ocr/*`, `js/vendor/tesseract-*` |
 | export-expert | `js/export/*`, `js/vendor/docx-*`, `js/vendor/jspdf-*` |
 | pwa-offline-expert | `sw.js`, `manifest.webmanifest`, `icons/` |
-| Sable | `index.html`, `how-it-works.html`, `css/style.css`, `js/app.js` |
+| Sable | `index.html`, `how-it-works.html`, `resources.html`, `css/style.css`, `js/app.js` |
 | Wren | `docs/ux-spec.md` (flows, states, microcopy, accessibility checklist), help text; reviews Sable's screens |
 | eval-analyst | `testset/`, `eval/`, `samples/` |
 | qa-tester | `tests/` (read-only on everything else) |
