@@ -4,6 +4,7 @@
 import { createCvClient } from './cv-client.js';
 import { createOcr } from './ocr/ocr-client.js';
 import { toTxt, toMarkdown, fileName } from './export/text.js';
+import { toDocx, toPdf } from './export/docs.js';
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -22,6 +23,8 @@ const el = {
   btnOrig: $('btn-view-original'), btnScanned: $('btn-view-scanned'), btnColor: $('btn-mode-color'), btnBw: $('btn-mode-bw'),
   btnReset: $('btn-reset-corners'), btnOcr: $('btn-ocr'), layer: $('text-layer'), ocrBox: $('ocr-box'), ocrMeta: $('ocr-meta'),
   ocrText: $('ocr-text'), ocrDoubt: $('ocr-doubt'), btnTxt: $('btn-dl-txt'), btnMd: $('btn-dl-md'), btnPng: $('btn-dl-png'), btnJpg: $('btn-dl-jpg'),
+  btnDocx: $('btn-dl-docx'), btnPdf: $('btn-dl-pdf'), btnSvg: $('btn-dl-svg'), exportReason: $('export-reason'),
+  adjust: $('adjust'), slWhiten: $('sl-whiten'), slInk: $('sl-ink'), slSat: $('sl-sat'), rowSat: $('row-sat'), btnResetAdjust: $('btn-reset-adjust'),
   handles: Array.from(document.querySelectorAll('.handle')), status: $('status'), timings: $('timings'), fps: $('fps'), mats: $('mats-alive'),
 };
 
@@ -39,7 +42,7 @@ const SOURCE_LABEL = { photo: 'From: your photo', webcam: 'From: webcam', sample
 const PREVIEW_MAX = 1600;
 const INPUT_BUTTONS = [el.btnCamera, el.btnUpload, el.btnWebcam, el.btnSampleA, el.btnSampleB];
 
-const state = { ready: false, failures: 0, bitmap: null, stream: null, loadToken: 0, lastAction: null, starting: false };
+const state = { vectorize: true, ready: false, failures: 0, bitmap: null, stream: null, loadToken: 0, lastAction: null, starting: false };
 
 /* ---------- small helpers ---------- */
 function setStatus(text) { el.status.textContent = text; }
@@ -96,8 +99,9 @@ function hideEngineError() {
 }
 
 const engine = createCvClient({
-  onReady({ loadMs, version, matsAlive }) {
+  onReady({ loadMs, version, matsAlive, features }) {
     scan.loadMs = loadMs;
+    state.vectorize = !!(features && features.vectorize);
     clearInterval(counterTimer);
     state.failures = 0;
     hideEngineError();
@@ -407,15 +411,15 @@ window.addEventListener('pagehide', stopWebcam);
 const WORK_MAX = 2560; // long side of the copy that gets flattened (the preview/detect copy is PREVIEW_MAX)
 const CORNER_NAMES = ['Top-left', 'Top-right', 'Bottom-right', 'Bottom-left'];
 const scan = { session: 0, loadMs: null, pw: 1, ph: 1, ratio: 1, work: null, corners: null, found: null, mode: 'color',
-  hasResult: false, ocrBusy: false, ocrWords: null, ocrSize: null, inflight: 0, raf: 0, view: 'original', times: {} };
+  hasResult: false, version: 0, params: { whiten: 50, ink: 50, saturation: 100 }, stage: 'Flattening…', proc: null, svg: null, ocrResult: null, ocrBusy: false, ocrWords: null, ocrSize: null, inflight: 0, raf: 0, view: 'original', times: {} };
 
 const ms = (n) => `${Math.round(n)} ms`;
 
 function showReply(r) {
   if (r && typeof r.matsAlive === 'number') el.mats.textContent = `Mats alive: ${r.matsAlive}`;
   const t = (r && r.timings) || {};
-  for (const k of ['detect', 'warp', 'clean', 'roundTrip']) if (typeof t[k] === 'number') scan.times[k] = t[k];
-  const label = { detect: 'detect', warp: 'warp', clean: 'clean', roundTrip: 'round trip' };
+  for (const k of ['detect', 'warp', 'clean', 'vectorize', 'roundTrip']) if (typeof t[k] === 'number') scan.times[k] = t[k];
+  const label = { detect: 'detect', warp: 'warp', clean: 'clean', vectorize: 'vectorize', roundTrip: 'round trip' };
   const parts = Object.keys(label).filter((k) => k in scan.times).map((k) => `${label[k]} ${ms(scan.times[k])}`);
   el.timings.textContent = parts.join(' · ') || 'No timings yet';
 }
@@ -434,6 +438,7 @@ async function call(op, payload, session, stageText) {
     if (e.name === 'JobError') {
       el.scanError.textContent = op === 'detect'
         ? "Couldn't look for the board in this photo. You can still drag the corners yourself."
+        : op === 'vectorize' ? "Couldn't trace this scan to SVG. PNG and PDF still work."
         : "Couldn't flatten with these corners. Move a corner and try again.";
       el.scanError.hidden = false;
     }
@@ -451,15 +456,24 @@ function updateScanButtons() {
   const has = scan.hasResult;
   el.btnScanned.disabled = !has;
   const free = idle && !scan.ocrBusy;
-  el.btnPng.disabled = !(has && free);
-  el.btnJpg.disabled = !(has && free);
+  const can = has && free;
+  el.btnPng.disabled = !can; el.btnJpg.disabled = !can;
+  el.btnDocx.disabled = !can; el.btnPdf.disabled = !can;
+  el.btnSvg.disabled = !(can && state.vectorize);
+  for (const s of [el.slWhiten, el.slInk, el.slSat, el.btnResetAdjust]) s.disabled = !scan.corners;
+  el.exportReason.textContent = !has ? 'Export unlocks once the board is flattened.'
+    : !free ? 'Working… export is available when this finishes.'
+    : !state.vectorize ? "SVG isn't available: this image engine can't trace ink yet. The other formats work."
+    : scan.ocrResult ? 'PDF will have searchable text.'
+    : 'PDF will be image-only until you press Read text.';
   el.btnOcr.disabled = !(has && free);
   const ok = !!scan.corners;
   el.btnColor.disabled = !ok; el.btnBw.disabled = !ok; el.btnReset.disabled = !ok;
 }
 
 function resetScanUi() {
-  scan.corners = null; scan.found = null; scan.hasResult = false; scan.times = {};
+  scan.corners = null; scan.found = null; scan.hasResult = false; scan.times = {}; scan.svg = null; scan.proc = null;
+  resetAdjust(false);
   cancelAnimationFrame(scan.raf); scan.raf = 0;
   el.overlay.hidden = true; el.cornerHint.hidden = true;
   el.detectNote.hidden = true; el.detectNote.textContent = '';
@@ -548,22 +562,43 @@ async function runProcess() {
   // The buffer is transferred to the worker, so send a copy and keep the original for the next drag.
   const imageData = new ImageData(new Uint8ClampedArray(src.data), src.width, src.height);
   const corners = scan.corners.map(([x, y]) => [x * scan.ratio, y * scan.ratio]);
-  const r = await call('process', { imageData, corners, mode: scan.mode }, session, 'Flattening…');
+  const params = { ...scan.params };
+  const p = call('process', { imageData, corners, mode: scan.mode, params }, session, scan.stage);
+  scan.proc = p;
+  const r = await p;
   if (!r) return;
+  scan.stage = 'Flattening…'; scan.svg = null; scan.version++;
   showReply(r);
   const out = r.imageData;
   el.result.width = out.width; el.result.height = out.height;
-  el.result.getContext('2d').putImageData(out, 0, 0);
+  el.result.getContext('2d', { willReadFrequently: true }).putImageData(out, 0, 0);
   el.result.setAttribute('aria-label', `Scanned board: flattened and cleaned up, ${out.width} by ${out.height} pixels`);
   scan.hasResult = true;
   if (scan.ocrWords) { // the scan changed: the word boxes no longer match; the text stays editable
-    scan.ocrWords = null; el.layer.replaceChildren(); el.layer.hidden = true;
+    scan.ocrWords = null; scan.ocrResult = null; el.layer.replaceChildren(); el.layer.hidden = true;
     el.ocrMeta.textContent = 'The scan changed after reading. Press Read text again to match the text to the picture.';
   }
   updateScanButtons();
   if (scan.inflight === 0) setStatus(scan.view === 'original'
     ? 'Cleaned up. Press Scanned to compare with the original.' : 'Cleaned up. Compare with the original.');
 }
+
+/* ---------- M4: Adjust sliders (live; the client keeps only the newest request) ---------- */
+function readParams() {
+  scan.params = { whiten: +el.slWhiten.value, ink: +el.slInk.value, saturation: +el.slSat.value };
+  $('out-whiten').textContent = String(scan.params.whiten);
+  $('out-ink').textContent = String(scan.params.ink);
+  $('out-sat').textContent = `${scan.params.saturation} %`;
+}
+function resetAdjust(run) {
+  el.slWhiten.value = 50; el.slInk.value = 50; el.slSat.value = 100;
+  readParams();
+  if (run) { scan.stage = 'Adjusting…'; queueProcess(true); }
+}
+for (const sl of [el.slWhiten, el.slInk, el.slSat]) {
+  sl.addEventListener('input', () => { readParams(); scan.stage = 'Adjusting…'; queueProcess(false); });
+}
+el.btnResetAdjust.addEventListener('click', () => resetAdjust(true));
 
 /* pointer + keyboard on the handles */
 el.handles.forEach((h, i) => {
@@ -597,6 +632,7 @@ el.btnOrig.addEventListener('click', () => setView('original'));
 el.btnScanned.addEventListener('click', () => { if (scan.hasResult) setView('scanned'); });
 function setMode(mode) {
   scan.mode = mode;
+  el.rowSat.hidden = mode === 'bw'; // Colour only applies to colour scans
   el.btnColor.setAttribute('aria-pressed', String(mode === 'color'));
   el.btnBw.setAttribute('aria-pressed', String(mode === 'bw'));
   queueProcess(true);
@@ -629,7 +665,7 @@ async function download(type, ext) {
   el.scanError.hidden = true;
   saveBlob(blob, fileName(ext));
 }
-function saveBlob(blob, name) {
+function saveBlob(blob, name, note = '') {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = name;
@@ -637,8 +673,61 @@ function saveBlob(blob, name) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-  announceSaved(`Saved ${name}`);
+  announceSaved(`Saved ${name}${note}`);
 }
+function fail(text) { el.scanError.textContent = text; el.scanError.hidden = false; }
+function canvasBlob(type) {
+  return new Promise((res) => el.result.toBlob(res, type, 0.92)).then((b) => {
+    if (!b || b.type !== type) throw new Error(`no ${type}`);
+    return b;
+  });
+}
+async function exportDoc(kind) {
+  if (!scan.hasResult || scan.inflight || scan.ocrBusy) return;
+  const { width, height } = el.result;
+  el.scanError.hidden = true;
+  setBusyStatus(kind === 'svg' ? 'Tracing the ink…' : `Making the ${kind === 'docx' ? 'Word file' : 'PDF'}…`);
+  try {
+    let blob, name, note = '';
+    if (kind === 'docx') {
+      blob = await toDocx({ text: el.ocrText.value, image: await canvasBlob('image/jpeg'), imageWidth: width, imageHeight: height, title: 'Board notes', date: new Date() });
+      if (!blob.type.includes('wordprocessingml')) throw new Error('docx type ' + blob.type);
+      name = fileName('docx');
+      if (!el.ocrText.value.trim()) note = ' (no text yet: press Read text to include it)';
+    } else if (kind === 'pdf') {
+      const searchable = !!scan.ocrResult;
+      blob = await toPdf({ image: await canvasBlob('image/jpeg'), imageWidth: width, imageHeight: height, ocr: searchable ? scan.ocrResult : null, title: 'Board notes' });
+      if (blob.type !== 'application/pdf') throw new Error('pdf type ' + blob.type);
+      name = fileName('pdf');
+      if (!searchable) note = '. PDF saved without searchable text: press Read text first';
+    } else {
+      if (scan.proc) await scan.proc; // never send a vectorize that would replace a pending process
+      if (scan.inflight) return;
+      if (!scan.svg || scan.svg.version !== scan.version) {
+        const session = scan.session, version = scan.version;
+        const imageData = el.result.getContext('2d').getImageData(0, 0, width, height);
+        const r = await call('vectorize', { imageData, opts: {} }, session, 'Tracing the ink…');
+        if (!r) return;
+        showReply(r);
+        scan.svg = { version, svg: r.svg, paths: r.paths };
+      }
+      blob = new Blob([scan.svg.svg], { type: 'image/svg+xml' });
+      name = fileName('svg');
+      note = ` (${scan.svg.paths} shapes)`;
+    }
+    saveBlob(blob, name, note);
+  } catch (err) {
+    console.info('[BoardSnap] export problem:', err && err.message);
+    fail(`Couldn't make the ${kind.toUpperCase()} file. Try PNG instead.`);
+    setStatus('');
+  } finally {
+    if (!scan.inflight) delete el.status.dataset.busy;
+    updateScanButtons();
+  }
+}
+el.btnDocx.addEventListener('click', () => exportDoc('docx'));
+el.btnPdf.addEventListener('click', () => exportDoc('pdf'));
+el.btnSvg.addEventListener('click', () => exportDoc('svg'));
 el.btnPng.addEventListener('click', () => download('image/png', 'png'));
 el.btnJpg.addEventListener('click', () => download('image/jpeg', 'jpg'));
 
@@ -662,7 +751,7 @@ const ocr = createOcr({
 });
 
 function clearOcr() {
-  scan.ocrWords = null; scan.ocrSize = null;
+  scan.ocrWords = null; scan.ocrResult = null; scan.ocrSize = null;
   el.layer.replaceChildren(); el.layer.hidden = true;
   el.ocrBox.hidden = true; el.ocrText.value = ''; el.ocrDoubt.hidden = true; el.ocrMeta.textContent = '';
 }
@@ -725,7 +814,7 @@ el.btnOcr.addEventListener('click', async () => {
     updateScanButtons();
   }
   if (!r || session !== scan.session) return;
-  scan.ocrWords = r.words; scan.ocrSize = { width: r.width || el.result.width, height: r.height || el.result.height };
+  scan.ocrWords = r.words; scan.ocrResult = r; scan.ocrSize = { width: r.width || el.result.width, height: r.height || el.result.height };
   scan.times.ocr = r.ms;
   el.timings.textContent = ['detect', 'warp', 'clean', 'roundTrip'].filter((k) => k in scan.times)
     .map((k) => `${{ detect: 'detect', warp: 'warp', clean: 'clean', roundTrip: 'round trip' }[k]} ${ms(scan.times[k])}`)

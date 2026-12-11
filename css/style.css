@@ -266,3 +266,19 @@ h1, h2, p { overflow-wrap: anywhere; }
 .ocr-doubt { margin: 8px 0; }
 .ocr-doubt .low { text-decoration: underline dotted 2px; text-underline-offset: 3px; font-weight: 600; }
 .ocr-box .row { margin-top: 12px; }
+
+/* ---------- M4: Adjust disclosure + export group (controls only; no glass on the board) ---------- */
+.adjust { margin-top: 12px; border: 1px solid var(--ctl-border); border-radius: var(--radius-ctl); background: var(--ctl-bg); }
+.adjust > summary { display: flex; align-items: center; min-height: 48px; padding: 0 16px; font-weight: 600; cursor: pointer; list-style: none; }
+.adjust > summary::-webkit-details-marker { display: none; }
+.adjust > summary::after { content: ""; margin-left: auto; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(45deg); transition: transform .2s ease-out; }
+.adjust[open] > summary::after { transform: rotate(-135deg); }
+.adjust > summary:focus-visible { outline-offset: -3px; }
+.adjust-body { padding: 4px 16px 16px; display: grid; gap: 4px; }
+.slider { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; padding-top: 8px; }
+.slider label { font-weight: 500; }
+.slider output { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .9375rem; }
+.slider input[type="range"] { grid-column: 1 / -1; width: 100%; min-height: 44px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.slider input[type="range"]:disabled { cursor: not-allowed; opacity: .5; }
+.adjust-body .btn { justify-self: start; margin-top: 8px; }

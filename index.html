@@ -140,10 +140,29 @@
           </div>
           <div class="row row-gap">
             <button id="btn-ocr" class="btn btn-primary" type="button" disabled>Read text</button>
-            <button id="btn-dl-png" class="btn btn-secondary" type="button" disabled>Download PNG</button>
-            <button id="btn-dl-jpg" class="btn btn-secondary" type="button" disabled>Download JPG</button>
             <button id="btn-choose-another" class="btn btn-secondary" type="button">Choose another</button>
           </div>
+          <details id="adjust" class="adjust">
+            <summary>Adjust</summary>
+            <div class="adjust-body">
+              <div class="slider"><label for="sl-whiten">Whiten background</label><output id="out-whiten" for="sl-whiten">50</output>
+                <input id="sl-whiten" type="range" min="0" max="100" step="1" value="50" disabled></div>
+              <div class="slider"><label for="sl-ink">Ink strength</label><output id="out-ink" for="sl-ink">50</output>
+                <input id="sl-ink" type="range" min="0" max="100" step="1" value="50" disabled></div>
+              <div id="row-sat" class="slider"><label for="sl-sat">Colour</label><output id="out-sat" for="sl-sat">100 %</output>
+                <input id="sl-sat" type="range" min="0" max="200" step="1" value="100" disabled></div>
+              <button id="btn-reset-adjust" class="btn btn-secondary" type="button" disabled>Reset adjustments</button>
+            </div>
+          </details>
+          <h2 class="group-title">Export</h2>
+          <div class="row" role="group" aria-label="Export the scan">
+            <button id="btn-dl-png" class="btn btn-secondary" type="button" disabled>PNG</button>
+            <button id="btn-dl-jpg" class="btn btn-secondary" type="button" disabled>JPG</button>
+            <button id="btn-dl-docx" class="btn btn-secondary" type="button" disabled>Word (.docx)</button>
+            <button id="btn-dl-pdf" class="btn btn-secondary" type="button" disabled>PDF</button>
+            <button id="btn-dl-svg" class="btn btn-secondary" type="button" disabled>SVG</button>
+          </div>
+          <p id="export-reason" class="reason small" aria-live="off">Export unlocks once the board is flattened.</p>
         </div>
       </section>
 
