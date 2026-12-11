@@ -104,9 +104,24 @@
       <!-- IMAGE VIEW -->
       <section id="view-image" aria-labelledby="image-heading" hidden>
         <h2 id="image-heading" class="view-title" tabindex="-1">Your photo</h2>
-        <figure class="stage">
+        <div class="seg" role="group" aria-label="Compare">
+          <button id="btn-view-original" class="seg-btn" type="button" aria-pressed="true">Original</button>
+          <button id="btn-view-scanned" class="seg-btn" type="button" aria-pressed="false" disabled>Scanned</button>
+        </div>
+        <figure id="stage" class="stage stage-scan">
           <canvas id="preview" role="img" aria-label="Your whiteboard photo"></canvas>
+          <canvas id="result" role="img" aria-label="Scanned board: flattened and cleaned up" hidden></canvas>
+          <div id="overlay" class="overlay" hidden>
+            <svg id="quad" class="quad" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polygon id="quad-poly" points=""/></svg>
+            <button class="handle" type="button" data-i="0" aria-label="Top-left corner" aria-describedby="corner-hint"></button>
+            <button class="handle" type="button" data-i="1" aria-label="Top-right corner" aria-describedby="corner-hint"></button>
+            <button class="handle" type="button" data-i="2" aria-label="Bottom-right corner" aria-describedby="corner-hint"></button>
+            <button class="handle" type="button" data-i="3" aria-label="Bottom-left corner" aria-describedby="corner-hint"></button>
+          </div>
         </figure>
+        <p id="corner-hint" class="muted small" hidden>Drag a corner onto the board's corner. With a corner focused, arrow keys move it 1 pixel, Shift + arrow 10 pixels.</p>
+        <p id="detect-note" class="small detect-note" hidden></p>
+        <p id="scan-error" class="error-text" role="alert" hidden></p>
         <p class="meta">
           <span id="image-size">–</span>
           <span class="dot" aria-hidden="true">·</span>
@@ -114,15 +129,24 @@
           <span class="dot" aria-hidden="true">·</span>
           <span>Stays on this device.</span>
         </p>
-        <p class="muted small">Board detection arrives in the next update.</p>
         <div class="panel glass">
           <div class="row">
+            <div class="seg" role="group" aria-label="Scan style">
+              <button id="btn-mode-color" class="seg-btn" type="button" aria-pressed="true" disabled>Color</button>
+              <button id="btn-mode-bw" class="seg-btn" type="button" aria-pressed="false" disabled>Black &amp; white</button>
+            </div>
+            <button id="btn-reset-corners" class="btn btn-secondary" type="button" disabled>Reset corners</button>
+          </div>
+          <div class="row row-gap">
+            <button id="btn-dl-png" class="btn btn-primary" type="button" disabled>Download PNG</button>
+            <button id="btn-dl-jpg" class="btn btn-secondary" type="button" disabled>Download JPG</button>
             <button id="btn-choose-another" class="btn btn-secondary" type="button">Choose another</button>
           </div>
         </div>
       </section>
 
       <p id="status" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <p id="toast" class="toast glass" hidden></p>
 
       <p class="diag small muted" role="group" aria-label="Engine diagnostics">
         <span id="timings">No timings yet</span>

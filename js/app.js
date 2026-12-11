@@ -1,4 +1,4 @@
-// BoardSnap UI wiring (M1). Owner: Sable. Plain ES module, no build step.
+// BoardSnap UI wiring (M1 + M2: corners, flatten, clean, PNG/JPG). Owner: Sable. Plain ES module, no build step.
 // Rules: OpenCV lives only in the worker (js/cv-worker.js, via js/cv-client.js); inputs stay disabled until it is ready;
 // no inline styles or handlers (CSP); no image ever leaves the device.
 import { createCvClient } from './cv-client.js';
@@ -14,7 +14,12 @@ const el = {
   fileCamera: $('file-camera'), fileInput: $('file-input'), why: $('why-disabled'),
   video: $('webcam-video'), btnCapture: $('btn-capture'), btnStop: $('btn-stop'),
   canvas: $('preview'), heading: $('image-heading'), size: $('image-size'), source: $('image-source'), btnAnother: $('btn-choose-another'),
-  dropHint: document.querySelector('.drop-hint'), status: $('status'), timings: $('timings'), fps: $('fps'), mats: $('mats-alive'),
+  dropHint: document.querySelector('.drop-hint'),
+  stage: $('stage'), result: $('result'), overlay: $('overlay'), quad: $('quad'), poly: $('quad-poly'), cornerHint: $('corner-hint'),
+  detectNote: $('detect-note'), scanError: $('scan-error'), toast: $('toast'),
+  btnOrig: $('btn-view-original'), btnScanned: $('btn-view-scanned'), btnColor: $('btn-mode-color'), btnBw: $('btn-mode-bw'),
+  btnReset: $('btn-reset-corners'), btnPng: $('btn-dl-png'), btnJpg: $('btn-dl-jpg'),
+  handles: Array.from(document.querySelectorAll('.handle')), status: $('status'), timings: $('timings'), fps: $('fps'), mats: $('mats-alive'),
 };
 
 const SAMPLES = {
@@ -89,6 +94,7 @@ function hideEngineError() {
 
 const engine = createCvClient({
   onReady({ loadMs, version, matsAlive }) {
+    scan.loadMs = loadMs;
     clearInterval(counterTimer);
     state.failures = 0;
     hideEngineError();
@@ -195,7 +201,7 @@ function showImage(bitmap, source, alt, statusText) {
   const ph = Math.max(1, Math.round(height * scale));
   el.canvas.width = pw;
   el.canvas.height = ph;
-  const ctx = el.canvas.getContext('2d');
+  const ctx = el.canvas.getContext('2d', { willReadFrequently: true });
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(bitmap, 0, 0, pw, ph);
   el.canvas.setAttribute('aria-label', alt || (source === 'webcam'
@@ -206,6 +212,7 @@ function showImage(bitmap, source, alt, statusText) {
   showView('image');
   setStatus(statusText || `Photo loaded: ${width} × ${height} px.`);
   el.heading.focus();
+  beginScan(pw, ph);
 }
 
 async function loadSample(which) {
@@ -249,8 +256,12 @@ el.btnSampleB.addEventListener('click', () => loadSample('b'));
 
 el.btnAnother.addEventListener('click', () => {
   state.loadToken++;
+  scan.session++; // any reply still on its way is ignored
+  resetScanUi();
   if (state.bitmap) { state.bitmap.close(); state.bitmap = null; }
   el.canvas.width = 1; el.canvas.height = 1; // release the preview pixels
+  el.result.width = 1; el.result.height = 1;
+  scan.work = null;
   clearInputError();
   showView('input');
   setStatus('');
@@ -387,6 +398,236 @@ document.addEventListener('keydown', (e) => {
   }
 });
 window.addEventListener('pagehide', stopWebcam);
+
+/* ---------- M2: find the board, flatten, clean ---------- */
+const WORK_MAX = 2560; // long side of the copy that gets flattened (the preview/detect copy is PREVIEW_MAX)
+const CORNER_NAMES = ['Top-left', 'Top-right', 'Bottom-right', 'Bottom-left'];
+const scan = { session: 0, loadMs: null, pw: 1, ph: 1, ratio: 1, work: null, corners: null, found: null, mode: 'color',
+  hasResult: false, inflight: 0, raf: 0, view: 'original', times: {} };
+
+const ms = (n) => `${Math.round(n)} ms`;
+
+function showReply(r) {
+  if (r && typeof r.matsAlive === 'number') el.mats.textContent = `Mats alive: ${r.matsAlive}`;
+  const t = (r && r.timings) || {};
+  for (const k of ['detect', 'warp', 'clean', 'roundTrip']) if (typeof t[k] === 'number') scan.times[k] = t[k];
+  const label = { detect: 'detect', warp: 'warp', clean: 'clean', roundTrip: 'round trip' };
+  const parts = Object.keys(label).filter((k) => k in scan.times).map((k) => `${label[k]} ${ms(scan.times[k])}`);
+  el.timings.textContent = parts.join(' · ') || 'No timings yet';
+}
+
+function setBusyStatus(text) { el.status.dataset.busy = 'true'; if (el.status.textContent !== text) setStatus(text); }
+
+// One call = one engine request. Returns the reply, or null if it was superseded, stale or failed (already reported).
+async function call(op, payload, session, stageText) {
+  scan.inflight++;
+  setBusyStatus(stageText);
+  try {
+    const r = await engine.request(op, payload);
+    return session === scan.session ? r : null;
+  } catch (e) {
+    if (!e || e.name === 'Superseded' || session !== scan.session) return null;
+    if (e.name === 'JobError') {
+      el.scanError.textContent = op === 'detect'
+        ? "Couldn't look for the board in this photo. You can still drag the corners yourself."
+        : "Couldn't flatten with these corners. Move a corner and try again.";
+      el.scanError.hidden = false;
+    }
+    if (scan.inflight === 1) setStatus(''); // Terminated / NotReady: the engine error box already explains
+    return null;
+  } finally {
+    scan.inflight--;
+    if (scan.inflight === 0) delete el.status.dataset.busy;
+    updateScanButtons();
+  }
+}
+
+function updateScanButtons() {
+  const idle = scan.inflight === 0;
+  const has = scan.hasResult;
+  el.btnScanned.disabled = !has;
+  el.btnPng.disabled = !(has && idle);
+  el.btnJpg.disabled = !(has && idle);
+  const ok = !!scan.corners;
+  el.btnColor.disabled = !ok; el.btnBw.disabled = !ok; el.btnReset.disabled = !ok;
+}
+
+function resetScanUi() {
+  scan.corners = null; scan.found = null; scan.hasResult = false; scan.times = {};
+  cancelAnimationFrame(scan.raf); scan.raf = 0;
+  el.overlay.hidden = true; el.cornerHint.hidden = true;
+  el.detectNote.hidden = true; el.detectNote.textContent = '';
+  el.scanError.hidden = true; el.scanError.textContent = '';
+  delete el.status.dataset.busy;
+  setView('original');
+  updateScanButtons();
+}
+
+function setView(v) {
+  scan.view = v;
+  const orig = v === 'original';
+  el.canvas.hidden = !orig; el.result.hidden = orig;
+  el.overlay.hidden = !(orig && scan.corners);
+  el.cornerHint.hidden = el.overlay.hidden;
+  el.btnOrig.setAttribute('aria-pressed', String(orig));
+  el.btnScanned.setAttribute('aria-pressed', String(!orig));
+}
+
+async function beginScan(pw, ph) {
+  const session = ++scan.session;
+  resetScanUi();
+  scan.pw = pw; scan.ph = ph;
+  // Working copy for flattening, capped so a 12-megapixel phone photo cannot exhaust memory.
+  const bmp = state.bitmap;
+  const k = Math.min(1, WORK_MAX / Math.max(bmp.width, bmp.height));
+  const ww = Math.max(1, Math.round(bmp.width * k)), wh = Math.max(1, Math.round(bmp.height * k));
+  scan.work = document.createElement('canvas');
+  scan.work.width = ww; scan.work.height = wh;
+  const wctx = scan.work.getContext('2d', { willReadFrequently: true });
+  wctx.imageSmoothingQuality = 'high';
+  wctx.drawImage(bmp, 0, 0, ww, wh);
+  scan.ratio = ww / pw;
+  el.quad.setAttribute('viewBox', `0 0 ${pw} ${ph}`);
+
+  const imageData = el.canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, pw, ph); // a copy; it is transferred
+  const r = await call('detect', { imageData }, session, 'Finding the board…');
+  if (!r) return;
+  showReply(r);
+  scan.found = r.corners.map(([x, y]) => [x, y]);
+  scan.corners = r.corners.map(([x, y]) => [x, y]);
+  if (r.method === 'fallback') {
+    el.detectNote.textContent = "Couldn't find the board's edges. Drag the four corners onto the board's corners.";
+  } else {
+    el.detectNote.textContent = `Found the board from its ${r.method === 'hough' ? 'straight edges' : 'outline'}. Adjust the corners if they are off.`;
+  }
+  el.detectNote.hidden = false;
+  placeHandles();
+  setView('original');
+  setStatus('Board found. Drag a corner to adjust.');
+  updateScanButtons();
+  queueProcess(true);
+}
+
+/* corners -> overlay */
+function placeHandles() {
+  if (!scan.corners) return;
+  scan.corners.forEach(([x, y], i) => {
+    el.handles[i].style.left = `${(x / scan.pw) * 100}%`;
+    el.handles[i].style.top = `${(y / scan.ph) * 100}%`;
+  });
+  el.poly.setAttribute('points', scan.corners.map(([x, y]) => `${x},${y}`).join(' '));
+}
+
+function moveCorner(i, x, y) {
+  scan.corners[i] = [Math.min(scan.pw - 1, Math.max(0, x)), Math.min(scan.ph - 1, Math.max(0, y))];
+  placeHandles();
+  queueProcess(false);
+}
+
+/* one 'process' per animation frame; the client keeps only the newest while one is in flight */
+function queueProcess(announce) {
+  if (scan.raf) return;
+  scan.raf = requestAnimationFrame(() => { scan.raf = 0; runProcess(); });
+}
+
+async function runProcess() {
+  const session = scan.session;
+  if (!scan.corners || !scan.work) return;
+  const w = scan.work;
+  const imageData = w.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w.width, w.height);
+  const corners = scan.corners.map(([x, y]) => [x * scan.ratio, y * scan.ratio]);
+  const r = await call('process', { imageData, corners, mode: scan.mode }, session, 'Flattening…');
+  if (!r) return;
+  showReply(r);
+  const out = r.imageData;
+  el.result.width = out.width; el.result.height = out.height;
+  el.result.getContext('2d').putImageData(out, 0, 0);
+  el.result.setAttribute('aria-label', `Scanned board: flattened and cleaned up, ${out.width} by ${out.height} pixels`);
+  scan.hasResult = true;
+  updateScanButtons();
+  if (scan.inflight === 0) setStatus(scan.view === 'original'
+    ? 'Cleaned up. Press Scanned to compare with the original.' : 'Cleaned up. Compare with the original.');
+}
+
+/* pointer + keyboard on the handles */
+el.handles.forEach((h, i) => {
+  let grab = null;
+  h.addEventListener('pointerdown', (e) => {
+    if (!scan.corners) return;
+    e.preventDefault();
+    h.setPointerCapture(e.pointerId);
+    const rect = el.overlay.getBoundingClientRect();
+    const [cx, cy] = scan.corners[i];
+    grab = { dx: cx - ((e.clientX - rect.left) / rect.width) * scan.pw, dy: cy - ((e.clientY - rect.top) / rect.height) * scan.ph };
+    h.focus({ preventScroll: true });
+  });
+  h.addEventListener('pointermove', (e) => {
+    if (!grab) return;
+    const rect = el.overlay.getBoundingClientRect();
+    moveCorner(i, ((e.clientX - rect.left) / rect.width) * scan.pw + grab.dx, ((e.clientY - rect.top) / rect.height) * scan.ph + grab.dy);
+  });
+  const end = () => { grab = null; };
+  h.addEventListener('pointerup', end);
+  h.addEventListener('pointercancel', end);
+  h.addEventListener('keydown', (e) => {
+    const step = e.shiftKey ? 10 : 1;
+    const d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+    if (d) { e.preventDefault(); moveCorner(i, scan.corners[i][0] + d[0], scan.corners[i][1] + d[1]); }
+    else if (e.key === 'Enter') { e.preventDefault(); queueProcess(true); }
+  });
+});
+
+el.btnOrig.addEventListener('click', () => setView('original'));
+el.btnScanned.addEventListener('click', () => { if (scan.hasResult) setView('scanned'); });
+function setMode(mode) {
+  scan.mode = mode;
+  el.btnColor.setAttribute('aria-pressed', String(mode === 'color'));
+  el.btnBw.setAttribute('aria-pressed', String(mode === 'bw'));
+  queueProcess(true);
+}
+el.btnColor.addEventListener('click', () => setMode('color'));
+el.btnBw.addEventListener('click', () => setMode('bw'));
+el.btnReset.addEventListener('click', () => {
+  if (!scan.found) return;
+  scan.corners = scan.found.map(([x, y]) => [x, y]);
+  placeHandles();
+  queueProcess(true);
+});
+
+/* PNG / JPG download */
+const pad = (n) => String(n).padStart(2, '0');
+function stamp() {
+  const d = new Date();
+  return `boardsnap-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
+}
+let toastTimer = 0;
+function announceSaved(text) {
+  setStatus(text);
+  el.toast.textContent = text; el.toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.toast.hidden = true; }, 7000); // at least 6 s; the status line keeps the text
+}
+async function download(type, ext) {
+  if (!scan.hasResult || scan.inflight) return;
+  const blob = await new Promise((res) => el.result.toBlob(res, type, 0.92));
+  if (!blob || blob.type !== type) {
+    el.scanError.textContent = `This browser couldn't make a ${ext.toUpperCase()} file. Try the other format.`;
+    el.scanError.hidden = false;
+    return;
+  }
+  el.scanError.hidden = true;
+  const name = `${stamp()}.${ext}`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  announceSaved(`Saved ${name}`);
+}
+el.btnPng.addEventListener('click', () => download('image/png', 'png'));
+el.btnJpg.addEventListener('click', () => download('image/jpeg', 'jpg'));
 
 /* QA hook: read-only debug state (no OpenCV objects). */
 window.__boardsnap = {

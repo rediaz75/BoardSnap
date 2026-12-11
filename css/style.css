@@ -188,7 +188,40 @@ h1, h2, p { overflow-wrap: anywhere; }
 
 /* ---------- image / webcam (content layer: solid, never glass) ---------- */
 .stage { margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--ctl-border); border-radius: 12px; overflow: hidden; line-height: 0; }
+.stage-scan { position: relative; overflow: visible; }
 .stage canvas, .stage video { display: block; width: 100%; height: auto; max-height: 70dvh; object-fit: contain; background: var(--surface); }
+.stage-scan canvas { display: block; width: 100%; height: auto; max-height: none; border-radius: 11px; }
+
+/* corner handles: controls over the photo; the photo itself is never glass */
+.overlay { position: absolute; inset: 0; }
+.quad { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.quad polygon { fill: rgba(10, 91, 211, .12); stroke: #fff; stroke-width: 4; vector-effect: non-scaling-stroke; paint-order: stroke; }
+.quad polygon { filter: drop-shadow(0 0 1.5px rgba(0,0,0,.9)); }
+.handle { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; background: transparent;
+  border-radius: 50%; touch-action: none; cursor: grab; }
+.handle::after { content: ""; position: absolute; left: 11px; top: 11px; width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; border: 3px solid var(--accent); box-shadow: 0 0 0 1.5px rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.35); }
+.handle:active { cursor: grabbing; }
+.handle:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; }
+.detect-note { margin: 8px 0 0; font-weight: 500; }
+#scan-error { margin: 8px 0 0; color: var(--danger); }
+
+/* segmented controls */
+.seg { display: inline-flex; margin: 0 0 12px; border: 1px solid var(--ctl-border); border-radius: var(--radius-ctl); overflow: hidden; background: var(--ctl-bg); }
+.panel .seg { margin: 0; }
+.seg-btn { appearance: none; font: inherit; font-weight: 600; cursor: pointer; min-height: 44px; min-width: 44px; padding: 8px 18px;
+  border: 0; background: transparent; color: var(--text); }
+.seg-btn + .seg-btn { border-left: 1px solid var(--ctl-border); }
+.seg-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.seg-btn:disabled { cursor: not-allowed; color: var(--muted); }
+.seg-btn:focus-visible { outline-offset: -3px; }
+.row-gap { margin-top: 12px; }
+
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 20;
+  margin: 0; padding: 12px 20px; max-width: calc(100% - 32px); font-weight: 600; color: var(--text); }
+.status[data-busy="true"]::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px;
+  border-radius: 50%; border: 2.5px solid var(--ctl-border); border-top-color: var(--accent); animation: spin .9s linear infinite; }
+
 .meta { margin: 12px 0 4px; font-weight: 500; }
 .dot { color: var(--muted); margin: 0 4px; }
 
