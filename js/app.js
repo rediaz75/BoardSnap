@@ -606,6 +606,7 @@ function readParams() {
   $('out-whiten').textContent = String(scan.params.whiten);
   $('out-ink').textContent = String(scan.params.ink);
   $('out-sat').textContent = `${scan.params.saturation} %`;
+  for (const [sl, o] of [[el.slWhiten, 'out-whiten'], [el.slInk, 'out-ink'], [el.slSat, 'out-sat']]) sl.setAttribute('aria-valuetext', $(o).textContent);
 }
 function resetAdjust(run) {
   el.slWhiten.value = 50; el.slInk.value = 50; el.slSat.value = 100;
@@ -700,7 +701,8 @@ function canvasBlob(type) {
   });
 }
 async function exportDoc(kind) {
-  if (!scan.hasResult || scan.inflight || scan.ocrBusy) return;
+  if (!scan.hasResult) return;
+  if (scan.inflight || scan.ocrBusy) { setStatus(scan.ocrBusy ? 'Still reading the text. Try again in a moment.' : 'Still adjusting. Try again in a moment.'); return; }
   const { width, height } = el.result;
   el.scanError.hidden = true;
   setBusyStatus(kind === 'svg' ? 'Tracing the ink…' : `Making the ${kind === 'docx' ? 'Word file' : 'PDF'}…`);
@@ -719,7 +721,7 @@ async function exportDoc(kind) {
       if (!searchable) note = '. PDF saved without searchable text: press Read text first';
     } else {
       if (scan.proc) await scan.proc; // never send a vectorize that would replace a pending process
-      if (scan.inflight) return;
+      if (scan.inflight) { setStatus('Still adjusting. Try again in a moment.'); return; }
       if (!scan.svg || scan.svg.version !== scan.version) {
         const session = scan.session, version = scan.version;
         const imageData = el.result.getContext('2d').getImageData(0, 0, width, height);
@@ -870,7 +872,7 @@ el.btnMd.addEventListener('click', () => saveText('md'));
    Every use of BoardDB / BoardSW is guarded: a missing file or a failed open never touches the engine-ready path. */
 const DB = () => globalThis.BoardDB || null;
 const SW = () => globalThis.BoardSW || null;
-const hist = { state: 'closed', open: false }; // state: closed | ok | blocked | failed | missing
+const hist = { state: 'closed', open: false, resetting: false, opening: false }; // state: closed | ok | blocked | failed | missing
 
 const BLOCKED_TEXT = 'BoardSnap is open in another tab. Close other BoardSnap tabs, then try again.';
 const QUOTA_TEXT = 'Not enough space to save this scan. Delete older scans to make room. Your current scan is still here.';
@@ -895,7 +897,9 @@ async function openHistoryDb() {
   if (!db || typeof db.open !== 'function') { hist.state = 'missing'; el.btnHistory.title = 'History is not available in this build.'; return; }
   try {
     await db.open({
-      onBlocked(msg) { hist.state = 'blocked'; hist.msg = msg; el.btnHistory.disabled = false; updateSaveButton(); if (hist.open) renderHistory(); },
+      onBlocked(msg) {
+        if (hist.resetting) { const t = 'Close other BoardSnap tabs to finish clearing.'; setStatus(t); showHistoryError(t, []); return; }
+        hist.state = 'blocked'; hist.msg = msg; el.btnHistory.disabled = false; updateSaveButton(); if (hist.open) renderHistory(); },
       onVersionChange(msg) { hist.state = 'blocked'; hist.msg = msg; updateSaveButton(); if (hist.open) renderHistory(); },
     });
     hist.state = 'ok';
@@ -973,7 +977,7 @@ function historyItem(rec) {
   info.append(name, date);
   const acts = document.createElement('div');
   acts.className = 'history-actions';
-  const label = (v) => `${v} ${rec.name || 'scan'}`;
+  const label = (v) => `${v} ${rec.name || 'Untitled scan'}, ${fmtDate(rec.createdAt)}`;
   const open = actionButton('Open', () => openSaved(rec.id)); open.setAttribute('aria-label', label('Open'));
   const ren = actionButton('Rename', () => renameSaved(rec, li)); ren.setAttribute('aria-label', label('Rename'));
   const del = actionButton('Delete', () => deleteSaved(rec, li)); del.setAttribute('aria-label', label('Delete'));
@@ -1015,7 +1019,7 @@ async function saveScan() {
     const result = await canvasBlob('image/png'); // all Blobs are built before the database is touched
     const ocrR = scan.ocrResult;
     const rec = {
-      name: `Scan ${fmtDate(Date.now())}`, createdAt: Date.now(), original, result,
+      name: 'Whiteboard scan', createdAt: Date.now(), original, result,
       width: el.result.width, height: el.result.height, mode: scan.mode, params: { ...scan.params },
       corners: scan.corners.map(([x, y]) => ({ x: x * k, y: y * k })),
       text: el.ocrText.value || '',
@@ -1036,13 +1040,17 @@ el.btnSave.addEventListener('click', saveScan);
 
 /* open a saved scan: photo, corners, mode and sliders come back, the engine re-runs; text returns, word boxes only if params match */
 async function openSaved(id) {
+  if (hist.opening) return;
+  hist.opening = true;
+  try {
   let rec;
   try { rec = await DB().get(id); } catch (_) { rec = null; }
   if (!rec || !rec.original) { showHistoryError("Couldn't open that scan. It may have been deleted.", []); return; }
-  if (!state.ready) { setStatus('Opening a scan needs the image engine. Wait until OpenCV is ready.'); return; }
+  if (!state.ready) { const t = 'Opening a scan needs the image engine. Wait a moment, then try again.'; setStatus(t); showHistoryError(t, []); return; }
   hist.open = false; el.btnHistory.setAttribute('aria-expanded', 'false');
   scan.restore = rec; state.restoring = true; state.lastAction = null;
   await loadBlob(rec.original, 'photo');
+  } finally { hist.opening = false; }
 }
 function applyRestoreSettings(rec) {
   const k = state.bitmap.width / scan.pw;
@@ -1112,7 +1120,7 @@ $('btn-history-export').addEventListener('click', async () => {
 
 $('btn-reset-data').addEventListener('click', async () => {
   const run = async () => {
-    setStatus('Clearing app data…');
+    setStatus('Clearing app data…'); hist.resetting = true;
     try {
       try { await ocr.terminate(); } catch (_) { /* the reader may never have started */ }
       if (DB() && DB().resetAll) await DB().resetAll();
@@ -1121,7 +1129,7 @@ $('btn-reset-data').addEventListener('click', async () => {
       location.reload();
     } catch (err) {
       console.info('[BoardSnap] reset problem:', err && err.name);
-      setStatus('');
+      setStatus(''); hist.resetting = false;
       showHistoryError("Couldn't clear everything. Close other BoardSnap tabs and try again.", [actionButton('Try again', run)]);
     }
   };

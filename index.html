@@ -26,7 +26,7 @@
   </header>
 
   <div class="wrap">
-    <div class="engine-row">
+    <section class="engine-row" aria-label="Engine status">
       <p id="engine-status" class="chip" data-state="loading" tabindex="-1">
         <span class="chip-icon" aria-hidden="true">
           <span class="spinner"></span>
@@ -36,7 +36,7 @@
         <span id="engine-text">Loading OpenCV… 0 s</span>
       </p>
       <p id="engine-note" class="muted small">First visit only: about 3.5 MB now, then it saves the files it needs (about 27 MB in total) so BoardSnap works offline.</p>
-    </div>
+    </section>
 
     <div id="error-box" class="error-box" role="alert" hidden>
       <svg class="icon icon-warn" viewBox="0 0 20 20" width="22" height="22" aria-hidden="true" focusable="false"><path d="M10 2.2l8.2 14.6H1.8z" fill="currentColor"/><path d="M10 7.6v4.4M10 14v.1" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
@@ -112,7 +112,7 @@
 
       <!-- IMAGE VIEW -->
       <section id="view-image" aria-labelledby="image-heading" hidden>
-        <h2 id="image-heading" class="view-title" tabindex="-1">Your photo</h2>
+        <h1 id="image-heading" class="view-title" tabindex="-1">Your photo</h1>
         <div class="seg" role="group" aria-label="Compare">
           <button id="btn-view-original" class="seg-btn" type="button" aria-pressed="true">Original</button>
           <button id="btn-view-scanned" class="seg-btn" type="button" aria-pressed="false" disabled>Scanned</button>
@@ -183,7 +183,7 @@
       <!-- HISTORY VIEW (M5) -->
       <section id="view-history" aria-labelledby="history-heading" hidden>
         <div class="row history-head">
-          <h2 id="history-heading" class="view-title" tabindex="-1">History</h2>
+          <h1 id="history-heading" class="view-title" tabindex="-1">History</h1>
           <button id="btn-history-done" class="btn btn-secondary" type="button">Done</button>
         </div>
         <div id="history-error" class="error-box" role="alert" hidden>
