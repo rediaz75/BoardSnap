@@ -148,3 +148,16 @@ Honest record of who did what. "Main session" = Claude Code working directly, no
   - updated the README numbers;
   - smoke: 79 / 0 / 1.
 - **Results:** own photos (n = 5) 11.8 % → 37.8 % word accuracy, CER 2.54 → 0.28. Mixed set 23.3 % → 35.4 %, CER 0.90 → 0.35. Clean better on 16 of 22.
+
+## M8: paper (2026-12-12)
+- **pitch-and-paper-writer (subagent):** wrote `deliverables/paper/` (md, html, css, pdf) with owner placeholders.
+- **Main session:**
+  - softened 3 claims that nothing in the project supports (scope authorship, TrOCR availability, the cause of the low numbers);
+  - re-rendered the PDF.
+- **Owner supplied:**
+  - the name "Ramon Diaz";
+  - confirmation of the course line and of the cloud-upload privacy point;
+  - the "one thing I fixed myself" text.
+- **Main session flagged two parts of the owner's first draft as contradicting the record:** "all 20 photographs" were not all own photos (5 of 20 are), and "integrated OCR" (the ocr-expert subagent wrote the code).
+  - The owner approved an accurate version: own photos plus transcripts of all 20, replaced the 3 watermarked/username web images, and adding OCR was the owner's idea.
+- **Final PDF:** 3 pages; page 3 is references only. No placeholders left.
