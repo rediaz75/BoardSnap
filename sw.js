@@ -1,13 +1,13 @@
 // sw.js (owner: pwa-offline-expert). Scope: whole site. Bump V when the SHELL list or a cache rule changes.
 // Shell = network-first (a deploy shows at once, offline falls back to the cache).
 // Vendor = cache-first (versioned folders, so a cached file is never stale), pre-cached at install for offline OCR/export.
-const V = 1;
+const V = 2;
 const SHELL_CACHE = `boardsnap-shell-v${V}`;
 const VENDOR_CACHE = `boardsnap-vendor-v${V}`;
 const CURRENT = [SHELL_CACHE, VENDOR_CACHE];
 
 const SHELL = [
-  './', 'index.html', 'how-it-works.html', 'resources.html', 'css/style.css',
+  './', 'index.html', 'how-it-works.html', 'resources.html', 'css/style.css', 'js/how-it-works.js', 'eval/results.json',
   'js/app.js', 'js/cv-client.js', 'js/cv-worker.js', 'js/db.js', 'js/sw-register.js',
   'js/cv/pipeline.js', 'js/ocr/ocr-client.js', 'js/export/docs.js', 'js/export/text.js',
   'samples/synthetic-board-01.jpg', 'samples/synthetic-board-02.jpg',

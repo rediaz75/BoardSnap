@@ -1157,6 +1157,25 @@ async function m5Checks(browser) {
   });
 }
 
+// M6 (added by the main session): How it works fills the score table from eval/results.json.
+async function m6Checks(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+  const page = await ctx.newPage(); const errs = [];
+  page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  try {
+    await step('m6-scores', 'M6: How it works fills the score table from eval/results.json (mixed set labelled)', async () => {
+      await page.goto(BASE + 'how-it-works.html');
+      const ok = await page.waitForFunction(() => { const t = document.getElementById('score-table');
+        return t && !t.hidden && document.querySelectorAll('#score-body tr').length >= 2; }, null, { timeout: 15000 }).then(() => true, () => false);
+      const text = await page.textContent('#score-body').catch(() => '');
+      const r = await page.request.get(BASE + 'eval/results.json');
+      check('m6-scores', 'M6: How it works fills the score table from eval/results.json (mixed set labelled)',
+        ok && /mixed/i.test(text) && r.status() === 200 && errs.length === 0,
+        `table filled: ${ok}; rows text "${text.replace(/\s+/g, ' ').slice(0, 140)}"; results.json HTTP ${r.status()}; console errors ${errs.length}`);
+    });
+  } finally { await ctx.close(); }
+}
+
 async function main() {
   fs.mkdirSync(SHOTS, { recursive: true });
   const browser = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
@@ -1180,6 +1199,7 @@ async function main() {
     await m3Checks(browser);
     await m4Checks(browser);
     await m5Checks(browser);
+    await m6Checks(browser);
     thenableCheck();
     wasmCheck();
     consoleChecks();

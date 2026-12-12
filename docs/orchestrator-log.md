@@ -97,3 +97,27 @@ Honest record of who did what. "Main session" = Claude Code working directly, no
   - F3: Reset waits with no retry message if another tab blocks the delete.
   - Not tested: quota, two-tab blocked upgrade, the update bar, Safari and phones.
   - Wren review skipped (lean); live check not possible from here.
+
+## M6: test set, evaluation, How it works scores (2026-12-12)
+- **Owner input:** uploaded 20 images plus transcripts.
+- **Main session checked them:** only board-10 and board-11 carry camera EXIF (Pixel 8a). Most of the rest look like web images: a © watermark, a Reddit post, an Instagram handle, and one drawn graphic.
+  - Reported to the owner. The owner chose option C: evaluate the mixed set now, labelled by source, and swap in the owner's own photos before Dec 13.
+- **eval-analyst (subagent):**
+  - labelling page, `labels.json` (sources: 2 own-photo, 18 "web (source not recorded)", plus 2 synthetic samples);
+  - `eval/run-eval.mjs` and `results.json`;
+  - first run: 22 rows, 0 errors.
+- **Sable (subagent):** How it works techniques, score table from `results.json`, and two failure cases (board-10, board-19).
+- **Main session, itself:**
+  - netlify.toml no-cache rules for `/eval/*` and `/testset/*`;
+  - `sw.js`: added `js/how-it-works.js` and `eval/results.json` to the shell, bumped V to 2;
+  - smoke check m6-scores.
+- **Smoke:** 79 PASS / 0 FAIL / 1 SKIP. No separate QA subagent this milestone (lean); m4-burst failed once on timing in Sable's run, so watch it.
+- **Results** (headless Chromium in a container):
+  - OCR word accuracy raw → BoardSnap, mixed set: 26.9 % → 33.8 % (floored); CER 0.603 → 0.363. Clean better on 15 of 22.
+  - Own photos: n = 2 only.
+  - Corners: unlabelled except the synthetic images.
+- **Open (owner):**
+  - click the corners in `testset/label.html`;
+  - replace the web images with own photos;
+  - record or credit the web sources, or remove the watermarked and social-media images (02, 04, 20);
+  - re-run `node eval/run-eval.mjs`.

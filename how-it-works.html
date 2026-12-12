@@ -7,6 +7,7 @@
   <title>How BoardSnap works</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/how-it-works.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -23,6 +24,9 @@
       <p class="note">This page describes the plan for the whole app. Right now you can open a photo and see it; the steps below arrive one update at a time.</p>
 
       <h2>The steps</h2>
+      <ol class="pipe" aria-label="Pipeline">
+        <li>Photo</li><li>Detect</li><li>Warp</li><li>Clean</li><li>OCR</li><li>Export</li>
+      </ol>
       <ol>
         <li>Take or choose a photo.</li>
         <li>Find the board.</li>
@@ -53,8 +57,62 @@
       <h2>Privacy</h2>
       <p>Your photos never leave this device. There is no account, no upload and no outside service that sees them. All the code is stored with the app, not loaded from other websites.</p>
 
+      <h2>Every technique</h2>
+      <p>Lab numbers come from the course plan in PROJECT-SCOPE.md. Where no lab is named, the cell says so.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Techniques table, scrolls sideways on small screens">
+        <table class="data">
+          <thead><tr><th scope="col">Technique</th><th scope="col">Course group / lab</th><th scope="col">File</th><th scope="col">What it does here</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Grey, blur, Canny edges</th><td>A, Lab 08</td><td><code>js/cv/pipeline.js</code></td><td>Turns the photo into an edge map to find the board.</td></tr>
+            <tr><th scope="row">Contours + approxPolyDP</th><td>B, Lab 05</td><td><code>js/cv/pipeline.js</code></td><td>Picks the largest four-sided shape as the board.</td></tr>
+            <tr><th scope="row">Hough lines (fallback)</th><td>B, Lab 09</td><td><code>js/cv/pipeline.js</code></td><td>Builds corners from straight lines when no clean outline exists.</td></tr>
+            <tr><th scope="row">Perspective transform + warp</th><td>B, Lab 11</td><td><code>js/cv/pipeline.js</code></td><td>Straightens the tilted board into a flat rectangle.</td></tr>
+            <tr><th scope="row">Background division</th><td>not named in the plan</td><td><code>js/cv/pipeline.js</code></td><td>Divides out shadows and uneven light.</td></tr>
+            <tr><th scope="row">Adaptive threshold</th><td>not named in the plan</td><td><code>js/cv/pipeline.js</code></td><td>Makes a crisp black-and-white version for reading.</td></tr>
+            <tr><th scope="row">HSV colour</th><td>A, Lab 03</td><td><code>js/cv/pipeline.js</code></td><td>Keeps marker colours and boosts pale ink.</td></tr>
+            <tr><th scope="row">Vectorize (contours to SVG)</th><td>B, Lab 05</td><td><code>js/cv/pipeline.js</code></td><td>Traces the ink into shapes for SVG export.</td></tr>
+            <tr><th scope="row">Tesseract LSTM OCR</th><td>C, Lab 19</td><td><code>js/ocr/ocr-client.js</code></td><td>Reads the words, with positions and confidence.</td></tr>
+            <tr><th scope="row">IndexedDB</th><td>not a course lab</td><td><code>js/db.js</code></td><td>Keeps saved scans in the browser.</td></tr>
+            <tr><th scope="row">Service Worker</th><td>not a course lab</td><td><code>sw.js</code></td><td>Stores the app so it opens offline.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
       <h2>Results</h2>
-      <p>Results arrive when the test set has run.</p>
+      <p id="results-meta" class="muted" role="status">Loading scores&hellip;</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Score table, scrolls sideways on small screens">
+        <table class="data" id="score-table" hidden>
+          <thead><tr>
+            <th scope="col">Source</th><th scope="col">Images</th><th scope="col">Corner detection</th>
+            <th scope="col">Word accuracy, raw &rarr; BoardSnap*</th><th scope="col">Character errors, raw &rarr; BoardSnap</th>
+            <th scope="col">Cleaner better / worse</th><th scope="col">Median ms per stage</th>
+          </tr></thead>
+          <tbody id="score-body"></tbody>
+        </table>
+      </div>
+      <p id="results-foot" class="small muted" hidden></p>
+      <p class="note">Most test images are web images (sources not recorded); only 2 are the owner's own photos; real photos will replace them.</p>
+
+      <h2>Two failure cases</h2>
+      <p>Both are in the test set. The numbers below are read from the same results file.</p>
+      <div class="cases">
+        <figure class="case" id="case-board-10">
+          <a href="testset/images/board-10.jpg"><img src="testset/images/board-10.jpg" alt="Own photo of a whiteboard grocery list, taken at an angle with glare on a yellow frame" width="180" loading="lazy"></a>
+          <figcaption>
+            <h3>board-10 (own photo)</h3>
+            <p>The detected corners hug the yellow frame instead of the board, and glare and handwriting make it worse. The reader turns the title line into junk: &ldquo;Groceries&rdquo; came out as &ldquo;Jc So&rdquo; on the second line of the cleaned version.</p>
+            <p class="small muted case-nums">Loading numbers&hellip;</p>
+          </figcaption>
+        </figure>
+        <figure class="case" id="case-board-19">
+          <a href="testset/images/board-19.jpg"><img src="testset/images/board-19.jpg" alt="Web photo of a board listing five things to remember, tilted" width="180" loading="lazy"></a>
+          <figcaption>
+            <h3>board-19 (web image)</h3>
+            <p>The line-based fallback found the wrong corners, so the straightened picture came out distorted. Cleaning made the reading worse, not better.</p>
+            <p class="small muted case-nums">Loading numbers&hellip;</p>
+          </figcaption>
+        </figure>
+      </div>
 
       <p><a class="back-link" href="index.html">Back to BoardSnap</a><br><a class="back-link" href="resources.html">Resources</a></p>
     </main>
