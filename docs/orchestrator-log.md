@@ -138,3 +138,13 @@ Honest record of who did what. "Main session" = Claude Code working directly, no
   - live Netlify check and real-phone testing (owner; the proxy blocks it here);
   - Wren's ux-spec §5.1 still says "Export" where the build has "Rename";
   - corner labels, own photos and web credits (owner, from M6).
+
+## M6 update: owner replaced 3 web images (2026-12-12)
+- **Owner, on GitHub:** replaced board-02, board-04 and board-20 with own photos (Pixel 8a EXIF; GPS holds image direction only, no coordinates), and updated `testset/transcripts.txt`.
+- **Main session, itself:**
+  - synced `testset/labels.json`: board-02.webp → .jpg, the new texts, source own-photo, corners null;
+  - re-ran `node eval/run-eval.mjs`: 22 rows, 0 errors, console_errors [];
+  - made the How it works source note read the counts from `results.json`;
+  - updated the README numbers;
+  - smoke: 79 / 0 / 1.
+- **Results:** own photos (n = 5) 11.8 % → 37.8 % word accuracy, CER 2.54 → 0.28. Mixed set 23.3 % → 35.4 %, CER 0.90 → 0.35. Clean better on 16 of 22.

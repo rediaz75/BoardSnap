@@ -9,53 +9,53 @@
  "console_errors": [],
  "by_source": {
   "web": {
-   "n": 18,
+   "n": 15,
    "n_errors": 0,
    "corners": "not labelled yet",
    "ocr": {
-    "n": 18,
-    "wordAccRaw": 0.077,
-    "wordAccClean": 0.284,
-    "wordAccRawClipped": 0.25,
-    "wordAccCleanClipped": 0.286,
+    "n": 15,
+    "wordAccRaw": -0.001,
+    "wordAccClean": 0.279,
+    "wordAccRawClipped": 0.206,
+    "wordAccCleanClipped": 0.282,
     "accNote": "1-WER can be negative when the reader invents words; Clipped = each image floored at 0 before averaging",
-    "cerRaw": 0.411,
-    "cerClean": 0.388,
-    "cleanBetter": 12,
-    "cleanWorse": 5,
+    "cerRaw": 0.444,
+    "cerClean": 0.406,
+    "cleanBetter": 11,
+    "cleanWorse": 3,
     "same": 1
    },
    "medianMs": {
-    "detect": 33.3,
-    "warp": 11.7,
-    "clean": 19.6,
-    "ocrRaw": 240.4,
-    "ocrClean": 173.8
+    "detect": 35.2,
+    "warp": 12.8,
+    "clean": 20.6,
+    "ocrRaw": 265,
+    "ocrClean": 183.8
    }
   },
   "own-photo": {
-   "n": 2,
+   "n": 5,
    "n_errors": 0,
    "corners": "not labelled yet",
    "ocr": {
-    "n": 2,
-    "wordAccRaw": -3.917,
-    "wordAccClean": 0.062,
-    "wordAccRawClipped": 0,
-    "wordAccCleanClipped": 0.313,
+    "n": 5,
+    "wordAccRaw": -3.027,
+    "wordAccClean": 0.245,
+    "wordAccRawClipped": 0.118,
+    "wordAccCleanClipped": 0.378,
     "accNote": "1-WER can be negative when the reader invents words; Clipped = each image floored at 0 before averaging",
-    "cerRaw": 2.718,
-    "cerClean": 0.366,
-    "cleanBetter": 1,
-    "cleanWorse": 1,
+    "cerRaw": 2.538,
+    "cerClean": 0.281,
+    "cleanBetter": 3,
+    "cleanWorse": 2,
     "same": 0
    },
    "medianMs": {
-    "detect": 23.1,
-    "warp": 69.4,
-    "clean": 102.6,
-    "ocrRaw": 1068.8,
-    "ocrClean": 469.5
+    "detect": 29.6,
+    "warp": 70.1,
+    "clean": 104,
+    "ocrRaw": 1039.1,
+    "ocrClean": 577.7
    }
   },
   "synthetic": {
@@ -84,11 +84,11 @@
     "same": 0
    },
    "medianMs": {
-    "detect": 12.3,
-    "warp": 26.1,
-    "clean": 40.1,
-    "ocrRaw": 378.9,
-    "ocrClean": 311.9
+    "detect": 13.8,
+    "warp": 27.4,
+    "clean": 41.4,
+    "ocrRaw": 386.9,
+    "ocrClean": 347.8
    }
   }
  },
@@ -111,11 +111,11 @@
     "same": 0
    },
    "medianMs": {
-    "detect": 58.1,
-    "warp": 12.3,
-    "clean": 19.7,
-    "ocrRaw": 500.5,
-    "ocrClean": 110.3
+    "detect": 61.6,
+    "warp": 12.8,
+    "clean": 20.6,
+    "ocrRaw": 540.6,
+    "ocrClean": 111.6
    }
   }
  },
@@ -133,23 +133,23 @@
   },
   "ocr": {
    "n": 22,
-   "wordAccRaw": -0.228,
-   "wordAccClean": 0.314,
-   "wordAccRawClipped": 0.269,
-   "wordAccCleanClipped": 0.338,
+   "wordAccRaw": -0.623,
+   "wordAccClean": 0.321,
+   "wordAccRawClipped": 0.233,
+   "wordAccCleanClipped": 0.354,
    "accNote": "1-WER can be negative when the reader invents words; Clipped = each image floored at 0 before averaging",
-   "cerRaw": 0.603,
-   "cerClean": 0.363,
-   "cleanBetter": 15,
-   "cleanWorse": 6,
+   "cerRaw": 0.9,
+   "cerClean": 0.353,
+   "cleanBetter": 16,
+   "cleanWorse": 5,
    "same": 1
   },
   "medianMs": {
-   "detect": 30.4,
-   "warp": 17.6,
-   "clean": 25,
-   "ocrRaw": 285.1,
-   "ocrClean": 197.4
+   "detect": 30,
+   "warp": 23.4,
+   "clean": 35.5,
+   "ocrRaw": 317.4,
+   "ocrClean": 250.7
   },
   "label": "OVERALL, MIXED SET (own-photo + web + synthetic); read by_source for each part"
  },
@@ -167,11 +167,11 @@
    "method": "fallback",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 58.1,
-    "warp": 12.3,
-    "clean": 19.7,
-    "ocrRaw": 500.5,
-    "ocrClean": 110.3
+    "detect": 61.6,
+    "warp": 12.8,
+    "clean": 20.6,
+    "ocrRaw": 540.6,
+    "ocrClean": 111.6
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -206,21 +206,21 @@
    "ocrCleanText": "WHITEBOARD\n———TiPS {gy TRICKS———"
   },
   {
-   "file": "board-02.webp",
-   "source": "web (source not recorded)",
+   "file": "board-02.jpg",
+   "source": "own-photo",
    "synthetic": false,
    "conditions": [],
    "textLabelled": true,
-   "width": 1080,
-   "height": 1440,
-   "method": "hough",
+   "width": 2268,
+   "height": 4032,
+   "method": "fallback",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 54.3,
-    "warp": 25.3,
-    "clean": 40.3,
-    "ocrRaw": 372.9,
-    "ocrClean": 350.8
+    "detect": 37.8,
+    "warp": 70.1,
+    "clean": 97.5,
+    "ocrRaw": 1039.1,
+    "ocrClean": 989.1
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -229,30 +229,30 @@
    "cornerNote": "not labelled yet",
    "detectedCorners": [
     [
-     42,
-     190
+     113,
+     202
     ],
     [
-     1033,
-     172
+     2152,
+     202
     ],
     [
-     1066,
-     1088
+     2152,
+     3828
     ],
     [
-     28,
-     1032
+     113,
+     3828
     ]
    ],
-   "werRaw": 0.333,
-   "werClean": 0.467,
-   "cerRaw": 0.266,
-   "cerClean": 0.241,
-   "wordAccRaw": 0.667,
-   "wordAccClean": 0.533,
-   "ocrRawText": "The quick brown fox\n| Jumped Over the |\n\nlozy dog           |\n\nHOW'S wy ovdurting”",
-   "ocrCleanText": "| r| Yondwriting a\nThe quick brown fox\n| Jumped Over the |\n| loz dog.\n1 Bate mn wavdowshing"
+   "werRaw": 0.611,
+   "werClean": 1.167,
+   "cerRaw": 0.142,
+   "cerClean": 0.381,
+   "wordAccRaw": 0.389,
+   "wordAccClean": -0.167,
+   "ocrRawText": "L   Dinners         |\n\\  §   Mon: Moje Chicken ¢ Rice\nToe: Gaelic Heeb Salmon | |\n|     Wed : Meditecranean Bow)   /\n:    The: Steak & Veggies    ’\n>  i: Cash Crimaverg",
+   "ocrCleanText": "-      mg\nDinners           el\nMon: Moje Chicken ¢ Rice\n© Toe: Garlic Herb Salmon\n    Wed : Mediter ranean Bow)\n|  The: Steal & Vesgies\n\ni: Pasta Erimaverg\nJ       a\n\nNe :    — ~ =\n\ngm yl                    hy  % /, 4\n\n:  a :  UGREEN    | |"
   },
   {
    "file": "board-03.jpg",
@@ -266,10 +266,10 @@
    "cornersUsed": "detected",
    "timings": {
     "detect": 20,
-    "warp": 5.4,
-    "clean": 9.8,
-    "ocrRaw": 139,
-    "ocrClean": 166.5
+    "warp": 6.8,
+    "clean": 10.3,
+    "ocrRaw": 146.2,
+    "ocrClean": 171
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -305,20 +305,20 @@
   },
   {
    "file": "board-04.jpg",
-   "source": "web (source not recorded)",
+   "source": "own-photo",
    "synthetic": false,
    "conditions": [],
    "textLabelled": true,
-   "width": 640,
-   "height": 480,
-   "method": "contour",
+   "width": 4032,
+   "height": 2268,
+   "method": "hough",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 8.6,
-    "warp": 3.3,
-    "clean": 5.3,
-    "ocrRaw": 166.2,
-    "ocrClean": 87.9
+    "detect": 31,
+    "warp": 68.6,
+    "clean": 104,
+    "ocrRaw": 1020.9,
+    "ocrClean": 638.4
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -327,30 +327,30 @@
    "cornerNote": "not labelled yet",
    "detectedCorners": [
     [
-     122,
-     89
+     532,
+     73
     ],
     [
-     526,
-     93
+     3475,
+     133
     ],
     [
-     527,
-     370
+     3511,
+     2132
     ],
     [
-     130,
-     392
+     969,
+     2132
     ]
    ],
-   "werRaw": 0.6,
-   "werClean": 1,
-   "cerRaw": 0.122,
-   "cerClean": 0.293,
-   "wordAccRaw": 0.4,
-   "wordAccClean": 0,
-   "ocrRawText": "|\nDremium Whiteboard\nSmooth Whiting Surface\n|           me\n| ——",
-   "ocrCleanText": "Dremium Whiteboard\n\nSmooth Whiting Surface\n\nJE agen\nf——"
+   "werRaw": 0.8,
+   "werClean": 0.4,
+   "cerRaw": 0.395,
+   "cerClean": 0.235,
+   "wordAccRaw": 0.2,
+   "wordAccClean": 0.6,
+   "ocrRawText": "_—_            i\n>         |    - check pool chemicals       |\nBE ~ Ooy utility boi [|              hoa\nRR cr te omeils       ey,\n”   = lock back gate",
+   "ocrCleanText": "= Don't Foret\n=    - check pool chemicals\nf ~ -ceply +o emails\n\n|    — lock back gate        |"
   },
   {
    "file": "board-05.webp",
@@ -363,11 +363,11 @@
    "method": "contour",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 39.1,
-    "warp": 25.7,
-    "clean": 27.9,
-    "ocrRaw": 161.8,
-    "ocrClean": 116.4
+    "detect": 38.1,
+    "warp": 24.4,
+    "clean": 38,
+    "ocrRaw": 166,
+    "ocrClean": 118.7
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -412,11 +412,11 @@
    "method": "hough",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 49.7,
-    "warp": 23.7,
-    "clean": 39.7,
-    "ocrRaw": 318.6,
-    "ocrClean": 226
+    "detect": 51.9,
+    "warp": 28.6,
+    "clean": 43.3,
+    "ocrRaw": 328.5,
+    "ocrClean": 236.2
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -461,11 +461,11 @@
    "method": "hough",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 29.2,
-    "warp": 5.3,
-    "clean": 9.4,
-    "ocrRaw": 395.5,
-    "ocrClean": 79.6
+    "detect": 23.2,
+    "warp": 5.4,
+    "clean": 8.2,
+    "ocrRaw": 417.2,
+    "ocrClean": 99.9
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -510,11 +510,11 @@
    "method": "fallback",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 34.2,
-    "warp": 24.6,
-    "clean": 38.1,
-    "ocrRaw": 191.7,
-    "ocrClean": 129.9
+    "detect": 27.6,
+    "warp": 25.9,
+    "clean": 39.8,
+    "ocrRaw": 200.3,
+    "ocrClean": 142.1
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -559,11 +559,11 @@
    "method": "fallback",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 32.4,
-    "warp": 22,
-    "clean": 32.6,
-    "ocrRaw": 184.1,
-    "ocrClean": 89.5
+    "detect": 36,
+    "warp": 18.9,
+    "clean": 28.9,
+    "ocrRaw": 200.6,
+    "ocrClean": 94.4
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -608,11 +608,11 @@
    "method": "hough",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 22.5,
-    "warp": 64.1,
-    "clean": 101.8,
-    "ocrRaw": 633.1,
-    "ocrClean": 419.9
+    "detect": 22.7,
+    "warp": 65.6,
+    "clean": 100.1,
+    "ocrRaw": 614.8,
+    "ocrClean": 424.8
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -657,11 +657,11 @@
    "method": "hough",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 23.7,
-    "warp": 74.8,
-    "clean": 103.4,
-    "ocrRaw": 1504.6,
-    "ocrClean": 519.1
+    "detect": 25.9,
+    "warp": 74.2,
+    "clean": 106.8,
+    "ocrRaw": 1465.6,
+    "ocrClean": 542.3
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -706,11 +706,11 @@
    "method": "fallback",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 72.7,
-    "warp": 67.9,
-    "clean": 111.4,
-    "ocrRaw": 2373,
-    "ocrClean": 2403.5
+    "detect": 71.1,
+    "warp": 86.7,
+    "clean": 125.6,
+    "ocrRaw": 2691.4,
+    "ocrClean": 2506.6
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -755,11 +755,11 @@
    "method": "fallback",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 23.3,
-    "warp": 10,
-    "clean": 16.7,
-    "ocrRaw": 405.3,
-    "ocrClean": 372.6
+    "detect": 30.3,
+    "warp": 9.5,
+    "clean": 15.1,
+    "ocrRaw": 352.8,
+    "ocrClean": 394.7
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -804,11 +804,11 @@
    "method": "fallback",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 19.6,
-    "warp": 7.9,
-    "clean": 12.3,
-    "ocrRaw": 139,
-    "ocrClean": 143.2
+    "detect": 19.3,
+    "warp": 7.4,
+    "clean": 11.8,
+    "ocrRaw": 115.8,
+    "ocrClean": 130.3
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -853,11 +853,11 @@
    "method": "fallback",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 27.9,
-    "warp": 5.1,
-    "clean": 8,
-    "ocrRaw": 175.4,
-    "ocrClean": 170.6
+    "detect": 24.1,
+    "warp": 4.9,
+    "clean": 7.7,
+    "ocrRaw": 224.1,
+    "ocrClean": 212
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -902,11 +902,11 @@
    "method": "fallback",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 31.6,
-    "warp": 11.1,
-    "clean": 19.6,
-    "ocrRaw": 290.8,
-    "ocrClean": 211.4
+    "detect": 29.5,
+    "warp": 11.3,
+    "clean": 17,
+    "ocrRaw": 306.2,
+    "ocrClean": 226.1
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -951,11 +951,11 @@
    "method": "hough",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 47,
-    "warp": 21.2,
-    "clean": 37.9,
-    "ocrRaw": 264.4,
-    "ocrClean": 183.4
+    "detect": 48.4,
+    "warp": 22.5,
+    "clean": 33.1,
+    "ocrRaw": 265,
+    "ocrClean": 183.8
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -1000,11 +1000,11 @@
    "method": "fallback",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 34.7,
-    "warp": 14,
-    "clean": 22.2,
-    "ocrRaw": 279.5,
-    "ocrClean": 246.5
+    "detect": 41.6,
+    "warp": 17.7,
+    "clean": 26.3,
+    "ocrRaw": 291,
+    "ocrClean": 265.2
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -1049,11 +1049,11 @@
    "method": "hough",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 37.9,
-    "warp": 3.4,
-    "clean": 5.6,
-    "ocrRaw": 188,
-    "ocrClean": 349.2
+    "detect": 35.2,
+    "warp": 3.1,
+    "clean": 5.5,
+    "ocrRaw": 201,
+    "ocrClean": 273.1
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -1089,20 +1089,20 @@
   },
   {
    "file": "board-20.jpg",
-   "source": "web (source not recorded)",
+   "source": "own-photo",
    "synthetic": false,
    "conditions": [],
    "textLabelled": true,
-   "width": 302,
-   "height": 494,
+   "width": 2268,
+   "height": 4032,
    "method": "hough",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 20.6,
-    "warp": 2.8,
-    "clean": 5,
-    "ocrRaw": 216.5,
-    "ocrClean": 177.1
+    "detect": 29.6,
+    "warp": 73.7,
+    "clean": 106.9,
+    "ocrRaw": 3771.3,
+    "ocrClean": 577.7
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -1111,30 +1111,30 @@
    "cornerNote": "not labelled yet",
    "detectedCorners": [
     [
-     15,
-     5
+     0,
+     294
     ],
     [
-     297,
-     15
+     2189,
+     131
     ],
     [
-     291,
-     393
+     1784,
+     3004
     ],
     [
-     22,
-     416
+     215,
+     3307
     ]
    ],
-   "werRaw": 0.667,
-   "werClean": 0.606,
-   "cerRaw": 0.34,
-   "cerClean": 0.362,
-   "wordAccRaw": 0.333,
-   "wordAccClean": 0.394,
-   "ocrRawText": "|    1]\nhust [¢\nChehs- uh 1] verb\nTo have the: courage;\nconfides self belief,\nand SUE-detinahen\n+ qo out here and\nEA\nwork 17 Ou .\nVou Find he oper\nfl     voor\nYou wang in ie\n@SUCARF",
-   "ocrCleanText": "hustle\n\n[hubs uh 1] vb\nTo have the ceuray;\nconfidmer, sUf bel,\n\nand (Sef detirmingiony\n+o go out there and\nwork tou unhil\nYou find Fe [oprrurde\n.     PM   IY   H"
+   "werRaw": 8.889,
+   "werClean": 0.333,
+   "cerRaw": 6.716,
+   "cerClean": 0.054,
+   "wordAccRaw": -7.889,
+   "wordAccClean": 0.667,
+   "ocrRawText": "ee                   Qo res\nFE                                                —                   «0\nyo\n\"\ni\n‘\n[oday             =\n.                                       k\n9   00 —  Deep   Wor\nLJ\n“ »\nA)          °                                                          3\n00 - Lunc\n°\nA                           =                 A       n\n1:30 - Calls  d     d\n[Jd\n       *00 -  Errands\n[4\nr       ",
+   "ocrCleanText": "Today\n900 - deep Work\n12:00 ~ Lunch\n1:30 - Calls ¢ Admin\nH:00 - Ecrands\n600- Dinner"
   },
   {
    "file": "synthetic-board-01.jpg",
@@ -1147,11 +1147,11 @@
    "method": "contour",
    "cornersUsed": "labelled",
    "timings": {
-    "detect": 13.3,
-    "warp": 21.1,
-    "clean": 35.8,
-    "ocrRaw": 440.2,
-    "ocrClean": 403.5
+    "detect": 13.6,
+    "warp": 27.7,
+    "clean": 40.7,
+    "ocrRaw": 474.5,
+    "ocrClean": 417.4
    },
    "matsAlive": 0,
    "cornerPx": 4.6,
@@ -1195,11 +1195,11 @@
    "method": "contour",
    "cornersUsed": "labelled",
    "timings": {
-    "detect": 11.2,
-    "warp": 31,
-    "clean": 44.5,
-    "ocrRaw": 317.7,
-    "ocrClean": 220.3
+    "detect": 14,
+    "warp": 27.1,
+    "clean": 42.1,
+    "ocrRaw": 299.3,
+    "ocrClean": 278.2
    },
    "matsAlive": 0,
    "cornerPx": 3.9,

@@ -43,6 +43,9 @@
     });
     body.appendChild(row('Overall (mixed set)', d.summary, 'total'));
     $('score-table').hidden = false;
+    var bs = d.by_source, own = bs['own-photo'] ? bs['own-photo'].n : 0, web = bs.web ? bs.web.n : 0;
+    $('source-note').textContent = 'Of the ' + (own + web) + ' test photos, ' + own + ' are the owner\u2019s own photos and ' + web +
+      ' are web images (sources not recorded); own photos are replacing the web images.';
     var note = d.summary.ocr.accNote || '';
     $('results-foot').textContent = '* Word accuracy is floored at 0 for each image before averaging. ' + note + '. Corner detection is only scored where the true corners were marked by hand.';
     $('results-foot').hidden = false;

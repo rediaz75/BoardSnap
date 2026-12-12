@@ -44,23 +44,23 @@ Other parts:
 
 ## How well it works (test set and results)
 - **Test set** (`testset/`, details in `testset/README.md`): 20 images plus 2 synthetic samples. **Honest note:**
-  - only **2 are the owner's own photos** (board-10, board-11, Pixel 8a);
-  - **18 are web images** whose sources were not recorded;
+  - **5 are the owner's own photos** (board-02, 04, 10, 11, 20; Pixel 8a);
+  - **15 are web images** whose sources were not recorded;
   - 1 of those (board-01) is a drawn graphic, not a photo.
 
   The owner is replacing the web images with their own photos. The ground truth (text, and corners once clicked in `testset/label.html`) is in `testset/labels.json`.
 - **Run:** `node eval/run-eval.mjs` runs the real app pipeline in headless Chromium and writes `eval/results.json`. The How it works page reads that file, so the page always shows the latest run.
-- **Latest run (2026-12-12, headless Chromium in a Linux container, not a phone).** OCR word accuracy (1 − WER, each image floored at 0), raw photo → after BoardSnap:
+- **Latest run (2026-12-12, after 3 own photos replaced web images; headless Chromium in a Linux container, not a phone).** OCR word accuracy (1 − WER, each image floored at 0), raw photo → after BoardSnap:
 
   | Source | n | Word accuracy | Character error rate |
   |---|---|---|---|
-  | Owner's own photos | 2 | 0 % → 31 % | 2.72 → 0.37 |
-  | Web images | 18 | 25 % → 29 % | 0.41 → 0.39 |
+  | Owner's own photos | 5 | 12 % → 38 % | 2.54 → 0.28 |
+  | Web images | 15 | 21 % → 28 % | 0.44 → 0.41 |
   | Synthetic | 2 | 72 % → 83 % | 0.22 → 0.14 |
-  | **All, mixed set** | 22 | **27 % → 34 %** | **0.60 → 0.36** |
+  | **All, mixed set** | 22 | **23 % → 35 %** | **0.90 → 0.35** |
 
-  - Clean-up helped OCR on 15 of 22 images and hurt it on 6.
-  - Median times: detect ≈ 30 ms, warp ≈ 20 ms, clean ≈ 30 ms, OCR ≈ 200 ms.
+  - Clean-up helped OCR on 16 of 22 images and hurt it on 5.
+  - Median times (all 22): detect ≈ 30 ms, warp ≈ 23 ms, clean ≈ 36 ms, OCR ≈ 250 ms (own 12 MP photos are slower: warp ≈ 70 ms, clean ≈ 104 ms).
   - Corner accuracy: only the synthetic images are labelled so far (2/2 detected, 0.21 % of the diagonal). The others show "not labelled yet".
   - These numbers will change when the corners are labelled and real photos replace the web images: see `eval/results.json` for the current values.
 - **Failure cases** (shown on the How it works page):
@@ -123,5 +123,5 @@ What `netlify.toml` does:
 ## Credits
 - OpenCV.js 4.13.0 (Apache 2.0)
 - Tesseract.js 7.0.0 (Apache 2.0), docx 9.16.2 (MIT), jsPDF 4.2.1 (MIT); versions, sources and SHA-256 are in `js/vendor/README.md`
-- Test images: see `testset/README.md` (2 own photos; 18 web images, sources not recorded)
+- Test images: see `testset/README.md` (5 own photos; 15 web images, sources not recorded)
 - The links the project relies on are listed in `resources.html`.
