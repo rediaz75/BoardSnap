@@ -2,7 +2,7 @@
 title: "BoardSnap: whiteboard photos to clean, editable notes, entirely in the browser"
 ---
 
-<div class="meta">[OWNER: full name] · CAI 2840 Computer Vision, Miami Dade College · Live app: https://boardsnap.netlify.app · Code: https://github.com/rediaz75/BoardSnap</div>
+<div class="meta">Ramon Diaz · CAI 2840 Computer Vision, Miami Dade College · Live app: https://boardsnap.netlify.app · Code: https://github.com/rediaz75/BoardSnap</div>
 
 ## 1. The problem
 
