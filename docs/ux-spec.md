@@ -356,3 +356,13 @@ Plain language, no jargon without a one-line explanation. **No numbers until M6*
 - Exact Tesseract cache database name for Reset app data: **Open** (confirm in DevTools, per the reset-app-data skill).
 - Contrast ratios on glass: **Open** until measured on the built page.
 - Whether `capture="environment"` opens the camera on every phone browser: it is a hint (MDN); test on a real iPhone and Android.
+
+---
+
+## 11. M7 review decisions (2026-12-12, measured with headless Chromium + axe 4.14.1)
+
+- Default scan name: **"Whiteboard scan"** (the date already shows on the second line of the History item).
+- Reset blocked by another tab: show "Close other BoardSnap tabs to finish clearing." in `status` and the History error box while waiting; do not leave "Clearing app data…" alone.
+- Export clicked while an adjustment is queued: say "Still adjusting. Try again in a moment." in `status`; never return silently.
+- Open from History while the engine is not ready: show the message in the History error box (in context), not only in the status line.
+- Dark mode `.btn-danger` text must be dark (white on #ff9b94 measured 2.02:1).
