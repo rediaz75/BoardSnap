@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>BoardSnap: whiteboard photos to clean, editable notes, entirely in the browser</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">@page { size: Letter; margin: 1in; }
+body { font: 11pt/1.13 "Times New Roman", "Liberation Serif", serif; margin: 0; color: #000; }
+header h1, h1.title { font-size: 14pt; margin: 0 0 2pt; }
+.meta { font-size: 10pt; margin: 0 0 4pt; }
+h2 { font-size: 11.5pt; margin: 4pt 0 0; }
+p { margin: 0 0 3pt; text-align: justify; }
+.fig { font-size: 9.5pt; border: 1px solid #888; padding: 2pt 4pt; margin: 2pt 0 4pt; text-align: center; }
+table.res { border-collapse: collapse; font-size: 10pt; margin: 2pt auto 4pt; }
+table.res th, table.res td { border: 1px solid #888; padding: 0.5pt 5pt; text-align: left; }
+.refs { break-before: page; font-size: 10.5pt; }
+.refs p { text-align: left; }
+code { font-size: 10pt; }
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">BoardSnap: whiteboard photos to clean, editable notes,
+entirely in the browser</h1>
+</header>
+<div class="meta">
+[OWNER: full name] · CAI 2840 Computer Vision, Miami Dade College · Live
+app: https://boardsnap.netlify.app · Code:
+https://github.com/rediaz75/BoardSnap
+</div>
+<h2>1. The problem</h2>
+<p>Jonathan photographs the whiteboard at the end of class. The photo is
+taken at an angle, has glare and shadow, and its words cannot be
+searched or copied. So after class he spends <strong>about 20
+minutes</strong> re-typing the board notes by hand. Cloud scanner apps
+upload the photo to a server, a privacy worry for class content.
+BoardSnap aims to turn 20 minutes of typing into a minute of checking,
+without the photo leaving his device.</p>
+<h2>2. What the app does</h2>
+<p>The user (1) takes a photo, uploads one, uses a webcam, or tries a
+sample; (2) sees the board’s four corners found automatically and can
+drag any that are wrong; (3) gets a flattened, cleaned scan in colour or
+black-and-white, with sliders for whitening, ink and colour; (4) taps
+<strong>Read text</strong> for selectable, editable text over the scan,
+low-confidence words marked; (5) exports PNG, JPG, SVG (traced ink),
+TXT, Markdown, Word (.docx) or a searchable PDF. Scans are kept in an
+on-device history (IndexedDB); <strong>Reset app data</strong> wipes it.
+After the first visit it works offline (Service Worker). OpenCV.js
+4.13.0 [1] and Tesseract.js 7 [2] run as WebAssembly in Web Workers, so
+the page never freezes; every library is self-hosted on Netlify.</p>
+<h2>3. The computer vision behind it</h2>
+<div class="fig">
+photo → grey + blur + <b>Canny edges</b> → <b>largest 4-corner
+contour</b> (fallback: <b>Hough lines</b>) → user may drag corners →
+<b>perspective transform</b> → <b>background division</b> (shadow/glare)
+→ <b>Otsu/adaptive threshold</b> + <b>HSV colour masks</b> →
+<b>Tesseract OCR</b> → text, SVG, DOCX, PDF
+</div>
+<p>Technique names below carry the course lab they come from [8].<br />
+<strong>Finding the board (Labs 01, 05, 08, 09).</strong> The photo is
+converted to greyscale, blurred and passed to the Canny edge detector
+[1]. Contours are simplified to polygons and the largest convex
+four-cornered one is taken as the board. When the edge is broken (a
+tray, a person, glare), a Hough-line fallback intersects the strongest
+straight lines. <em>Why:</em> contours are fast (median detect 30 ms)
+and easy to correct, since the user sees and can move the four points;
+Hough is only a fallback because it can lock onto wrong lines (board-19
+below). A deep-learning document detector was not tried: it adds a model
+to download and self-host, lies outside the course labs, and we have no
+measurement showing it would do better.<br />
+<strong>Flattening (Lab 11).</strong>
+<code>getPerspectiveTransform</code> maps the four corners to a
+rectangle and <code>warpPerspective</code> redraws the board as if shot
+head-on [1], straightening the lines of text for OCR.<br />
+<strong>Cleaning (Labs 01–03, 10).</strong> A heavily blurred copy
+estimates the uneven background; dividing by it removes shadow and
+glare. Otsu and adaptive thresholding give a black-and-white ink mask,
+HSV masks keep marker colours, a median filter removes speckle; the ink
+mask is traced into contours for SVG (Lab 05).<br />
+<strong>Reading the text (Lab 19).</strong> Tesseract.js runs the
+Tesseract LSTM recogniser with the English model (about 3 MB,
+self-hosted) [2] on the cleaned scan; its words, boxes and confidences
+drive the text layer, DOCX [3] and searchable PDF [4]. <em>Why:</em> it
+runs fully on the device. Cloud OCR would upload Jonathan’s photo,
+breaking the app’s core promise. A transformer recogniser such as TrOCR
+was not tested, so we make no claim about it.</p>
+<h2>4. How well it works</h2>
+<p><strong>Test set.</strong> 22 images, and we say plainly that it is a
+<strong>mixed</strong> set: 5 of the author’s own phone photos (Pixel
+8a), 15 images from the web whose sources were not recorded (one is a
+drawn graphic, not a photo), and 2 <strong>synthetic</strong> boards
+generated by a script. Each has a typed transcript; corners are labelled
+only on the 2 synthetic images (“not labelled yet” for the rest).
+<code>node eval/run-eval.mjs</code> ran the real pipeline in headless
+Chromium 158 on a Linux container (4-core Xeon, 16 GB), <strong>not a
+phone</strong>, on 2026-12-12, writing <code>eval/results.json</code>
+[5]. <strong>Word accuracy</strong> = 1 − word error rate, floored at 0
+per image; <strong>CER</strong> (character error rate) exceeds 1 when
+OCR invents text.</p>
+<table class="res">
+<tr>
+<th>
+Source
+</th>
+<th>
+n
+</th>
+<th>
+Word accuracy, raw photo → after BoardSnap
+</th>
+<th>
+CER, raw → after
+</th>
+<th>
+Clean-up helped / hurt
+</th>
+</tr>
+<tr>
+<td>
+Own photos
+</td>
+<td>
+5
+</td>
+<td>
+11.8 % → 37.8 %
+</td>
+<td>
+2.54 → 0.28
+</td>
+<td>
+3 / 2
+</td>
+</tr>
+<tr>
+<td>
+Web images
+</td>
+<td>
+15
+</td>
+<td>
+20.6 % → 28.2 %
+</td>
+<td>
+0.44 → 0.41
+</td>
+<td>
+11 / 3 (1 same)
+</td>
+</tr>
+<tr>
+<td>
+Synthetic
+</td>
+<td>
+2
+</td>
+<td>
+71.6 % → 83.4 %
+</td>
+<td>
+0.22 → 0.14
+</td>
+<td>
+2 / 0
+</td>
+</tr>
+<tr>
+<td>
+<b>All (mixed)</b>
+</td>
+<td>
+22
+</td>
+<td>
+<b>23.3 % → 35.4 %</b>
+</td>
+<td>
+<b>0.90 → 0.35</b>
+</td>
+<td>
+16 / 5 (1 same)
+</td>
+</tr>
+</table>
+<p>Key result: flattening and cleaning raised OCR word accuracy from 23
+% to 35 % overall and from 12 % to 38 % on own photos. Absolute numbers
+are low; most boards are handwritten. Corners: both labelled (synthetic)
+images were detected, with a mean error of 4.3 px (0.21 % of the image
+diagonal); we make no corner-accuracy claim for real photos yet. Median
+times per stage were detect 30 ms, warp 23 ms, clean 36 ms and OCR 251
+ms; the 12-megapixel own photos were slower (warp 70 ms, clean 104 ms,
+OCR 578 ms). Every row ended with 0 OpenCV matrices alive.<br />
+<strong>Failure 1: board-10 (own photo, handwritten grocery
+list).</strong> The detected corners hug the board’s yellow plastic
+frame rather than the writing surface, and glare plus handwriting
+remain. OCR was poor before and after: word accuracy −33 % → −50 %
+before flooring (the reader invented more words than it got right), CER
+0.57 both times. Cause: the frame is a stronger rectangle than the board
+itself, and Tesseract is not built for handwriting.<br />
+<strong>Failure 2: board-19 (web image, list in capital
+letters).</strong> The contour search failed and the Hough fallback
+picked wrong lines, so the warp distorted the text. OCR got clearly
+worse: word accuracy 68.2 % → 0 % (−4.5 % before flooring), CER 0.20 →
+0.52. Lesson: when the corners are wrong, the cleaned scan is worse than
+the raw photo, which is why the user can always drag the corners and
+compare Original with Scanned.</p>
+<h2>5. Limits and responsible use</h2>
+<p>BoardSnap is not an exact transcript. It reads print far better than
+handwriting and does not read maths, diagrams or arrows. It must not be
+used for legal, medical or exam text: a student who studies a misread
+formula or date is harmed, so low-confidence words are marked and the
+image stays beside the text. <strong>Privacy:</strong> no image leaves
+the device; processing, OCR and history stay in the browser, and Reset
+deletes everything. A board photo may still show classmates’ faces or
+names; the app does not detect or blur faces, so users should crop them
+or ask before sharing. <strong>Bias:</strong> only the English model
+ships, so other languages and scripts are unsupported, and it favours
+print over handwriting; we did not audit its training data.
+<strong>Evaluation limits:</strong> a small mixed set, 15 unsourced web
+images, corners labelled only on synthetic images, timings from a
+container, not a phone. <strong>Security trade-off:</strong> the site’s
+Content-Security-Policy must allow <code>&#39;unsafe-eval&#39;</code>, because
+the official opencv.js build creates functions at run time [1, 6]; all
+scripts are still restricted to the site’s own files.</p>
+<h2>6. How I built it</h2>
+<p>I worked alone. The code, tests and documents were written by Claude
+Code [7] subagents, each owning one area (OpenCV, WebAssembly worker,
+OCR, exports, storage, offline, UI, UX, evaluation, QA, deployment, this
+paper), coordinated by an orchestrator session that planned each
+milestone, briefed experts in parallel, reviewed their work and ran a
+browser smoke test before each push (last: 79 pass, 0 fail, 1 skip);
+<code>docs/orchestrator-log.md</code> records who did what. I chose the
+problem and user, approved the scope, supplied the test photos and
+transcripts, and reviewed every milestone; when the first test set
+proved to be mostly web images, I chose to report it by source and began
+replacing it with my own photos. <strong>One thing I fixed
+myself:</strong> [OWNER: one thing I fixed myself, in your own
+words]</p>
+<section class="refs">
+<h2>References</h2>
+<p>[1] OpenCV 4.13.0, OpenCV.js tutorials (Canny, contours, Hough lines,
+geometric transformations, thresholding, morphology).
+https://docs.opencv.org/4.13.0/d5/d10/tutorial_js_root.html · release:
+https://github.com/opencv/opencv/releases/tag/4.13.0<br />
+[2] Tesseract.js 7.0.0. https://github.com/naptha/tesseract.js · English
+model <span class="citation" data-cites="tesseract.js-data/eng">@tesseract.js-data/eng</span> 1.0.0
+(4.0.0_best_int): https://registry.npmjs.org/<span class="citation" data-cites="tesseract.js-data/eng">@tesseract.js-data/eng</span>/-/eng-1.0.0.tgz<br />
+[3] docx 9.16.2 (Word export). https://github.com/dolanmiu/docx<br />
+[4] jsPDF 4.2.1 (PDF export). https://github.com/parallax/jsPDF<br />
+[5] BoardSnap test set and results: <code>testset/README.md</code>,
+<code>eval/results.json</code> (run 2026-12-12).
+https://github.com/rediaz75/BoardSnap<br />
+[6] Emscripten, Embind.
+https://emscripten.org/docs/porting/connecting_cpp_and_javascript/embind.html<br />
+[7] Claude Code, Anthropic. https://claude.com/claude-code<br />
+[8] CAI 2840 Computer Vision course labs 01, 02, 03, 05, 08, 09, 10, 11
+and 19, Miami Dade College (course materials, not public).</p>
+</section>
+</body>
+</html>

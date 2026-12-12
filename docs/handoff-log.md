@@ -152,3 +152,9 @@ tests/phone-walk.mjs (iPhone 13, Pixel 7 emulation): 45/1. FAIL: Tesseract core 
 
 ### ocr-expert (Lexi) → orchestrator, M7 console fix
 js/ocr/ocr-client.js: `debug_file: '/dev/null'` stops the Tesseract tprintf diagnostics from reaching the console. Eval before/after identical (word accuracy 0.269 → 0.338 floored, CER 0.603 → 0.363), console_errors []. Phone walk 46/0, smoke 79/0/1.
+
+## M8 handoffs (lean process)
+
+### pitch-and-paper-writer (Nora) → orchestrator, M8 paper draft
+deliverables/paper/ (paper.md, paper.html, style.css, paper.pdf): six headings, pipeline figure, results by source from eval/results.json, failure cases board-10 and board-19, 8 references. PDF: 2 body pages plus a references-only page 3 (Letter, 11 pt, 1-inch margins). Placeholders: [OWNER: full name], [OWNER: one thing I fixed myself] (≤ about 55 words to keep 2 pages). No sources found for TrOCR or DNN detectors, so the paper says "not tested". Needs: the owner's two items; confirmation of "cloud scanner apps upload the photo" and the course line.
+Main session edits: "wrote the scope" → "approved the scope" (not established); removed the unsupported "no self-hostable TrOCR build" claim; softened "low because handwritten" (causal, not measured). Re-rendered: 3 pages, page 3 = references.
