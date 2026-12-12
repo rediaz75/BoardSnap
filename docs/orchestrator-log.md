@@ -161,3 +161,17 @@ Honest record of who did what. "Main session" = Claude Code working directly, no
 - **Main session flagged two parts of the owner's first draft as contradicting the record:** "all 20 photographs" were not all own photos (5 of 20 are), and "integrated OCR" (the ocr-expert subagent wrote the code).
   - The owner approved an accurate version: own photos plus transcripts of all 20, replaced the 3 watermarked/username web images, and adding OCR was the owner's idea.
 - **Final PDF:** 3 pages; page 3 is references only. No placeholders left.
+
+## M9: pitch deck and demo kit (2026-12-12)
+- **Main session sourced the market numbers itself** (Firecrawl): BLS OOH "Postsecondary Teachers" (1,378,200 jobs, 2025) and NCES Fast Facts id 98 (15.4 M undergrads, fall 2021).
+- **Owner supplied:** Jonathan takes 4 classes per week.
+- **pitch-and-paper-writer (subagent):** slides (pptx + pdf, 10 pages), timed script (6:50 by word count), QR (decode verified), automated backup demo video, screenshots.
+- **Main session:**
+  - looked at all 10 slides and checked the arithmetic on slides 4, 5 and 7;
+  - updated the stale How it works intro;
+  - smoke: 79 / 0 / 1.
+- **Owner-only:**
+  - rehearse twice against a timer;
+  - optionally record your own demo video;
+  - confirm the proposed $1 price, the 15-week and 1 % assumptions, and that Jonathan is described as "a student";
+  - upload slides.pdf plus the Netlify and GitHub URLs.
