@@ -110,6 +110,17 @@
   [headers.values]
     Cache-Control = "no-cache"
 
+# Eval results and the labelling tool change with every run, so they revalidate.
+[[headers]]
+  for = "/eval/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/testset/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+
 [[headers]]
   for = "/sw.js"
   [headers.values]

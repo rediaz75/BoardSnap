@@ -1,0 +1,1241 @@
+{
+ "date": "2026-12-12",
+ "device": "Intel(R) Xeon(R) Processor @ 2.10GHz x4, 16 GB RAM, linux (headless container, not a phone)",
+ "browser": "Chromium 158.0.8127.88 headless (Playwright)",
+ "opencv": "4.13.0",
+ "n": 22,
+ "n_synthetic": 2,
+ "cornerLabelsUsed": 2,
+ "console_errors": [
+  "Image too small to scale!! (2x36 vs min width of 3)",
+  "Line cannot be recognized!!",
+  "Image too small to scale!! (2x36 vs min width of 3)",
+  "Line cannot be recognized!!"
+ ],
+ "by_source": {
+  "web": {
+   "n": 18,
+   "n_errors": 0,
+   "corners": "not labelled yet",
+   "ocr": {
+    "n": 18,
+    "wordAccRaw": 0.077,
+    "wordAccClean": 0.284,
+    "wordAccRawClipped": 0.25,
+    "wordAccCleanClipped": 0.286,
+    "accNote": "1-WER can be negative when the reader invents words; Clipped = each image floored at 0 before averaging",
+    "cerRaw": 0.411,
+    "cerClean": 0.388,
+    "cleanBetter": 12,
+    "cleanWorse": 5,
+    "same": 1
+   },
+   "medianMs": {
+    "detect": 33.7,
+    "warp": 11.4,
+    "clean": 19.1,
+    "ocrRaw": 249.2,
+    "ocrClean": 157.9
+   }
+  },
+  "own-photo": {
+   "n": 2,
+   "n_errors": 0,
+   "corners": "not labelled yet",
+   "ocr": {
+    "n": 2,
+    "wordAccRaw": -3.917,
+    "wordAccClean": 0.062,
+    "wordAccRawClipped": 0,
+    "wordAccCleanClipped": 0.313,
+    "accNote": "1-WER can be negative when the reader invents words; Clipped = each image floored at 0 before averaging",
+    "cerRaw": 2.718,
+    "cerClean": 0.366,
+    "cleanBetter": 1,
+    "cleanWorse": 1,
+    "same": 0
+   },
+   "medianMs": {
+    "detect": 20.1,
+    "warp": 77,
+    "clean": 116.8,
+    "ocrRaw": 1105.6,
+    "ocrClean": 508.8
+   }
+  },
+  "synthetic": {
+   "n": 2,
+   "n_errors": 0,
+   "corners": {
+    "n_labelled": 2,
+    "detected": 2,
+    "detectionRate": 1,
+    "meanPx": 4.3,
+    "medianPx": 4.3,
+    "meanPctDiag": 0.213,
+    "medianPctDiag": 0.213
+   },
+   "ocr": {
+    "n": 2,
+    "wordAccRaw": 0.716,
+    "wordAccClean": 0.833,
+    "wordAccRawClipped": 0.716,
+    "wordAccCleanClipped": 0.834,
+    "accNote": "1-WER can be negative when the reader invents words; Clipped = each image floored at 0 before averaging",
+    "cerRaw": 0.222,
+    "cerClean": 0.141,
+    "cleanBetter": 2,
+    "cleanWorse": 0,
+    "same": 0
+   },
+   "medianMs": {
+    "detect": 13.6,
+    "warp": 25.5,
+    "clean": 41.9,
+    "ocrRaw": 367.9,
+    "ocrClean": 323.7
+   }
+  }
+ },
+ "by_condition": {
+  "not-a-photo": {
+   "n": 1,
+   "n_errors": 0,
+   "corners": "not labelled yet",
+   "ocr": {
+    "n": 1,
+    "wordAccRaw": -0.333,
+    "wordAccClean": 0.667,
+    "wordAccRawClipped": 0,
+    "wordAccCleanClipped": 0.667,
+    "accNote": "1-WER can be negative when the reader invents words; Clipped = each image floored at 0 before averaging",
+    "cerRaw": 0.591,
+    "cerClean": 0.136,
+    "cleanBetter": 1,
+    "cleanWorse": 0,
+    "same": 0
+   },
+   "medianMs": {
+    "detect": 56.5,
+    "warp": 11.7,
+    "clean": 19.7,
+    "ocrRaw": 502.8,
+    "ocrClean": 107.1
+   }
+  }
+ },
+ "summary": {
+  "n": 22,
+  "n_errors": 0,
+  "corners": {
+   "n_labelled": 2,
+   "detected": 2,
+   "detectionRate": 1,
+   "meanPx": 4.3,
+   "medianPx": 4.3,
+   "meanPctDiag": 0.213,
+   "medianPctDiag": 0.213
+  },
+  "ocr": {
+   "n": 22,
+   "wordAccRaw": -0.228,
+   "wordAccClean": 0.314,
+   "wordAccRawClipped": 0.269,
+   "wordAccCleanClipped": 0.338,
+   "accNote": "1-WER can be negative when the reader invents words; Clipped = each image floored at 0 before averaging",
+   "cerRaw": 0.603,
+   "cerClean": 0.363,
+   "cleanBetter": 15,
+   "cleanWorse": 6,
+   "same": 1
+  },
+  "medianMs": {
+   "detect": 30.9,
+   "warp": 20.1,
+   "clean": 30,
+   "ocrRaw": 268.5,
+   "ocrClean": 199.3
+  },
+  "label": "OVERALL, MIXED SET (own-photo + web + synthetic); read by_source for each part"
+ },
+ "rows": [
+  {
+   "file": "board-01.jpg",
+   "source": "web (source not recorded)",
+   "synthetic": false,
+   "conditions": [
+    "not-a-photo"
+   ],
+   "textLabelled": true,
+   "width": 728,
+   "height": 420,
+   "method": "fallback",
+   "cornersUsed": "detected",
+   "timings": {
+    "detect": 56.5,
+    "warp": 11.7,
+    "clean": 19.7,
+    "ocrRaw": 502.8,
+    "ocrClean": 107.1
+   },
+   "matsAlive": 0,
+   "cornerPx": null,
+   "cornerPct": null,
+   "detected": null,
+   "cornerNote": "not labelled yet",
+   "detectedCorners": [
+    [
+     36,
+     21
+    ],
+    [
+     691,
+     21
+    ],
+    [
+     691,
+     398
+    ],
+    [
+     36,
+     398
+    ]
+   ],
+   "werRaw": 1.333,
+   "werClean": 0.333,
+   "cerRaw": 0.591,
+   "cerClean": 0.136,
+   "wordAccRaw": -0.333,
+   "wordAccClean": 0.667,
+   "ocrRawText": "WHITEBOARD\n——TiPS {g TRICKS————\nVA NGRR Te",
+   "ocrCleanText": "WHITEBOARD\n———TiPS {gy TRICKS———"
+  },
+  {
+   "file": "board-02.webp",
+   "source": "web (source not recorded)",
+   "synthetic": false,
+   "conditions": [],
+   "textLabelled": true,
+   "width": 1080,
+   "height": 1440,
+   "method": "hough",
+   "cornersUsed": "detected",
+   "timings": {
+    "detect": 58.6,
+    "warp": 28.3,
+    "clean": 40.6,
+    "ocrRaw": 359.1,
+    "ocrClean": 318.6
+   },
+   "matsAlive": 0,
+   "cornerPx": null,
+   "cornerPct": null,
+   "detected": null,
+   "cornerNote": "not labelled yet",
+   "detectedCorners": [
+    [
+     42,
+     190
+    ],
+    [
+     1033,
+     172
+    ],
+    [
+     1066,
+     1088
+    ],
+    [
+     28,
+     1032
+    ]
+   ],
+   "werRaw": 0.333,
+   "werClean": 0.467,
+   "cerRaw": 0.266,
+   "cerClean": 0.241,
+   "wordAccRaw": 0.667,
+   "wordAccClean": 0.533,
+   "ocrRawText": "The quick brown fox\n| Jumped Over the |\n\nlozy dog           |\n\nHOW'S wy ovdurting”",
+   "ocrCleanText": "| r| Yondwriting a\nThe quick brown fox\n| Jumped Over the |\n| loz dog.\n1 Bate mn wavdowshing"
+  },
+  {
+   "file": "board-03.jpg",
+   "source": "web (source not recorded)",
+   "synthetic": false,
+   "conditions": [],
+   "textLabelled": true,
+   "width": 739,
+   "height": 415,
+   "method": "fallback",
+   "cornersUsed": "detected",
+   "timings": {
+    "detect": 19.2,
+    "warp": 5.2,
+    "clean": 9.4,
+    "ocrRaw": 151.1,
+    "ocrClean": 149.8
+   },
+   "matsAlive": 0,
+   "cornerPx": null,
+   "cornerPct": null,
+   "detected": null,
+   "cornerNote": "not labelled yet",
+   "detectedCorners": [
+    [
+     37,
+     21
+    ],
+    [
+     701,
+     21
+    ],
+    [
+     701,
+     393
+    ],
+    [
+     37,
+     393
+    ]
+   ],
+   "werRaw": 1.25,
+   "werClean": 1,
+   "cerRaw": 0.421,
+   "cerClean": 0.684,
+   "wordAccRaw": -0.25,
+   "wordAccClean": 0,
+   "ocrRawText": "Hello ! ©\nwt JO d.o yo Une\na whut door Jo’\nCC —",
+   "ocrCleanText": "|  Hells! ©   \\\nHeslo | \\\n0 whatebonrd $9\nStil = th"
+  },
+  {
+   "file": "board-04.jpg",
+   "source": "web (source not recorded)",
+   "synthetic": false,
+   "conditions": [],
+   "textLabelled": true,
+   "width": 640,
+   "height": 480,
+   "method": "contour",
+   "cornersUsed": "detected",
+   "timings": {
+    "detect": 7.5,
+    "warp": 3.5,
+    "clean": 5.1,
+    "ocrRaw": 141.5,
+    "ocrClean": 69.3
+   },
+   "matsAlive": 0,
+   "cornerPx": null,
+   "cornerPct": null,
+   "detected": null,
+   "cornerNote": "not labelled yet",
+   "detectedCorners": [
+    [
+     122,
+     89
+    ],
+    [
+     526,
+     93
+    ],
+    [
+     527,
+     370
+    ],
+    [
+     130,
+     392
+    ]
+   ],
+   "werRaw": 0.6,
+   "werClean": 1,
+   "cerRaw": 0.122,
+   "cerClean": 0.293,
+   "wordAccRaw": 0.4,
+   "wordAccClean": 0,
+   "ocrRawText": "|\nDremium Whiteboard\nSmooth Whiting Surface\n|           me\n| ——",
+   "ocrCleanText": "Dremium Whiteboard\n\nSmooth Whiting Surface\n\nJE agen\nf——"
+  },
+  {
+   "file": "board-05.webp",
+   "source": "web (source not recorded)",
+   "synthetic": false,
+   "conditions": [],
+   "textLabelled": true,
+   "width": 1280,
+   "height": 1280,
+   "method": "contour",
+   "cornersUsed": "detected",
+   "timings": {
+    "detect": 32.7,
+    "warp": 20.7,
+    "clean": 31.3,
+    "ocrRaw": 159.1,
+    "ocrClean": 114
+   },
+   "matsAlive": 0,
+   "cornerPx": null,
+   "cornerPct": null,
+   "detected": null,
+   "cornerNote": "not labelled yet",
+   "detectedCorners": [
+    [
+     80,
+     246
+    ],
+    [
+     1170,
+     224
+    ],
+    [
+     1198,
+     957
+    ],
+    [
+     117,
+     998
+    ]
+   ],
+   "werRaw": 0.333,
+   "werClean": 0.167,
+   "cerRaw": 0.133,
+   "cerClean": 0.033,
+   "wordAccRaw": 0.667,
+   "wordAccClean": 0.833,
+   "ocrRawText": "Writes ow\nomA wipes\noff easily\n= _",
+   "ocrCleanText": "Writes on\namd wipes\noff easily\n;      ="
+  },
+  {
+   "file": "board-06.jpg",
+   "source": "web (source not recorded)",
+   "synthetic": false,
+   "conditions": [],
+   "textLabelled": true,
+   "width": 1200,
+   "height": 1200,
+   "method": "hough",
+   "cornersUsed": "detected",
+   "timings": {
+    "detect": 51.1,
+    "warp": 29.8,
+    "clean": 44.9,
+    "ocrRaw": 324,
+    "ocrClean": 225.3
+   },
+   "matsAlive": 0,
+   "cornerPx": null,
+   "cornerPct": null,
+   "detected": null,
+   "cornerNote": "not labelled yet",
+   "detectedCorners": [
+    [
+     8,
+     0
+    ],
+    [
+     891,
+     53
+    ],
+    [
+     891,
+     1055
+    ],
+    [
+     51,
+     1157
+    ]
+   ],
+   "werRaw": 0.545,
+   "werClean": 0.455,
+   "cerRaw": 0.176,
+   "cerClean": 0.118,
+   "wordAccRaw": 0.455,
+   "wordAccClean": 0.545,
+   "ocrRawText": "a\nGroceries:\n; Eqqs\n“Milk\n\"Bread                  2\ni                    = Rice\n|              i Apples\n                       - Green Beans                             3\n              - Pasta                      “\n                     - Salad Greens",
+   "ocrCleanText": "Groceries:          |\n- Eqqs\n              “Milk\n\"Bread\n-Rice\n“Apples\n“(3reen Beans\n- Pasta\n- Solad Greens\ni i"
+  },
+  {
+   "file": "board-07.webp",
+   "source": "web (source not recorded)",
+   "synthetic": false,
+   "conditions": [],
+   "textLabelled": true,
+   "width": 600,
+   "height": 600,
+   "method": "hough",
+   "cornersUsed": "detected",
+   "timings": {
+    "detect": 34.6,
+    "warp": 5.4,
+    "clean": 9.6,
+    "ocrRaw": 371.6,
+    "ocrClean": 103.4
+   },
+   "matsAlive": 0,
+   "cornerPx": null,
+   "cornerPct": null,
+   "detected": null,
+   "cornerNote": "not labelled yet",
+   "detectedCorners": [
+    [
+     69,
+     37
+    ],
+    [
+     519,
+     62
+    ],
+    [
+     519,
+     429
+    ],
+    [
+     69,
+     452
+    ]
+   ],
+   "werRaw": 3,
+   "werClean": 0.857,
+   "cerRaw": 0.911,
+   "cerClean": 0.286,
+   "wordAccRaw": -2,
+   "wordAccClean": 0.143,
+   "ocrRawText": "= aE he          |\noe   oo               :\npm            hedole | -\n.      _—     i\n        eekly                .\n               ;\n    Mon o            ;\n:     =  |                bl\n-     “a          =  =\noo                                     a =\noe i oo oo\nog a = oo",
+   "ocrCleanText": "Wee Schedule | |\nMonday          |\nTomdoy:              Be\nWednesday:\nThursday:          a\nFiday           ot"
+  },
+  {
+   "file": "board-08.png",
+   "source": "web (source not recorded)",
+   "synthetic": false,
+   "conditions": [],
+   "textLabelled": true,
+   "width": 1294,
+   "height": 948,
+   "method": "fallback",
+   "cornersUsed": "detected",
+   "timings": {
+    "detect": 34.9,
+    "warp": 24.7,
+    "clean": 39.1,
+    "ocrRaw": 163.6,
+    "ocrClean": 114.6
+   },
+   "matsAlive": 0,
+   "cornerPx": null,
+   "cornerPct": null,
+   "detected": null,
+   "cornerNote": "not labelled yet",
+   "detectedCorners": [
+    [
+     65,
+     47
+    ],
+    [
+     1228,
+     47
+    ],
+    [
+     1228,
+     900
+    ],
+    [
+     65,
+     900
+    ]
+   ],
+   "werRaw": 1,
+   "werClean": 0.25,
+   "cerRaw": 0.219,
+   "cerClean": 0.031,
+   "wordAccRaw": 0,
+   "wordAccClean": 0.75,
+   "ocrRawText": "V                       N\nThe Restickoble\nSMART Whiteboard\n\n.             y:",
+   "ocrCleanText": "The Restickoble\nSMART Whiteboard"
+  },
+  {
+   "file": "board-09.png",
+   "source": "web (source not recorded)",
+   "synthetic": false,
+   "conditions": [],
+   "textLabelled": true,
+   "width": 898,
+   "height": 1186,
+   "method": "fallback",
+   "cornersUsed": "detected",
+   "timings": {
+    "detect": 38.8,
+    "warp": 22.4,
+    "clean": 34.8,
+    "ocrRaw": 188.4,
+    "ocrClean": 87.3
+   },
+   "matsAlive": 0,
+   "cornerPx": null,
+   "cornerPct": null,
+   "detected": null,
+   "cornerNote": "not labelled yet",
+   "detectedCorners": [
+    [
+     45,
+     59
+    ],
+    [
+     852,
+     59
+    ],
+    [
+     852,
+     1126
+    ],
+    [
+     45,
+     1126
+    ]
+   ],
+   "werRaw": 0,
+   "werClean": 0.167,
+   "cerRaw": 0,
+   "cerClean": 0.031,
+   "wordAccRaw": 1,
+   "wordAccClean": 0.833,
+   "ocrRawText": "BEING\nYOURSELF\nIs So MuCh\nEASIER\n|                               :\n———————",
+   "ocrCleanText": "BEING\nYOURSELF\nIs So MuC\n\nEASIER"
+  },
+  {
+   "file": "board-10.jpg",
+   "source": "own-photo",
+   "synthetic": false,
+   "conditions": [],
+   "textLabelled": true,
+   "width": 2268,
+   "height": 4032,
+   "method": "hough",
+   "cornersUsed": "detected",
+   "timings": {
+    "detect": 21.6,
+    "warp": 79,
+    "clean": 126.8,
+    "ocrRaw": 636.2,
+    "ocrClean": 427.3
+   },
+   "matsAlive": 0,
+   "cornerPx": null,
+   "cornerPct": null,
+   "detected": null,
+   "cornerNote": "not labelled yet",
+   "detectedCorners": [
+    [
+     124,
+     511
+    ],
+    [
+     2137,
+     715
+    ],
+    [
+     2137,
+     3250
+    ],
+    [
+     71,
+     3425
+    ]
+   ],
+   "werRaw": 1.333,
+   "werClean": 1.5,
+   "cerRaw": 0.571,
+   "cerClean": 0.571,
+   "wordAccRaw": -0.333,
+   "wordAccClean": -0.5,
+   "ocrRawText": ":        Gr oceries                  -\n=            \\       |  =\n1 Dwi             -\n{ por\n ~~ D bread       =\n   HARE        =",
+   "ocrCleanText": "Groceries       |\nJc So\n1 milk\nDp oF\nD bread       |\nD €39s        |\n0 butter       |\n|"
+  },
+  {
+   "file": "board-11.jpg",
+   "source": "own-photo",
+   "synthetic": false,
+   "conditions": [],
+   "textLabelled": true,
+   "width": 4032,
+   "height": 2268,
+   "method": "hough",
+   "cornersUsed": "detected",
+   "timings": {
+    "detect": 18.7,
+    "warp": 74.9,
+    "clean": 106.9,
+    "ocrRaw": 1574.9,
+    "ocrClean": 590.3
+   },
+   "matsAlive": 0,
+   "cornerPx": null,
+   "cornerPct": null,
+   "detected": null,
+   "cornerNote": "not labelled yet",
+   "detectedCorners": [
+    [
+     643,
+     50
+    ],
+    [
+     3927,
+     96
+    ],
+    [
+     3117,
+     2212
+    ],
+    [
+     571,
+     2245
+    ]
+   ],
+   "werRaw": 8.5,
+   "werClean": 0.375,
+   "cerRaw": 4.865,
+   "cerClean": 0.162,
+   "wordAccRaw": -7.5,
+   "wordAccClean": 0.625,
+   "ocrRawText": "Ea     _—           .          ks    a                                                                cata Ee                                        a\n        4     :                                                                                       FF a\n~          :              :                                                          :                                                      ¥F",
+   "ocrCleanText": "C—                     —\\     b\n|  - mow yard     |             \\\n|   - clean kitchen                   \\§\n\n= wash car                A"
+  },
+  {
+   "file": "board-12.jpg",
+   "source": "web (source not recorded)",
+   "synthetic": false,
+   "conditions": [],
+   "textLabelled": true,
+   "width": 3024,
+   "height": 2315,
+   "method": "fallback",
+   "cornersUsed": "detected",
+   "timings": {
+    "detect": 71.6,
+    "warp": 83,
+    "clean": 116.1,
+    "ocrRaw": 2586.4,
+    "ocrClean": 2370.8
+   },
+   "matsAlive": 0,
+   "cornerPx": null,
+   "cornerPct": null,
+   "detected": null,
+   "cornerNote": "not labelled yet",
+   "detectedCorners": [
+    [
+     151,
+     116
+    ],
+    [
+     2871,
+     116
+    ],
+    [
+     2871,
+     2198
+    ],
+    [
+     151,
+     2198
+    ]
+   ],
+   "werRaw": 0.973,
+   "werClean": 0.969,
+   "cerRaw": 0.696,
+   "cerClean": 0.721,
+   "wordAccRaw": 0.027,
+   "wordAccClean": 0.031,
+   "ocrRawText": "VENTRICULARMNOCY TES                                      |\n—                                                               |\n22,\nSUPERIOR.                                                                               :\nVerh CRA      eis  ii                          0\n\\                                                                             3\nRIGHT                    1                :\nTN     ",
+   "ocrCleanText": "VENTRICULARMNOCYTES\n[J\n2\nWR             2  »\nbi    O =  / Be                       :               3\nRIGHT                 nN              +                           :\nPMN             fi;      7p      Is         ™                        PHASED: K*  ca crANKELS OPEN\n{J              Z   Q®       PUMONARY PHASE!” Na’ cuANNELS SAMMATICULYIAN] pa\npEFECTS IN IMPULSE           Q ’                      \\"
+  },
+  {
+   "file": "board-13.jpg",
+   "source": "web (source not recorded)",
+   "synthetic": false,
+   "conditions": [],
+   "textLabelled": true,
+   "width": 800,
+   "height": 579,
+   "method": "fallback",
+   "cornersUsed": "detected",
+   "timings": {
+    "detect": 29,
+    "warp": 9.3,
+    "clean": 17,
+    "ocrRaw": 398.3,
+    "ocrClean": 321.5
+   },
+   "matsAlive": 0,
+   "cornerPx": null,
+   "cornerPct": null,
+   "detected": null,
+   "cornerNote": "not labelled yet",
+   "detectedCorners": [
+    [
+     40,
+     29
+    ],
+    [
+     759,
+     29
+    ],
+    [
+     759,
+     549
+    ],
+    [
+     40,
+     549
+    ]
+   ],
+   "werRaw": 0.953,
+   "werClean": 0.953,
+   "cerRaw": 0.578,
+   "cerClean": 0.598,
+   "wordAccRaw": 0.047,
+   "wordAccClean": 0.047,
+   "ocrRawText": "Som oe              Ele\nReason A\nme\nWHY UE pRe     S Net BeAlY Tie\nCASE. IT js E\nNor  HAPPY °      WHicn o in ETANT\nEASON                     aE\nfoi ©                   Reason F  /\nSR\n7 Pere        ® Tis is Te Sor oN)\n% heree         PROJECT ABC HAS RAED\nBELE OF THK...",
+   "ocrCleanText": "Tl poe                 Rescon ©\nReason A\nees — / rec\nWHY WE pRe     S Net eeauy THE\nCase.    is EF\nNor   HAPPY 2        WHicH 28 iee STAN\nPI\nia)       t Reason F  /\nEm) ==\n4 plete         ® ms is THe Srot oN!\n7 heRee         PROJECT ABC HAS AAIED\n2Ete OF THK..."
+  },
+  {
+   "file": "board-14.jpg",
+   "source": "web (source not recorded)",
+   "synthetic": false,
+   "conditions": [],
+   "textLabelled": true,
+   "width": 800,
+   "height": 486,
+   "method": "fallback",
+   "cornersUsed": "detected",
+   "timings": {
+    "detect": 17,
+    "warp": 6.4,
+    "clean": 10.2,
+    "ocrRaw": 146.7,
+    "ocrClean": 118.7
+   },
+   "matsAlive": 0,
+   "cornerPx": null,
+   "cornerPct": null,
+   "detected": null,
+   "cornerNote": "not labelled yet",
+   "detectedCorners": [
+    [
+     40,
+     24
+    ],
+    [
+     759,
+     24
+    ],
+    [
+     759,
+     461
+    ],
+    [
+     40,
+     461
+    ]
+   ],
+   "werRaw": 0.882,
+   "werClean": 0.941,
+   "cerRaw": 0.581,
+   "cerClean": 0.595,
+   "wordAccRaw": 0.118,
+   "wordAccClean": 0.059,
+   "ocrRawText": "RERMaR Bs\nReason A\nWHY WE pre\nNOT HAPPY ©\nson D\nEten © ~T Reason\nRepsol E",
+   "ocrCleanText": "REASON Bs\nReason A             -\neT      sw) Reason C\nWHY WE pee\nNOT HAPPY ©\nRepson D\nRepson E£"
+  },
+  {
+   "file": "board-15.jpg",
+   "source": "web (source not recorded)",
+   "synthetic": false,
+   "conditions": [],
+   "textLabelled": true,
+   "width": 415,
+   "height": 589,
+   "method": "fallback",
+   "cornersUsed": "detected",
+   "timings": {
+    "detect": 19.9,
+    "warp": 4,
+    "clean": 6.5,
+    "ocrRaw": 199.6,
+    "ocrClean": 166
+   },
+   "matsAlive": 0,
+   "cornerPx": null,
+   "cornerPct": null,
+   "detected": null,
+   "cornerNote": "not labelled yet",
+   "detectedCorners": [
+    [
+     21,
+     29
+    ],
+    [
+     393,
+     29
+    ],
+    [
+     393,
+     559
+    ],
+    [
+     21,
+     559
+    ]
+   ],
+   "werRaw": 1.059,
+   "werClean": 0.882,
+   "cerRaw": 0.569,
+   "cerClean": 0.559,
+   "wordAccRaw": -0.059,
+   "wordAccClean": 0.118,
+   "ocrRawText": "a\nOPPURIUNIT IES\nAHEAD     DREAM ay!\n6 J uhh\nM G) NBA  START\n)      £\n7             AE\nMINDSET Minos C011\n15 KEY",
+   "ocrCleanText": "OPPURIUNIT IES\nAHEAD  DREAM yy!\nEJ alk\nSIARI\nMONBA\n)  ¥\n4     AE\nNEW  GOALS\nINDSET  gGINNINGS\nMey Br"
+  },
+  {
+   "file": "board-16.jpg",
+   "source": "web (source not recorded)",
+   "synthetic": false,
+   "conditions": [],
+   "textLabelled": true,
+   "width": 756,
+   "height": 723,
+   "method": "fallback",
+   "cornersUsed": "detected",
+   "timings": {
+    "detect": 31,
+    "warp": 11.1,
+    "clean": 18.5,
+    "ocrRaw": 298.2,
+    "ocrClean": 223.9
+   },
+   "matsAlive": 0,
+   "cornerPx": null,
+   "cornerPct": null,
+   "detected": null,
+   "cornerNote": "not labelled yet",
+   "detectedCorners": [
+    [
+     38,
+     36
+    ],
+    [
+     717,
+     36
+    ],
+    [
+     717,
+     686
+    ],
+    [
+     38,
+     686
+    ]
+   ],
+   "werRaw": 1.462,
+   "werClean": 1,
+   "cerRaw": 0.562,
+   "cerClean": 0.726,
+   "wordAccRaw": -0.462,
+   "wordAccClean": 0,
+   "ocrRawText": "EE —\noo ble Sm       9\n°        J   L\n1 HUSSmAY.\nWHAT 1 ONE TUN,\n=    PEOPLE Reseeer\nJ    MOST ABD ur Iu G y  ©\nEasy",
+   "ocrCleanText": "& Soh    oo\n»    Eo  U   :\n\\_ HossmaY:.\nPEOPLE espe\nJ7 Wer Bar? );\nNeha HW ®"
+  },
+  {
+   "file": "board-17.jpg",
+   "source": "web (source not recorded)",
+   "synthetic": false,
+   "conditions": [],
+   "textLabelled": true,
+   "width": 800,
+   "height": 1158,
+   "method": "hough",
+   "cornersUsed": "detected",
+   "timings": {
+    "detect": 48,
+    "warp": 22.3,
+    "clean": 38.1,
+    "ocrRaw": 273,
+    "ocrClean": 148.1
+   },
+   "matsAlive": 0,
+   "cornerPx": null,
+   "cornerPct": null,
+   "detected": null,
+   "cornerNote": "not labelled yet",
+   "detectedCorners": [
+    [
+     22,
+     28
+    ],
+    [
+     798,
+     41
+    ],
+    [
+     765,
+     1141
+    ],
+    [
+     22,
+     1141
+    ]
+   ],
+   "werRaw": 0.95,
+   "werClean": 0.9,
+   "cerRaw": 0.626,
+   "cerClean": 0.692,
+   "wordAccRaw": 0.05,
+   "wordAccClean": 0.1,
+   "ocrRawText": "Gor Gt Te dy\n\\\nTe “Bisest\nAsom Tz he el i\n16117 (or\n\nIS     Tomo\nwih",
+   "ocrCleanText": "(l\nTe  “Biugest\nNeem Te fhe world is\neu ¥\nFP eal"
+  },
+  {
+   "file": "board-18.jpg",
+   "source": "web (source not recorded)",
+   "synthetic": false,
+   "conditions": [],
+   "textLabelled": true,
+   "width": 1080,
+   "height": 809,
+   "method": "fallback",
+   "cornersUsed": "detected",
+   "timings": {
+    "detect": 43.5,
+    "warp": 19.5,
+    "clean": 28.7,
+    "ocrRaw": 234.4,
+    "ocrClean": 253.1
+   },
+   "matsAlive": 0,
+   "cornerPx": null,
+   "cornerPct": null,
+   "detected": null,
+   "cornerNote": "not labelled yet",
+   "detectedCorners": [
+    [
+     54,
+     40
+    ],
+    [
+     1025,
+     40
+    ],
+    [
+     1025,
+     768
+    ],
+    [
+     54,
+     768
+    ]
+   ],
+   "werRaw": 0.95,
+   "werClean": 0.9,
+   "cerRaw": 0.406,
+   "cerClean": 0.358,
+   "wordAccRaw": 0.05,
+   "wordAccClean": 0.1,
+   "ocrRawText": "bial 7b ™ TE dos\n|   \\          |       |    | 3 LL”   )\nWy ( 3 uf Hl   T nll INS\n“= WUD Tou RATER.\nBe the Absolule best at\none thing\nBe really aood at many\nthings ?",
+   "ocrCleanText": "|  pa  \\ J  |   3\n\\                ap\n\nWy [ 3 \"4 A   nll IN ,\n“= oun You RATHER.\n\nBE the Absolult best at\n\none thing\ne really aood at man\n     onic]        J"
+  },
+  {
+   "file": "board-19.jpg",
+   "source": "web (source not recorded)",
+   "synthetic": false,
+   "conditions": [],
+   "textLabelled": true,
+   "width": 415,
+   "height": 739,
+   "method": "hough",
+   "cornersUsed": "detected",
+   "timings": {
+    "detect": 30.7,
+    "warp": 3.1,
+    "clean": 4.4,
+    "ocrRaw": 185.3,
+    "ocrClean": 342.6
+   },
+   "matsAlive": 0,
+   "cornerPx": null,
+   "cornerPct": null,
+   "detected": null,
+   "cornerNote": "not labelled yet",
+   "detectedCorners": [
+    [
+     79,
+     128
+    ],
+    [
+     320,
+     158
+    ],
+    [
+     197,
+     679
+    ],
+    [
+     113,
+     701
+    ]
+   ],
+   "werRaw": 0.318,
+   "werClean": 1.045,
+   "cerRaw": 0.197,
+   "cerClean": 0.516,
+   "wordAccRaw": 0.682,
+   "wordAccClean": -0.045,
+   "ocrRawText": "SHOUGHTR -\n1   Chubb’\nFIVE THINGS 10\nREMEMBER TODAY\nYOU ARE VALUABLE\nyou ARE  ENOUGH\nyou ARE oEEN\nyou ARE oo\n_yoU ARE",
+   "ocrCleanText": "FIC WLIW vy\nQO UK\nPepa ire —\nIVE THINGS \\C\nREMEMBER\nu ARE VALUARL\nuv ARE ENOVG\nU ARE SEEN\nw ARE CAPAR\nU ARE   =\nRT TR CRT\n——————t ee"
+  },
+  {
+   "file": "board-20.jpg",
+   "source": "web (source not recorded)",
+   "synthetic": false,
+   "conditions": [],
+   "textLabelled": true,
+   "width": 302,
+   "height": 494,
+   "method": "hough",
+   "cornersUsed": "detected",
+   "timings": {
+    "detect": 16.4,
+    "warp": 2.3,
+    "clean": 3.9,
+    "ocrRaw": 264,
+    "ocrClean": 178.1
+   },
+   "matsAlive": 0,
+   "cornerPx": null,
+   "cornerPct": null,
+   "detected": null,
+   "cornerNote": "not labelled yet",
+   "detectedCorners": [
+    [
+     15,
+     5
+    ],
+    [
+     297,
+     15
+    ],
+    [
+     291,
+     393
+    ],
+    [
+     22,
+     416
+    ]
+   ],
+   "werRaw": 0.667,
+   "werClean": 0.606,
+   "cerRaw": 0.34,
+   "cerClean": 0.362,
+   "wordAccRaw": 0.333,
+   "wordAccClean": 0.394,
+   "ocrRawText": "|    1]\nhust [¢\nChehs- uh 1] verb\nTo have the: courage;\nconfides self belief,\nand SUE-detinahen\n+ qo out here and\nEA\nwork 17 Ou .\nVou Find he oper\nfl     voor\nYou wang in ie\n@SUCARF",
+   "ocrCleanText": "hustle\n\n[hubs uh 1] vb\nTo have the ceuray;\nconfidmer, sUf bel,\n\nand (Sef detirmingiony\n+o go out there and\nwork tou unhil\nYou find Fe [oprrurde\n.     PM   IY   H"
+  },
+  {
+   "file": "synthetic-board-01.jpg",
+   "source": "synthetic",
+   "synthetic": true,
+   "conditions": [],
+   "textLabelled": true,
+   "width": 1600,
+   "height": 1200,
+   "method": "contour",
+   "cornersUsed": "labelled",
+   "timings": {
+    "detect": 13.9,
+    "warp": 22,
+    "clean": 40.1,
+    "ocrRaw": 477.2,
+    "ocrClean": 426.9
+   },
+   "matsAlive": 0,
+   "cornerPx": 4.6,
+   "cornerPct": 0.231,
+   "detected": true,
+   "detectedCorners": [
+    [
+     232,
+     188
+    ],
+    [
+     1364,
+     138
+    ],
+    [
+     1412,
+     978
+    ],
+    [
+     172,
+     902
+    ]
+   ],
+   "werRaw": 0.069,
+   "werClean": 0,
+   "cerRaw": 0.017,
+   "cerClean": 0,
+   "wordAccRaw": 0.931,
+   "wordAccClean": 1,
+   "ocrRawText": "| Lecture 7 - Sorting\n1. Bubble sort: O(n\" 2)\n2. Merge sort: O(n log n)\n3. Quick sort: pivot + split\nExam review Monday\n[s][2][9][a] — sorted",
+   "ocrCleanText": "Lecture 7 - Sorting\n1. Bubble sort: O(n\" 2)\n\n2. Merge sort: O(n log n)\n3. Quick sort: pivot + split\nExam review Monday\n[5][2][9][1] — sorted"
+  },
+  {
+   "file": "synthetic-board-02.jpg",
+   "source": "synthetic",
+   "synthetic": true,
+   "conditions": [],
+   "textLabelled": true,
+   "width": 1600,
+   "height": 1200,
+   "method": "contour",
+   "cornersUsed": "labelled",
+   "timings": {
+    "detect": 13.3,
+    "warp": 29,
+    "clean": 43.7,
+    "ocrRaw": 258.6,
+    "ocrClean": 220.5
+   },
+   "matsAlive": 0,
+   "cornerPx": 3.9,
+   "cornerPct": 0.195,
+   "detected": true,
+   "detectedCorners": [
+    [
+     148,
+     150
+    ],
+    [
+     1466,
+     238
+    ],
+    [
+     1416,
+     1020
+    ],
+    [
+     196,
+     938
+    ]
+   ],
+   "werRaw": 0.5,
+   "werClean": 0.333,
+   "cerRaw": 0.427,
+   "cerClean": 0.281,
+   "wordAccRaw": 0.5,
+   "wordAccClean": 0.667,
+   "ocrRawText": "Project plan\n* Week 1: collect photos\n* Week 2: builg detector",
+   "ocrCleanText": "Project plan\n\neo Week 1: collect photos\ne Week 2: build detector\neo Week 3: test + write up"
+  }
+ ]
+}

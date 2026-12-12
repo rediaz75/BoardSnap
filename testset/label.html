@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BoardSnap labelling tool</title><link rel="stylesheet" href="label.css"></head>
+<body>
+<header><h1>Label the test set</h1>
+<span id="pos">0 / 0</span>
+<button id="prev">Prev</button><button id="next">Next</button>
+<label class="file">Load labels.json <input id="load" type="file" accept="application/json"></label>
+<button id="save">Download labels.json</button>
+<span id="msg" role="status"></span></header>
+<main>
+<section id="left">
+ <div class="bar">
+  <strong id="fname"></strong> <span id="dims"></span>
+  <button id="undo">Undo (Ctrl+Z)</button><button id="redo">Redo (Ctrl+Y)</button><button id="clear">Clear corners</button>
+  <button id="zout">Zoom -</button><button id="zin">Zoom +</button><button id="zfit">Fit</button>
+  <span id="hint"></span>
+ </div>
+ <div id="wrap"><canvas id="base"></canvas><canvas id="over"></canvas></div>
+</section>
+<aside>
+ <canvas id="loupe" width="160" height="160" aria-label="Magnifier"></canvas>
+ <p>Click the 4 board corners in order: top-left, top-right, bottom-right, bottom-left (the writable area).</p>
+ <label>Source <input id="source" list="srcs" placeholder="own-photo | web: credit/url | synthetic"></label>
+ <datalist id="srcs"><option value="unknown"><option value="own-photo"><option value="web: "><option value="synthetic"></datalist>
+ <label>Text on the board <textarea id="text" rows="8"></textarea></label>
+ <fieldset><legend>Conditions</legend><div id="conds"></div></fieldset>
+ <p id="cornerTxt"></p>
+</aside>
+</main>
+<script type="module" src="label.js"></script></body></html>
