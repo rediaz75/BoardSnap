@@ -138,3 +138,17 @@ testset/label.html, label.js, label.css (4-corner click, loupe, undo/redo, condi
 
 ### ui-designer-apple-liquid-glass (Sable) → orchestrator, M6 B
 how-it-works.html, css/style.css, js/how-it-works.js: pipeline chips, technique table (11 rows), score table fetched from eval/results.json by source plus "Overall (mixed set)", the honest note about web images, and two failure cases (board-10, board-19) with numbers read at runtime. Checked at 1280/390 px, console clean. Smoke: one m4-burst failure (timing), then 78/0/1 twice. Needs: Otto to add js/how-it-works.js to the SW shell (the main session did it, plus eval/results.json; V bumped to 2); Wren review (skipped, lean).
+
+## M7 handoffs (lean process)
+
+### ux-designer-apple-hig (Wren) → orchestrator, M7 review
+Reviewed M4–M6 at 1280/390 px, light/dark, reduced motion; axe on 4 pages. MUST: dark-mode danger button 2.02:1; Reset blocked by another tab never says so; silent export returns; date shown twice in scan names; Open before the engine is ready looks ignored. SHOULD: engine-row landmark, a visible h1, slider aria-valuetext. Added ux-spec §11.
+
+### ui-designer-apple-liquid-glass (Sable) → orchestrator, M7 fixes
+Applied Wren items 1–8. Danger contrast now 10.37:1; axe 0 violations in 8 runs (initial, scanned, History, dialog × light/dark); smoke 79/0/1. Not exercised: Reset-blocked and engine-not-ready paths.
+
+### qa-tester (Tom) → orchestrator, M7 phone walk + rubric
+tests/phone-walk.mjs (iPhone 13, Pixel 7 emulation): 45/1. FAIL: Tesseract core diagnostics in the Pixel 7 console. m4-burst made robust (6/6 PASS). Rubric: the app items are met locally; paper, slides, demo video and rehearsal not yet done (owner / M8–M9); live site and repo visibility not verifiable from here. Flagged GPS EXIF in board-10/11; the main session checked it: only GPSVersionID and image direction, no coordinates.
+
+### ocr-expert (Lexi) → orchestrator, M7 console fix
+js/ocr/ocr-client.js: `debug_file: '/dev/null'` stops the Tesseract tprintf diagnostics from reaching the console. Eval before/after identical (word accuracy 0.269 → 0.338 floored, CER 0.603 → 0.363), console_errors []. Phone walk 46/0, smoke 79/0/1.

@@ -6,12 +6,7 @@
  "n": 22,
  "n_synthetic": 2,
  "cornerLabelsUsed": 2,
- "console_errors": [
-  "Image too small to scale!! (2x36 vs min width of 3)",
-  "Line cannot be recognized!!",
-  "Image too small to scale!! (2x36 vs min width of 3)",
-  "Line cannot be recognized!!"
- ],
+ "console_errors": [],
  "by_source": {
   "web": {
    "n": 18,
@@ -31,11 +26,11 @@
     "same": 1
    },
    "medianMs": {
-    "detect": 33.7,
-    "warp": 11.4,
-    "clean": 19.1,
-    "ocrRaw": 249.2,
-    "ocrClean": 157.9
+    "detect": 33.3,
+    "warp": 11.7,
+    "clean": 19.6,
+    "ocrRaw": 240.4,
+    "ocrClean": 173.8
    }
   },
   "own-photo": {
@@ -56,11 +51,11 @@
     "same": 0
    },
    "medianMs": {
-    "detect": 20.1,
-    "warp": 77,
-    "clean": 116.8,
-    "ocrRaw": 1105.6,
-    "ocrClean": 508.8
+    "detect": 23.1,
+    "warp": 69.4,
+    "clean": 102.6,
+    "ocrRaw": 1068.8,
+    "ocrClean": 469.5
    }
   },
   "synthetic": {
@@ -89,11 +84,11 @@
     "same": 0
    },
    "medianMs": {
-    "detect": 13.6,
-    "warp": 25.5,
-    "clean": 41.9,
-    "ocrRaw": 367.9,
-    "ocrClean": 323.7
+    "detect": 12.3,
+    "warp": 26.1,
+    "clean": 40.1,
+    "ocrRaw": 378.9,
+    "ocrClean": 311.9
    }
   }
  },
@@ -116,11 +111,11 @@
     "same": 0
    },
    "medianMs": {
-    "detect": 56.5,
-    "warp": 11.7,
+    "detect": 58.1,
+    "warp": 12.3,
     "clean": 19.7,
-    "ocrRaw": 502.8,
-    "ocrClean": 107.1
+    "ocrRaw": 500.5,
+    "ocrClean": 110.3
    }
   }
  },
@@ -150,11 +145,11 @@
    "same": 1
   },
   "medianMs": {
-   "detect": 30.9,
-   "warp": 20.1,
-   "clean": 30,
-   "ocrRaw": 268.5,
-   "ocrClean": 199.3
+   "detect": 30.4,
+   "warp": 17.6,
+   "clean": 25,
+   "ocrRaw": 285.1,
+   "ocrClean": 197.4
   },
   "label": "OVERALL, MIXED SET (own-photo + web + synthetic); read by_source for each part"
  },
@@ -172,11 +167,11 @@
    "method": "fallback",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 56.5,
-    "warp": 11.7,
+    "detect": 58.1,
+    "warp": 12.3,
     "clean": 19.7,
-    "ocrRaw": 502.8,
-    "ocrClean": 107.1
+    "ocrRaw": 500.5,
+    "ocrClean": 110.3
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -221,11 +216,11 @@
    "method": "hough",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 58.6,
-    "warp": 28.3,
-    "clean": 40.6,
-    "ocrRaw": 359.1,
-    "ocrClean": 318.6
+    "detect": 54.3,
+    "warp": 25.3,
+    "clean": 40.3,
+    "ocrRaw": 372.9,
+    "ocrClean": 350.8
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -270,11 +265,11 @@
    "method": "fallback",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 19.2,
-    "warp": 5.2,
-    "clean": 9.4,
-    "ocrRaw": 151.1,
-    "ocrClean": 149.8
+    "detect": 20,
+    "warp": 5.4,
+    "clean": 9.8,
+    "ocrRaw": 139,
+    "ocrClean": 166.5
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -319,11 +314,11 @@
    "method": "contour",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 7.5,
-    "warp": 3.5,
-    "clean": 5.1,
-    "ocrRaw": 141.5,
-    "ocrClean": 69.3
+    "detect": 8.6,
+    "warp": 3.3,
+    "clean": 5.3,
+    "ocrRaw": 166.2,
+    "ocrClean": 87.9
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -368,11 +363,11 @@
    "method": "contour",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 32.7,
-    "warp": 20.7,
-    "clean": 31.3,
-    "ocrRaw": 159.1,
-    "ocrClean": 114
+    "detect": 39.1,
+    "warp": 25.7,
+    "clean": 27.9,
+    "ocrRaw": 161.8,
+    "ocrClean": 116.4
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -417,11 +412,11 @@
    "method": "hough",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 51.1,
-    "warp": 29.8,
-    "clean": 44.9,
-    "ocrRaw": 324,
-    "ocrClean": 225.3
+    "detect": 49.7,
+    "warp": 23.7,
+    "clean": 39.7,
+    "ocrRaw": 318.6,
+    "ocrClean": 226
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -466,11 +461,11 @@
    "method": "hough",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 34.6,
-    "warp": 5.4,
-    "clean": 9.6,
-    "ocrRaw": 371.6,
-    "ocrClean": 103.4
+    "detect": 29.2,
+    "warp": 5.3,
+    "clean": 9.4,
+    "ocrRaw": 395.5,
+    "ocrClean": 79.6
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -515,11 +510,11 @@
    "method": "fallback",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 34.9,
-    "warp": 24.7,
-    "clean": 39.1,
-    "ocrRaw": 163.6,
-    "ocrClean": 114.6
+    "detect": 34.2,
+    "warp": 24.6,
+    "clean": 38.1,
+    "ocrRaw": 191.7,
+    "ocrClean": 129.9
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -564,11 +559,11 @@
    "method": "fallback",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 38.8,
-    "warp": 22.4,
-    "clean": 34.8,
-    "ocrRaw": 188.4,
-    "ocrClean": 87.3
+    "detect": 32.4,
+    "warp": 22,
+    "clean": 32.6,
+    "ocrRaw": 184.1,
+    "ocrClean": 89.5
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -613,11 +608,11 @@
    "method": "hough",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 21.6,
-    "warp": 79,
-    "clean": 126.8,
-    "ocrRaw": 636.2,
-    "ocrClean": 427.3
+    "detect": 22.5,
+    "warp": 64.1,
+    "clean": 101.8,
+    "ocrRaw": 633.1,
+    "ocrClean": 419.9
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -662,11 +657,11 @@
    "method": "hough",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 18.7,
-    "warp": 74.9,
-    "clean": 106.9,
-    "ocrRaw": 1574.9,
-    "ocrClean": 590.3
+    "detect": 23.7,
+    "warp": 74.8,
+    "clean": 103.4,
+    "ocrRaw": 1504.6,
+    "ocrClean": 519.1
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -711,11 +706,11 @@
    "method": "fallback",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 71.6,
-    "warp": 83,
-    "clean": 116.1,
-    "ocrRaw": 2586.4,
-    "ocrClean": 2370.8
+    "detect": 72.7,
+    "warp": 67.9,
+    "clean": 111.4,
+    "ocrRaw": 2373,
+    "ocrClean": 2403.5
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -760,11 +755,11 @@
    "method": "fallback",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 29,
-    "warp": 9.3,
-    "clean": 17,
-    "ocrRaw": 398.3,
-    "ocrClean": 321.5
+    "detect": 23.3,
+    "warp": 10,
+    "clean": 16.7,
+    "ocrRaw": 405.3,
+    "ocrClean": 372.6
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -809,11 +804,11 @@
    "method": "fallback",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 17,
-    "warp": 6.4,
-    "clean": 10.2,
-    "ocrRaw": 146.7,
-    "ocrClean": 118.7
+    "detect": 19.6,
+    "warp": 7.9,
+    "clean": 12.3,
+    "ocrRaw": 139,
+    "ocrClean": 143.2
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -858,11 +853,11 @@
    "method": "fallback",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 19.9,
-    "warp": 4,
-    "clean": 6.5,
-    "ocrRaw": 199.6,
-    "ocrClean": 166
+    "detect": 27.9,
+    "warp": 5.1,
+    "clean": 8,
+    "ocrRaw": 175.4,
+    "ocrClean": 170.6
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -907,11 +902,11 @@
    "method": "fallback",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 31,
+    "detect": 31.6,
     "warp": 11.1,
-    "clean": 18.5,
-    "ocrRaw": 298.2,
-    "ocrClean": 223.9
+    "clean": 19.6,
+    "ocrRaw": 290.8,
+    "ocrClean": 211.4
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -956,11 +951,11 @@
    "method": "hough",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 48,
-    "warp": 22.3,
-    "clean": 38.1,
-    "ocrRaw": 273,
-    "ocrClean": 148.1
+    "detect": 47,
+    "warp": 21.2,
+    "clean": 37.9,
+    "ocrRaw": 264.4,
+    "ocrClean": 183.4
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -1005,11 +1000,11 @@
    "method": "fallback",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 43.5,
-    "warp": 19.5,
-    "clean": 28.7,
-    "ocrRaw": 234.4,
-    "ocrClean": 253.1
+    "detect": 34.7,
+    "warp": 14,
+    "clean": 22.2,
+    "ocrRaw": 279.5,
+    "ocrClean": 246.5
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -1054,11 +1049,11 @@
    "method": "hough",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 30.7,
-    "warp": 3.1,
-    "clean": 4.4,
-    "ocrRaw": 185.3,
-    "ocrClean": 342.6
+    "detect": 37.9,
+    "warp": 3.4,
+    "clean": 5.6,
+    "ocrRaw": 188,
+    "ocrClean": 349.2
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -1103,11 +1098,11 @@
    "method": "hough",
    "cornersUsed": "detected",
    "timings": {
-    "detect": 16.4,
-    "warp": 2.3,
-    "clean": 3.9,
-    "ocrRaw": 264,
-    "ocrClean": 178.1
+    "detect": 20.6,
+    "warp": 2.8,
+    "clean": 5,
+    "ocrRaw": 216.5,
+    "ocrClean": 177.1
    },
    "matsAlive": 0,
    "cornerPx": null,
@@ -1152,11 +1147,11 @@
    "method": "contour",
    "cornersUsed": "labelled",
    "timings": {
-    "detect": 13.9,
-    "warp": 22,
-    "clean": 40.1,
-    "ocrRaw": 477.2,
-    "ocrClean": 426.9
+    "detect": 13.3,
+    "warp": 21.1,
+    "clean": 35.8,
+    "ocrRaw": 440.2,
+    "ocrClean": 403.5
    },
    "matsAlive": 0,
    "cornerPx": 4.6,
@@ -1200,11 +1195,11 @@
    "method": "contour",
    "cornersUsed": "labelled",
    "timings": {
-    "detect": 13.3,
-    "warp": 29,
-    "clean": 43.7,
-    "ocrRaw": 258.6,
-    "ocrClean": 220.5
+    "detect": 11.2,
+    "warp": 31,
+    "clean": 44.5,
+    "ocrRaw": 317.7,
+    "ocrClean": 220.3
    },
    "matsAlive": 0,
    "cornerPx": 3.9,

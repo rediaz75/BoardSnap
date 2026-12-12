@@ -121,3 +121,20 @@ Honest record of who did what. "Main session" = Claude Code working directly, no
   - replace the web images with own photos;
   - record or credit the web sources, or remove the watermarked and social-media images (02, 04, 20);
   - re-run `node eval/run-eval.mjs`.
+
+## M7: polish, phone QA, README (2026-12-12)
+- **Main session wrote the README itself:** features, a technique → file/function table, results by source, and an AI-use summary.
+- **In parallel, as subagents:**
+  - Wren: review of M4–M6, with axe and contrast checks;
+  - qa-tester: phone-emulation walk plus the rubric check.
+- **Then:**
+  - Sable (subagent): Wren's 8 fixes;
+  - ocr-expert (subagent): silenced the Tesseract console diagnostics.
+- **Main session, itself:**
+  - checked Tom's GPS flag: no coordinates in the EXIF;
+  - found engine-retry flaky (1 of 3 runs) and blocked SWs in that one routing test, as the Playwright docs advise, since page.route doesn't reliably see SW-handled requests after M5;
+  - smoke 3× in a row: **79 PASS / 0 FAIL / 1 SKIP** each. Phone walk: 46/0 (per Lexi's run).
+- **Open:**
+  - live Netlify check and real-phone testing (owner; the proxy blocks it here);
+  - Wren's ux-spec §5.1 still says "Export" where the build has "Rename";
+  - corner labels, own photos and web credits (owner, from M6).

@@ -46,7 +46,7 @@ export function createOcr({ onProgress = () => {}, psm = '6' } = {}) {
         errorHandler: e => console.error('[ocr]', e),
       });
       // Publish the worker only once it is fully set up, so a failed setup can't leave an orphaned worker behind.
-      try { await w.setParameters({ tessedit_pageseg_mode: psm, preserve_interword_spaces: '1', user_defined_dpi: '300' }); }
+      try { await w.setParameters({ tessedit_pageseg_mode: psm, preserve_interword_spaces: '1', user_defined_dpi: '300', debug_file: '/dev/null' }); }
       catch (e) { await w.terminate(); throw e; }
       worker = w;
       createMs = Math.round(performance.now() - t0);

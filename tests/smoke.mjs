@@ -395,7 +395,9 @@ async function disabledLookChecks(browser) {
 async function engineErrorChecks(browser) {
   let r;
   try {
-    r = await regOpen(browser);
+    // serviceWorkers:'block': since M5 the SW claims the page, and Playwright's page.route does not reliably see requests
+    // a SW handles (Playwright docs recommend blocking SWs when routing). This check is about the engine error path.
+    r = await regOpen(browser, { serviceWorkers: 'block' });
     const { page, errs } = r;
     const engineLog = [];   // the app's own console.info with the technical stage and detail
     page.on('console', m => { if (/engine problem/.test(m.text())) engineLog.push(m.text()); });
